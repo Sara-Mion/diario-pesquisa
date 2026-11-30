@@ -343,7 +343,7 @@
             <textarea id="profile-interests" rows="2" placeholder="Ex: Femtoscopia, Heavy-Flavour, QGP, SII..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500 resize-none"></textarea>
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Disciplinas que está cursando</label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Disciplinas (cursando ou que irá cursar)</label>
             <textarea id="profile-courses" rows="2" placeholder="Ex: TQC, Mecânica Quântica, Estatística..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500 resize-none"></textarea>
           </div>
           <div>
@@ -378,7 +378,7 @@
 
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><h4 class="text-sm font-bold">3. Assuntos para estudar nas disciplinas</h4></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><h4 class="text-sm font-bold">3. Base &amp; Pré-requisitos para as Disciplinas</h4></div>
             <button onclick="refreshDashboardWithAI('courseTopics')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
           </div>
           <div id="dash-block-courseTopics" class="space-y-2 text-xs"></div>
@@ -399,6 +399,21 @@
           </div>
           <div id="dash-block-curiosity" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
         </div>
+      </div>
+
+      <!-- PLANO DE ESTUDOS POR DISCIPLINA (PROVAS, LISTAS, BIBLIOGRAFIA & CRONOGRAMA IA) -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Minhas Disciplinas: Provas, Listas, Bibliografia &amp; Cronograma IA</h3>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cadastre cada disciplina com ementa, bibliografia e datas de provas/listas para a IA montar o que estudar, a base necessária e quando revisar.</p>
+          </div>
+          <button onclick="openCourseModal()" class="px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs">+ Cadastrar Disciplina</button>
+        </div>
+        <div id="courses-plan-list" class="space-y-4"></div>
       </div>
     </section>
 
@@ -667,6 +682,45 @@
             <button type="button" onclick="closeModal('project-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
             <button type="submit" class="px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar</button>
           </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DISCIPLINA & CRONOGRAMA ==================== -->
+  <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="course-modal-title" class="text-base font-bold">Cadastrar Disciplina</h3>
+        <button onclick="closeModal('course-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
+      </div>
+      <form onsubmit="saveCourse(event)" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        <input type="hidden" id="course-id-input" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome da Disciplina</label>
+            <input id="course-name-input" required type="text" placeholder="Ex: Teoria Quântica de Campos I (TQC)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Horas / Semana</label>
+            <input id="course-hours-input" type="text" placeholder="Ex: 6h/sem" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Datas de Provas e Entregas de Listas</label>
+          <textarea id="course-dates-input" rows="3" placeholder="Ex:&#10;- Lista 1: 12/03&#10;- Prova 1 (P1): 26/03&#10;- Lista 2: 20/04&#10;- Prova 2 (P2): 15/05" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Bibliografia (Livros, Capítulos e Notas)</label>
+          <textarea id="course-bib-input" rows="2" placeholder="Ex: Peskin &amp; Schroeder (cap. 1–5), Tong (QFT notes), Sakurai (cap. 1–3)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Ementa / Tópicos Cobrados</label>
+          <textarea id="course-syllabus-input" rows="3" placeholder="Ex: Quantização canônica, campo de Klein-Gordon, Dirac, teoria de perturbação, diagramas de Feynman..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('course-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white">Salvar Disciplina</button>
         </div>
       </form>
     </div>
@@ -1046,6 +1100,7 @@
       projects: [],
       entries: [],
       articles: [],
+      courses: [],
       researchProfile: { interests: '', courses: '', groups: '' },
       dashboardData: { updatedAt: null, articles: [], areaTopics: [], courseTopics: [], opportunities: [], curiosity: '' },
       plannerData: {
@@ -1284,6 +1339,7 @@
           state.projects = Array.isArray(parsed.projects) ? parsed.projects : [];
           state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
           state.articles = Array.isArray(parsed.articles) ? parsed.articles : [];
+          state.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
           if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
           if (parsed.dashboardData) state.dashboardData = { ...state.dashboardData, ...parsed.dashboardData };
           if (parsed.plannerData) {
@@ -1318,6 +1374,7 @@
         projects: state.projects,
         entries: state.entries,
         articles: state.articles,
+        courses: state.courses,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
         plannerData: state.plannerData,
@@ -1445,7 +1502,18 @@
     // =========================================================================
     // 5. IA (GEMINI API)
     // =========================================================================
-    async function callGeminiAPI({ prompt, parts = [], jsonMode = false }) {
+    function extractJsonFromText(raw = '') {
+      const cleaned = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+      try { return JSON.parse(cleaned); } catch {}
+      const startObj = cleaned.indexOf('{');
+      const endObj = cleaned.lastIndexOf('}');
+      if (startObj >= 0 && endObj > startObj) {
+        return JSON.parse(cleaned.slice(startObj, endObj + 1));
+      }
+      throw new Error('A IA não retornou um JSON válido. Tente novamente.');
+    }
+
+    async function callGeminiAPI({ prompt, parts = [], jsonMode = false, useSearch = false }) {
       const apiKey = (state.settings.apiKey || '').trim();
       if (!apiKey) {
         openSettingsModal('ai');
@@ -1456,19 +1524,34 @@
       const reqParts = [...parts];
       if (prompt) reqParts.push({ text: prompt });
 
-      const body = { contents: [{ parts: reqParts }] };
-      if (jsonMode) body.generationConfig = { responseMimeType: 'application/json' };
+      const execute = async (enableSearch) => {
+        const body = { contents: [{ parts: reqParts }] };
+        if (enableSearch) {
+          body.tools = [{ google_search: {} }];
+        } else if (jsonMode) {
+          body.generationConfig = { responseMimeType: 'application/json' };
+        }
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `Erro HTTP ${res.status}`);
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        if (!text) throw new Error('Resposta vazia da IA.');
+        return text;
+      };
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Erro HTTP ${res.status}`);
-      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-      if (!text) throw new Error('Resposta vazia da IA.');
-      return text;
+      if (useSearch) {
+        try {
+          return await execute(true);
+        } catch (err) {
+          // Fallback automático se o modelo selecionado não suportar google_search
+          return await execute(false);
+        }
+      }
+      return await execute(false);
     }
 
     function openSettingsModal(tab = 'ai') {
@@ -1621,6 +1704,7 @@
           projects: state.projects,
           entries: state.entries,
           articles: state.articles,
+          courses: state.courses,
           researchProfile: state.researchProfile,
           dashboardData: state.dashboardData,
           plannerData: state.plannerData,
@@ -1732,74 +1816,84 @@
       copyToClipboard(JSON.stringify(NOTION_EXAMPLE_PAYLOAD, null, 2), 'JSON de exemplo copiado!');
     }
 
-    async function postToNotionWebhook(payload, silent = false) {
-      const url = (state.settings.webhookUrl || '').trim();
-      if (!url) {
-        if (!silent) { openSettingsModal('notion'); showToast('Configure a URL do Webhook do Notion primeiro.', 'info'); }
-        return false;
-      }
-      try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (state.settings.webhookSecret) headers['X-Webhook-Secret'] = state.settings.webhookSecret;
-        const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        if (!silent) showToast('Enviado ao Notion com sucesso!', 'success');
-        return true;
-      } catch (e) {
-        if (!silent) showToast('Erro ao enviar ao Notion: ' + e.message, 'error');
-        return false;
-      }
-    }
-
     async function testNotionWebhook() {
       saveNotionSettings();
       const box = document.getElementById('webhook-test-result');
-      box.className = 'p-3 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800';
+      if (!state.settings.webhookUrl) {
+        box.className = 'p-3 rounded-xl text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200';
+        box.textContent = 'Informe a URL do Webhook acima primeiro.';
+        return;
+      }
+      box.className = 'p-3 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
       box.textContent = 'Enviando payload de teste...';
-      const ok = await postToNotionWebhook({ ...NOTION_EXAMPLE_PAYLOAD, event: 'webhook.test', date: new Date().toISOString() }, true);
-      box.className = ok
-        ? 'p-3 rounded-xl text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 text-emerald-800 dark:text-emerald-200'
-        : 'p-3 rounded-xl text-xs font-medium bg-rose-50 dark:bg-rose-950/40 border border-rose-200 text-rose-800 dark:text-rose-200';
-      box.textContent = ok ? 'Webhook respondeu com sucesso! Verifique seu cenário no Make/n8n.' : 'Falha ao chamar o Webhook. Verifique a URL.';
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.settings.webhookSecret) headers['X-Webhook-Secret'] = state.settings.webhookSecret;
+        const res = await fetch(state.settings.webhookUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ ...NOTION_EXAMPLE_PAYLOAD, event: 'webhook.test', date: new Date().toISOString() })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        box.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
+        box.textContent = 'Webhook respondeu com sucesso (HTTP ' + res.status + ')!';
+      } catch (e) {
+        box.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200';
+        box.textContent = 'Erro ao testar Webhook: ' + e.message;
+      }
     }
 
-    function sendEntryToNotion(id) {
-      const entry = state.entries.find(e => e.id === id);
-      if (!entry) return;
-      const proj = state.projects.find(p => p.id === entry.projectId);
-      const parts = [entry.content, entry.voiceTranscript ? `\n\n### Transcrição de Voz\n${entry.voiceTranscript}` : '', entry.fileExtract ? `\n\n### Extração de Arquivo\n${entry.fileExtract}` : ''].filter(Boolean);
-      postToNotionWebhook({
-        event: 'entry.saved',
-        type: 'entry',
-        projectName: proj?.name || 'Geral',
-        notionDatabaseId: proj?.notionDatabaseId || '',
-        title: entry.title,
-        date: new Date(entry.createdAt).toISOString(),
-        tags: entry.tags || [],
-        content: parts.join(''),
-        metadata: {},
-        fichamento: null,
-        bibtex: null
-      });
-    }
-
-    function sendArticleToNotion(id) {
-      const art = state.articles.find(a => a.id === id);
-      if (!art) return;
-      const proj = state.projects.find(p => p.id === art.projectId);
-      postToNotionWebhook({
-        event: 'article.saved',
-        type: 'article',
-        projectName: proj?.name || 'Geral',
-        notionDatabaseId: proj?.notionDatabaseId || '',
-        title: art.title,
-        date: new Date(art.createdAt).toISOString(),
-        tags: art.tags || [],
-        content: art.fichamento?.reflections || art.fichamento?.objective || '',
-        metadata: { authors: art.authors, year: art.year, source: art.source, doi: art.doi, status: art.status, citeKey: art.citeKey },
-        fichamento: art.fichamento || null,
-        bibtex: formatBibTeXEntry(art)
-      });
+    async function sendToNotion(type, id, silent = false) {
+      if (!state.settings.webhookUrl) {
+        if (!silent) { openSettingsModal('notion'); showToast('Configure a URL do Webhook do Notion primeiro.', 'info'); }
+        return;
+      }
+      let payload = null;
+      if (type === 'entry') {
+        const item = state.entries.find(e => e.id === id);
+        if (!item) return;
+        const proj = state.projects.find(p => p.id === item.projectId);
+        payload = {
+          event: 'entry.saved',
+          type: 'entry',
+          projectName: proj?.name || 'Sem Projeto',
+          notionDatabaseId: proj?.notionDatabaseId || '',
+          title: item.title,
+          date: new Date(item.createdAt || Date.now()).toISOString(),
+          tags: item.tags || [],
+          content: [item.content, item.voiceTranscript ? `\n\n[Transcrição de Voz]\n${item.voiceTranscript}` : '', item.fileExtract ? `\n\n[Extração de Arquivo]\n${item.fileExtract}` : ''].filter(Boolean).join(''),
+          metadata: {},
+          fichamento: null,
+          bibtex: null
+        };
+      } else if (type === 'article') {
+        const art = state.articles.find(a => a.id === id);
+        if (!art) return;
+        const proj = state.projects.find(p => p.id === art.projectId);
+        payload = {
+          event: 'article.saved',
+          type: 'article',
+          projectName: proj?.name || 'Sem Projeto',
+          notionDatabaseId: proj?.notionDatabaseId || '',
+          title: art.title,
+          date: new Date(art.createdAt || Date.now()).toISOString(),
+          tags: art.tags || [],
+          content: art.fichamento?.objective || '',
+          metadata: { authors: art.authors || '', year: art.year || '', source: art.source || '', doi: art.doi || '', status: art.status || '', citeKey: art.citeKey || '' },
+          fichamento: art.fichamento || null,
+          bibtex: formatBibTeXEntry(art)
+        };
+      }
+      if (!payload) return;
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.settings.webhookSecret) headers['X-Webhook-Secret'] = state.settings.webhookSecret;
+        const res = await fetch(state.settings.webhookUrl, { method: 'POST', headers, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!silent) showToast('Enviado para o Notion com sucesso!', 'success');
+      } catch (e) {
+        if (!silent) showToast('Falha ao enviar ao Notion: ' + e.message, 'error');
+      }
     }
 
     // =========================================================================
@@ -1807,47 +1901,57 @@
     // =========================================================================
     function renderProjects() {
       const list = document.getElementById('projects-list');
-      const totalCount = state.entries.length + state.articles.length;
-      document.getElementById('count-all').textContent = totalCount;
-
       const allBtn = document.getElementById('proj-btn-all');
-      allBtn.className = state.selectedProjectId === 'all'
-        ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
-        : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      const countAll = document.getElementById('count-all');
+      const totalItems = state.entries.length + state.articles.length;
+      if (countAll) countAll.textContent = totalItems;
 
-      list.innerHTML = state.projects.map(p => {
-        const count = state.entries.filter(e => e.projectId === p.id).length + state.articles.filter(a => a.projectId === p.id).length;
-        const active = state.selectedProjectId === p.id;
-        return `
-          <div class="group flex items-center gap-1 rounded-xl ${active ? 'bg-indigo-50 dark:bg-indigo-950/60' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
-            <button onclick="selectProject('${p.id}')" class="flex-1 flex items-center justify-between px-3 py-2.5 text-xs font-semibold min-w-0 ${active ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-700 dark:text-slate-300'}">
-              <span class="flex items-center gap-2.5 truncate">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color || '#4f46e5'}"></span>
-                <span class="truncate">${escapeHtml(p.name)}</span>
-              </span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-[10px] shrink-0">${count}</span>
-            </button>
-            <button onclick="openProjectModal('${p.id}')" title="Editar projeto" class="p-2 text-slate-400 hover:text-indigo-600 opacity-70 group-hover:opacity-100">✎</button>
-          </div>
-        `;
-      }).join('');
+      if (allBtn) {
+        allBtn.className = state.selectedProjectId === 'all'
+          ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+          : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+      }
 
-      // Cabeçalho do projeto ativo
+      if (list) {
+        list.innerHTML = state.projects.map(p => {
+          const count = state.entries.filter(e => e.projectId === p.id).length + state.articles.filter(a => a.projectId === p.id).length;
+          const active = state.selectedProjectId === p.id;
+          return `
+            <div class="group flex items-center gap-1 rounded-xl ${active ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <button onclick="selectProject('${p.id}')" class="flex-1 flex items-center justify-between px-3 py-2 text-xs font-semibold min-w-0 text-left">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(p.color || '#4f46e5')}"></span>
+                  <span class="truncate">${escapeHtml(p.name)}</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-[10px] shrink-0">${count}</span>
+              </button>
+              <button onclick="openProjectModal('${p.id}')" title="Editar projeto" class="p-1.5 mr-1 rounded-lg text-slate-400 hover:text-indigo-600 opacity-70 group-hover:opacity-100 text-xs">✎</button>
+            </div>`;
+        }).join('');
+      }
+
+      const activeProj = state.selectedProjectId === 'all' ? null : state.projects.find(p => p.id === state.selectedProjectId);
       const dot = document.getElementById('header-project-dot');
       const title = document.getElementById('header-project-title');
       const sub = document.getElementById('header-project-subtitle');
-      if (state.selectedProjectId === 'all') {
-        dot.style.background = '#4f46e5';
-        title.textContent = 'Todos os Projetos';
-        sub.textContent = 'Visão geral de todas as suas notas, transcrições e fichamentos.';
+      if (activeProj) {
+        if (dot) dot.style.background = activeProj.color || '#4f46e5';
+        if (title) title.textContent = activeProj.name;
+        if (sub) sub.textContent = activeProj.description || 'Notas, transcrições e fichamentos deste projeto.';
       } else {
-        const p = state.projects.find(x => x.id === state.selectedProjectId);
-        if (p) {
-          dot.style.background = p.color || '#4f46e5';
-          title.textContent = p.name;
-          sub.textContent = p.description || 'Notas, transcrições e fichamentos deste projeto.';
-        }
+        if (dot) dot.style.background = '#4f46e5';
+        if (title) title.textContent = 'Todos os Projetos';
+        if (sub) sub.textContent = 'Visão geral de todas as suas notas, transcrições e fichamentos.';
       }
+      populateProjectSelects();
+    }
+
+    function populateProjectSelects() {
+      const options = state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('') || '<option value="proj_default">Geral</option>';
+      ['entry-project-select', 'article-project-select'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel) sel.innerHTML = options;
+      });
     }
 
     function selectProject(id) {
@@ -1865,53 +1969,52 @@
       document.getElementById('project-name-input').value = proj?.name || '';
       document.getElementById('project-desc-input').value = proj?.description || '';
       document.getElementById('project-notion-db-input').value = proj?.notionDatabaseId || '';
-      document.getElementById('project-color-input').value = proj?.color || PROJECT_COLORS[0];
+      const selectedColor = proj?.color || PROJECT_COLORS[0];
+      document.getElementById('project-color-input').value = selectedColor;
       document.getElementById('delete-project-btn').classList.toggle('hidden', !proj);
-      renderColorPicker(proj?.color || PROJECT_COLORS[0]);
+
+      const picker = document.getElementById('project-colors-picker');
+      picker.innerHTML = PROJECT_COLORS.map(c => `
+        <button type="button" onclick="pickProjectColor('${c}')" data-color="${c}" class="w-7 h-7 rounded-full border-2 transition-transform ${c === selectedColor ? 'scale-110 border-slate-900 dark:border-white' : 'border-transparent'}" style="background:${c}"></button>
+      `).join('');
       openModal('project-modal');
     }
 
-    function renderColorPicker(selected) {
-      document.getElementById('project-colors-picker').innerHTML = PROJECT_COLORS.map(c => `
-        <button type="button" onclick="pickProjectColor('${c}')" class="w-7 h-7 rounded-full transition-transform ${c === selected ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white scale-110' : ''}" style="background:${c}"></button>
-      `).join('');
-    }
-
-    function pickProjectColor(c) {
-      document.getElementById('project-color-input').value = c;
-      renderColorPicker(c);
+    function pickProjectColor(color) {
+      document.getElementById('project-color-input').value = color;
+      document.querySelectorAll('#project-colors-picker button').forEach(b => {
+        const active = b.dataset.color === color;
+        b.classList.toggle('scale-110', active);
+        b.classList.toggle('border-slate-900', active);
+        b.classList.toggle('dark:border-white', active);
+        b.classList.toggle('border-transparent', !active);
+      });
     }
 
     function saveProject(e) {
       e.preventDefault();
-      const id = document.getElementById('project-id-input').value;
-      const name = document.getElementById('project-name-input').value.trim();
-      if (!name) return;
-      const data = {
-        name,
+      const id = document.getElementById('project-id-input').value || ('proj_' + Date.now());
+      const existing = state.projects.find(p => p.id === id);
+      const proj = {
+        id,
+        name: document.getElementById('project-name-input').value.trim(),
         description: document.getElementById('project-desc-input').value.trim(),
         notionDatabaseId: document.getElementById('project-notion-db-input').value.trim(),
-        color: document.getElementById('project-color-input').value || '#4f46e5'
+        color: document.getElementById('project-color-input').value || '#4f46e5',
+        createdAt: existing?.createdAt || Date.now()
       };
-      if (id) {
-        const idx = state.projects.findIndex(p => p.id === id);
-        if (idx >= 0) state.projects[idx] = { ...state.projects[idx], ...data };
-      } else {
-        const newProj = { id: 'proj_' + Date.now(), ...data, createdAt: Date.now() };
-        state.projects.push(newProj);
-        state.selectedProjectId = newProj.id;
-      }
+      if (existing) state.projects[state.projects.findIndex(p => p.id === id)] = proj;
+      else state.projects.push(proj);
       persistAllData();
       closeModal('project-modal');
       renderProjects();
-      switchTab(state.activeTab);
       showToast('Projeto salvo!', 'success');
     }
 
     async function deleteCurrentProject() {
       const id = document.getElementById('project-id-input').value;
       if (!id) return;
-      const ok = await askConfirm('Excluir Projeto', 'Tem certeza? As notas e artigos vinculados ficarão sem projeto.');
+      const ok = await askConfirm('Excluir Projeto', 'Deseja excluir este projeto? As notas vinculadas permanecerão visíveis em "Todos os Projetos".');
       if (!ok) return;
       state.projects = state.projects.filter(p => p.id !== id);
       if (state.selectedProjectId === id) state.selectedProjectId = 'all';
@@ -1922,44 +2025,48 @@
       showToast('Projeto excluído.', 'info');
     }
 
-    function populateProjectSelect(selectId, preferredId = null) {
-      const sel = document.getElementById(selectId);
-      if (!sel) return;
-      if (state.projects.length === 0) {
-        state.projects.push({ id: 'proj_default', name: 'Pesquisa Geral', description: '', notionDatabaseId: '', color: '#4f46e5', createdAt: Date.now() });
-      }
-      sel.innerHTML = state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-      const target = preferredId || (state.selectedProjectId !== 'all' ? state.selectedProjectId : state.projects[0].id);
-      if (state.projects.some(p => p.id === target)) sel.value = target;
+    // =========================================================================
+    // 9. DIÁRIO DE PESQUISA (TEXTO, VOZ E PDF/IMAGEM)
+    // =========================================================================
+    function setDiaryTypeFilter(type) {
+      state.diaryTypeFilter = type;
+      ['all', 'text', 'voice', 'file'].forEach(t => {
+        const btn = document.getElementById('df-' + t);
+        if (!btn) return;
+        const active = t === type;
+        btn.className = active
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300';
+      });
+      renderDiary();
     }
 
-    // =========================================================================
-    // 9. DIÁRIO DE PESQUISA (ENTRADAS MULTIMODAIS)
-    // =========================================================================
-    function openEntryModal(id = null, focusType = 'text') {
+    function openEntryModal(id = null, focusMode = 'text') {
+      populateProjectSelects();
       const entry = id ? state.entries.find(e => e.id === id) : null;
-      document.getElementById('entry-modal-title').textContent = entry ? 'Editar Entrada' : 'Nova Entrada no Diário';
+      document.getElementById('entry-modal-title').textContent = entry ? 'Editar Entrada no Diário' : 'Nova Entrada no Diário';
       document.getElementById('entry-id-input').value = entry?.id || '';
-      populateProjectSelect('entry-project-select', entry?.projectId);
-      document.getElementById('entry-tags-input').value = (entry?.tags || []).join(', ');
+      document.getElementById('entry-project-select').value = entry?.projectId || (state.selectedProjectId !== 'all' ? state.selectedProjectId : (state.projects[0]?.id || ''));
       document.getElementById('entry-title-input').value = entry?.title || '';
+      document.getElementById('entry-tags-input').value = (entry?.tags || []).join(', ');
       document.getElementById('entry-content-input').value = entry?.content || '';
       document.getElementById('entry-voice-transcript').value = entry?.voiceTranscript || '';
       document.getElementById('entry-file-extract').value = entry?.fileExtract || '';
-      state.tempVoiceBlobUrl = entry ? (state.sessionAudioUrls[entry.id] || null) : null;
       state.tempEntryFileMeta = entry?.fileMeta || null;
+      state.tempVoiceBlobUrl = entry ? (state.sessionAudioUrls[entry.id] || null) : null;
 
       const player = document.getElementById('entry-voice-player');
       if (state.tempVoiceBlobUrl) { player.src = state.tempVoiceBlobUrl; player.classList.remove('hidden'); }
       else { player.src = ''; player.classList.add('hidden'); }
 
       document.getElementById('entry-file-status').textContent = state.tempEntryFileMeta
-        ? `Anexo: ${state.tempEntryFileMeta.name}`
+        ? `Anexado: ${state.tempEntryFileMeta.name}`
         : 'Nenhum arquivo anexado.';
-
+      document.getElementById('entry-file-input').value = '';
       openModal('entry-modal');
-      if (!entry && focusType === 'voice') document.getElementById('entry-voice-section').scrollIntoView({ behavior: 'smooth' });
-      if (!entry && focusType === 'file') document.getElementById('entry-file-section').scrollIntoView({ behavior: 'smooth' });
+
+      if (focusMode === 'voice') setTimeout(() => document.getElementById('entry-voice-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+      if (focusMode === 'file') setTimeout(() => document.getElementById('entry-file-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
     }
 
     async function toggleVoiceRecording() {
@@ -1974,12 +2081,12 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         state.audioChunks = [];
-        state.mediaRecorder = new MediaRecorder(stream);
-        state.mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) state.audioChunks.push(ev.data); };
-        state.mediaRecorder.onstop = async () => {
+        const mr = new MediaRecorder(stream);
+        state.mediaRecorder = mr;
+        mr.ondataavailable = ev => { if (ev.data.size > 0) state.audioChunks.push(ev.data); };
+        mr.onstop = async () => {
           stream.getTracks().forEach(t => t.stop());
-          const mime = state.mediaRecorder.mimeType || 'audio/webm';
-          const blob = new Blob(state.audioChunks, { type: mime });
+          const blob = new Blob(state.audioChunks, { type: mr.mimeType || 'audio/webm' });
           state.tempVoiceBlobUrl = URL.createObjectURL(blob);
           const player = document.getElementById('entry-voice-player');
           player.src = state.tempVoiceBlobUrl;
@@ -1987,23 +2094,22 @@
           try {
             const b64 = await fileToBase64(blob);
             const transcript = await callGeminiAPI({
-              parts: [{ inlineData: { mimeType: mime.split(';')[0], data: b64 } }],
-              prompt: 'Transcreva fielmente este áudio em português do Brasil, corrigindo apenas pontuação e mantendo termos científicos precisos.'
+              prompt: 'Transcreva fielmente este áudio acadêmico em português do Brasil, corrigindo apenas pontuação básica e termos técnicos óbvios. Retorne somente a transcrição.',
+              parts: [{ inlineData: { mimeType: blob.type || 'audio/webm', data: b64 } }]
             });
-            const ta = document.getElementById('entry-voice-transcript');
-            ta.value = (ta.value ? ta.value + '\n' : '') + transcript.trim();
-            showToast('Áudio transcrito com sucesso!', 'success');
+            const box = document.getElementById('entry-voice-transcript');
+            box.value = (box.value ? box.value + '\n\n' : '') + transcript.trim();
+            showToast('Áudio transcrito com IA!', 'success');
           } catch (err) {
-            showToast('Áudio gravado, mas erro na transcrição: ' + err.message, 'error');
+            showToast('Áudio gravado, mas erro ao transcrever: ' + err.message, 'error');
           } finally {
             btn.textContent = 'Gravar Áudio';
             btn.disabled = false;
           }
         };
-        state.mediaRecorder.start();
+        mr.start();
         state.isRecording = true;
-        btn.textContent = 'Parar & Transcrever';
-        showToast('Gravando áudio...', 'info');
+        btn.textContent = 'Parar Gravação';
       } catch (e) {
         showToast('Permissão de microfone negada ou indisponível.', 'error');
       }
@@ -2012,37 +2118,36 @@
     async function handleEntryFileUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const status = document.getElementById('entry-file-status');
-      status.textContent = `Analisando ${file.name} com IA...`;
+      const statusEl = document.getElementById('entry-file-status');
+      statusEl.textContent = `Processando ${file.name} com IA...`;
       state.tempEntryFileMeta = { name: file.name, type: file.type, size: file.size };
       try {
         const b64 = await fileToBase64(file);
         const extracted = await callGeminiAPI({
-          parts: [{ inlineData: { mimeType: file.type || 'application/pdf', data: b64 } }],
-          prompt: 'Extraia os pontos principais, equações relevantes (em LaTeX) e faça um resumo acadêmico claro em português deste documento/imagem.'
+          prompt: 'Extraia os pontos principais, fórmulas (em LaTeX com $...$) e faça um resumo estruturado em português deste documento ou imagem acadêmica.',
+          parts: [{ inlineData: { mimeType: file.type || 'application/pdf', data: b64 } }]
         });
         document.getElementById('entry-file-extract').value = extracted.trim();
-        status.textContent = `Arquivo analisado: ${file.name}`;
-        showToast('Arquivo processado pela IA!', 'success');
+        statusEl.textContent = `Anexado e analisado: ${file.name}`;
+        showToast('Arquivo analisado pela IA!', 'success');
       } catch (err) {
-        status.textContent = `Erro ao analisar ${file.name}: ${err.message}`;
-        showToast(err.message, 'error');
+        statusEl.textContent = `Anexado (${file.name}), mas falha na extração IA.`;
+        showToast('Erro ao analisar arquivo: ' + err.message, 'error');
       }
     }
 
     function saveEntry(e) {
       e.preventDefault();
       const id = document.getElementById('entry-id-input').value || ('ent_' + Date.now());
+      const existing = state.entries.find(x => x.id === id);
       const content = document.getElementById('entry-content-input').value.trim();
       const voiceTranscript = document.getElementById('entry-voice-transcript').value.trim();
       const fileExtract = document.getElementById('entry-file-extract').value.trim();
       const types = [];
-      if (content) types.push('text');
+      if (content || (!voiceTranscript && !fileExtract)) types.push('text');
       if (voiceTranscript || state.tempVoiceBlobUrl) types.push('voice');
       if (fileExtract || state.tempEntryFileMeta) types.push('file');
-      if (types.length === 0) types.push('text');
 
-      const existing = state.entries.find(x => x.id === id);
       const entry = {
         id,
         projectId: document.getElementById('entry-project-select').value,
@@ -2055,24 +2160,20 @@
         fileMeta: state.tempEntryFileMeta,
         createdAt: existing?.createdAt || Date.now()
       };
-
       if (state.tempVoiceBlobUrl) state.sessionAudioUrls[id] = state.tempVoiceBlobUrl;
-      if (existing) {
-        state.entries[state.entries.findIndex(x => x.id === id)] = entry;
-      } else {
-        state.entries.unshift(entry);
-      }
+      if (existing) state.entries[state.entries.findIndex(x => x.id === id)] = entry;
+      else state.entries.unshift(entry);
 
       persistAllData();
       closeModal('entry-modal');
       renderProjects();
       renderDiary();
-      showToast('Entrada salva no diário!', 'success');
-      if (state.settings.autoSendNotion && state.settings.webhookUrl) sendEntryToNotion(id);
+      showToast('Entrada salva no Diário!', 'success');
+      if (state.settings.autoSendNotion && state.settings.webhookUrl) sendToNotion('entry', id, true);
     }
 
     async function deleteEntry(id) {
-      const ok = await askConfirm('Excluir Entrada', 'Deseja apagar esta entrada do diário?');
+      const ok = await askConfirm('Excluir Entrada', 'Tem certeza que deseja excluir esta nota do diário?');
       if (!ok) return;
       state.entries = state.entries.filter(e => e.id !== id);
       persistAllData();
@@ -2081,86 +2182,64 @@
       showToast('Entrada excluída.', 'info');
     }
 
-    function setDiaryTypeFilter(type) {
-      state.diaryTypeFilter = type;
-      ['all', 'text', 'voice', 'file'].forEach(t => {
-        const btn = document.getElementById('df-' + t);
-        if (!btn) return;
-        btn.className = t === type
-          ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-colors'
-          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors';
-      });
-      renderDiary();
-    }
-
-    function matchesSearchAndTags(textBlob, tags = []) {
-      const q = state.searchQuery.trim().toLowerCase();
-      if (q && !textBlob.toLowerCase().includes(q)) return false;
-      if (state.selectedTags.length > 0) {
-        const lowerTags = tags.map(t => t.toLowerCase());
-        return state.selectedTags.every(st => lowerTags.includes(st.toLowerCase()));
-      }
-      return true;
-    }
-
     function renderDiary() {
       const list = document.getElementById('diary-list');
       const empty = document.getElementById('diary-empty');
-      const q = state.searchQuery.trim();
+      if (!list || !empty) return;
+      const q = state.searchQuery.trim().toLowerCase();
 
-      const filtered = state.entries.filter(entry => {
-        if (state.selectedProjectId !== 'all' && entry.projectId !== state.selectedProjectId) return false;
-        if (state.diaryTypeFilter !== 'all' && !(entry.types || ['text']).includes(state.diaryTypeFilter)) return false;
-        const blob = `${entry.title} ${entry.content} ${entry.voiceTranscript} ${entry.fileExtract} ${(entry.tags || []).join(' ')}`;
-        return matchesSearchAndTags(blob, entry.tags || []);
+      const filtered = state.entries.filter(e => {
+        if (state.selectedProjectId !== 'all' && e.projectId !== state.selectedProjectId) return false;
+        if (state.diaryTypeFilter !== 'all' && !(e.types || ['text']).includes(state.diaryTypeFilter)) return false;
+        if (state.selectedTags.length && !state.selectedTags.every(t => (e.tags || []).includes(t))) return false;
+        if (q) {
+          const blob = [e.title, e.content, e.voiceTranscript, e.fileExtract, ...(e.tags || [])].join(' ').toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
       });
 
       empty.classList.toggle('hidden', filtered.length > 0);
-      list.innerHTML = filtered.map(entry => {
-        const proj = state.projects.find(p => p.id === entry.projectId);
-        const types = entry.types || ['text'];
-        const primaryBadge = types.includes('voice')
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 border border-rose-200/70 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">Voz</span>`
-          : types.includes('file')
-            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">PDF / Doc</span>`
-            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">Nota Escrita</span>`;
+      list.innerHTML = filtered.map(e => {
+        const proj = state.projects.find(p => p.id === e.projectId);
+        const mainType = (e.types || []).includes('voice') ? 'Voz' : ((e.types || []).includes('file') ? 'PDF / Doc' : 'Nota Escrita');
+        const typeColor = mainType === 'Voz'
+          ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900'
+          : mainType === 'PDF / Doc'
+            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900'
+            : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900';
 
-        const renderedMd = entry.content ? (window.marked ? marked.parse(entry.content) : escapeHtml(entry.content)) : '';
-        const audioUrl = state.sessionAudioUrls[entry.id];
-
+        const renderedMd = e.content ? (window.marked ? marked.parse(e.content) : escapeHtml(e.content).replace(/\n/g, '<br>')) : '';
+        const audioUrl = state.sessionAudioUrls[e.id];
         return `
-          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                ${primaryBadge}
-                ${proj ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-semibold"><span class="w-2 h-2 rounded-full" style="background:${proj.color}"></span>${escapeHtml(proj.name)}</span>` : ''}
-                <span class="text-[11px] text-slate-400">${formatDateShort(entry.createdAt)}</span>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                <span class="px-2.5 py-1 rounded-full border ${typeColor}">${mainType}</span>
+                ${proj ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><span class="w-2 h-2 rounded-full" style="background:${escapeHtml(proj.color || '#4f46e5')}"></span>${escapeHtml(proj.name)}</span>` : ''}
+                <span class="text-slate-400">${formatDateShort(e.createdAt)}</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="sendEntryToNotion('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200">Notion</button>
-                <button onclick="openEntryModal('${entry.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Editar">✎</button>
-                <button onclick="deleteEntry('${entry.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Excluir">🗑</button>
+                <button onclick="sendToNotion('entry','${e.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold">Notion</button>
+                <button onclick="openEntryModal('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600" title="Editar">✎</button>
+                <button onclick="deleteEntry('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Excluir">🗑</button>
               </div>
             </div>
-
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">${highlightText(entry.title, q)}</h3>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${highlightText(e.title, state.searchQuery)}</h3>
             ${renderedMd ? `<div class="prose-custom text-xs sm:text-sm text-slate-700 dark:text-slate-300">${renderedMd}</div>` : ''}
             ${audioUrl ? `<audio controls src="${audioUrl}" class="w-full h-9"></audio>` : ''}
-            ${entry.voiceTranscript ? `<div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/60 dark:border-rose-900/50 text-xs"><strong class="text-rose-700 dark:text-rose-300 block mb-1">Transcrição de Voz:</strong>${highlightText(entry.voiceTranscript, q)}</div>` : ''}
-            ${entry.fileExtract ? `<div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/50 text-xs"><strong class="text-emerald-700 dark:text-emerald-300 block mb-1">Extração (${escapeHtml(entry.fileMeta?.name || 'Documento')}):</strong><div class="whitespace-pre-line">${highlightText(entry.fileExtract, q)}</div></div>` : ''}
-
-            ${(entry.tags || []).length ? `
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                ${entry.tags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 text-[11px] font-medium">#${escapeHtml(t)}</button>`).join('')}
-              </div>
-            ` : ''}
-          </article>
-        `;
+            ${e.voiceTranscript ? `<div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50 text-xs"><strong class="text-rose-700 dark:text-rose-300">Transcrição de Voz:</strong><p class="mt-1 whitespace-pre-line">${highlightText(e.voiceTranscript, state.searchQuery)}</p></div>` : ''}
+            ${e.fileExtract ? `<div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs"><strong class="text-emerald-700 dark:text-emerald-300">Extração (${escapeHtml(e.fileMeta?.name || 'Arquivo')}):</strong><p class="mt-1 whitespace-pre-line">${highlightText(e.fileExtract, state.searchQuery)}</p></div>` : ''}
+            ${(e.tags || []).length ? `<div class="flex flex-wrap gap-1.5 pt-1">${e.tags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 text-[11px] font-medium">#${escapeHtml(t)}</button>`).join('')}</div>` : ''}
+          </article>`;
       }).join('');
 
       if (window.renderMathInElement) {
         try {
-          renderMathInElement(list, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+          renderMathInElement(list, {
+            delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+            throwOnError: false
+          });
         } catch {}
       }
     }
@@ -2168,7 +2247,21 @@
     // =========================================================================
     // 10. ARTIGOS & FICHAMENTOS
     // =========================================================================
+    function setArticleStatusFilter(status) {
+      state.articleStatusFilter = status;
+      ['all', 'Para ler', 'Lendo', 'Lido'].forEach(st => {
+        const btn = document.getElementById('art-filter-' + st);
+        if (!btn) return;
+        const active = st === status;
+        btn.className = active
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+      renderArticles();
+    }
+
     function openArticleModal(id = null) {
+      populateProjectSelects();
       const art = id ? state.articles.find(a => a.id === id) : null;
       document.getElementById('article-modal-title').textContent = art ? 'Editar Artigo & Fichamento' : 'Novo Artigo & Fichamento';
       document.getElementById('article-id-input').value = art?.id || '';
@@ -2176,10 +2269,10 @@
       document.getElementById('article-title-input').value = art?.title || '';
       document.getElementById('article-authors-input').value = art?.authors || '';
       document.getElementById('article-year-input').value = art?.year || '';
-      document.getElementById('article-status-select').value = art?.status || 'Para ler';
       document.getElementById('article-source-input').value = art?.source || '';
       document.getElementById('article-doi-input').value = art?.doi || '';
-      populateProjectSelect('article-project-select', art?.projectId);
+      document.getElementById('article-status-select').value = art?.status || 'Para ler';
+      document.getElementById('article-project-select').value = art?.projectId || (state.selectedProjectId !== 'all' ? state.selectedProjectId : (state.projects[0]?.id || ''));
       document.getElementById('article-bibtype-select').value = art?.bibType || 'article';
       document.getElementById('article-citekey-input').value = art?.citeKey || '';
       document.getElementById('article-tags-input').value = (art?.tags || []).join(', ');
@@ -2191,19 +2284,18 @@
       openModal('article-modal');
     }
 
-    function applyAutoFichamentoJson(raw) {
-      const cleaned = raw.replace(/```json|```/g, '').trim();
-      const obj = JSON.parse(cleaned);
-      if (obj.title && !document.getElementById('article-title-input').value) document.getElementById('article-title-input').value = obj.title;
-      if (obj.authors && !document.getElementById('article-authors-input').value) document.getElementById('article-authors-input').value = obj.authors;
-      if (obj.year && !document.getElementById('article-year-input').value) document.getElementById('article-year-input').value = obj.year;
-      if (obj.source && !document.getElementById('article-source-input').value) document.getElementById('article-source-input').value = obj.source;
-      if (obj.tags?.length && !document.getElementById('article-tags-input').value) document.getElementById('article-tags-input').value = obj.tags.join(', ');
-      document.getElementById('fich-objective-input').value = obj.objective || '';
-      document.getElementById('fich-methodology-input').value = obj.methodology || '';
-      document.getElementById('fich-results-input').value = obj.results || '';
-      document.getElementById('fich-quotes-input').value = obj.quotes || '';
-      document.getElementById('fich-reflections-input').value = obj.reflections || '';
+    function applyAutoFichamentoJson(data) {
+      if (data.title) document.getElementById('article-title-input').value = data.title;
+      if (data.authors) document.getElementById('article-authors-input').value = data.authors;
+      if (data.year) document.getElementById('article-year-input').value = String(data.year);
+      if (data.source) document.getElementById('article-source-input').value = data.source;
+      if (data.doi) document.getElementById('article-doi-input').value = data.doi;
+      if (Array.isArray(data.tags)) document.getElementById('article-tags-input').value = data.tags.join(', ');
+      if (data.objective) document.getElementById('fich-objective-input').value = data.objective;
+      if (data.methodology) document.getElementById('fich-methodology-input').value = data.methodology;
+      if (data.results) document.getElementById('fich-results-input').value = data.results;
+      if (data.quotes) document.getElementById('fich-quotes-input').value = data.quotes;
+      if (data.reflections) document.getElementById('fich-reflections-input').value = data.reflections;
     }
 
     async function autoFicharFromPdf(e) {
@@ -2212,37 +2304,44 @@
       showToast('Lendo PDF e gerando fichamento com IA...', 'info');
       try {
         const b64 = await fileToBase64(file);
-        const prompt = 'Analise este artigo científico em PDF e retorne APENAS um JSON válido com as chaves: title, authors, year, source, tags (array), objective, methodology, results, quotes, reflections (todos os textos do fichamento em português).';
-        const raw = await callGeminiAPI({ parts: [{ inlineData: { mimeType: 'application/pdf', data: b64 } }], prompt, jsonMode: true });
-        applyAutoFichamentoJson(raw);
-        showToast('Fichamento preenchido com IA!', 'success');
+        const raw = await callGeminiAPI({
+          prompt: 'Leia este artigo científico em PDF e retorne APENAS um JSON válido em português com os campos: {"title":"","authors":"","year":"","source":"","doi":"","tags":["..."],"objective":"","methodology":"","results":"","quotes":"","reflections":""}.',
+          parts: [{ inlineData: { mimeType: 'application/pdf', data: b64 } }],
+          jsonMode: true
+        });
+        applyAutoFichamentoJson(extractJsonFromText(raw));
+        showToast('Fichamento preenchido automaticamente!', 'success');
       } catch (err) {
-        showToast('Erro no Auto-fichar: ' + err.message, 'error');
+        showToast('Erro no Auto-fichar PDF: ' + err.message, 'error');
+      } finally {
+        e.target.value = '';
       }
     }
 
     async function autoFicharFromAbstract() {
-      const abs = document.getElementById('article-abstract-paste').value.trim();
-      if (!abs) { showToast('Cole um resumo/abstract primeiro.', 'info'); return; }
+      const text = document.getElementById('article-abstract-paste').value.trim();
+      if (!text) { showToast('Cole primeiro o resumo/abstract acima.', 'info'); return; }
       showToast('Gerando fichamento a partir do resumo...', 'info');
       try {
-        const prompt = `A partir do resumo/texto abaixo, retorne APENAS um JSON válido em português com as chaves: title, authors, year, source, tags (array), objective, methodology, results, quotes, reflections.\n\nTexto:\n${abs}`;
-        const raw = await callGeminiAPI({ prompt, jsonMode: true });
-        applyAutoFichamentoJson(raw);
-        showToast('Fichamento preenchido!', 'success');
+        const raw = await callGeminiAPI({
+          prompt: `Analise o texto/resumo acadêmico abaixo e retorne APENAS um JSON válido em português com: {"title":"","authors":"","year":"","source":"","doi":"","tags":["..."],"objective":"","methodology":"","results":"","quotes":"","reflections":""}.\n\nTexto:\n${text}`,
+          jsonMode: true
+        });
+        applyAutoFichamentoJson(extractJsonFromText(raw));
+        showToast('Fichamento preenchido com IA!', 'success');
       } catch (err) {
-        showToast('Erro no Auto-fichar: ' + err.message, 'error');
+        showToast('Erro ao fichar resumo: ' + err.message, 'error');
       }
     }
 
     function saveArticle(e) {
       e.preventDefault();
       const id = document.getElementById('article-id-input').value || ('art_' + Date.now());
+      const existing = state.articles.find(x => x.id === id);
       const title = document.getElementById('article-title-input').value.trim();
       const authors = document.getElementById('article-authors-input').value.trim();
       const year = document.getElementById('article-year-input').value.trim();
       const citeKey = document.getElementById('article-citekey-input').value.trim() || generateCiteKey(authors, year, title);
-      const existing = state.articles.find(a => a.id === id);
 
       const art = {
         id,
@@ -2265,38 +2364,25 @@
         },
         createdAt: existing?.createdAt || Date.now()
       };
-
-      if (existing) state.articles[state.articles.findIndex(a => a.id === id)] = art;
+      if (existing) state.articles[state.articles.findIndex(x => x.id === id)] = art;
       else state.articles.unshift(art);
 
       persistAllData();
       closeModal('article-modal');
       renderProjects();
       renderArticles();
-      showToast('Artigo e fichamento salvos!', 'success');
-      if (state.settings.autoSendNotion && state.settings.webhookUrl) sendArticleToNotion(id);
+      showToast('Artigo salvo na biblioteca!', 'success');
+      if (state.settings.autoSendNotion && state.settings.webhookUrl) sendToNotion('article', id, true);
     }
 
     async function deleteArticle(id) {
-      const ok = await askConfirm('Excluir Artigo', 'Deseja excluir este artigo e seu fichamento?');
+      const ok = await askConfirm('Excluir Artigo', 'Deseja excluir este artigo e o seu fichamento?');
       if (!ok) return;
       state.articles = state.articles.filter(a => a.id !== id);
       persistAllData();
       renderProjects();
       renderArticles();
       showToast('Artigo excluído.', 'info');
-    }
-
-    function setArticleStatusFilter(st) {
-      state.articleStatusFilter = st;
-      ['all', 'Para ler', 'Lendo', 'Lido'].forEach(s => {
-        const btn = document.getElementById('art-filter-' + s);
-        if (!btn) return;
-        btn.className = s === st
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-      });
-      renderArticles();
     }
 
     function openCiteModal(id) {
@@ -2311,52 +2397,65 @@
     function renderArticles() {
       const list = document.getElementById('articles-list');
       const empty = document.getElementById('articles-empty');
-      const q = state.searchQuery.trim();
+      if (!list || !empty) return;
+      const q = state.searchQuery.trim().toLowerCase();
 
       const filtered = state.articles.filter(a => {
         if (state.selectedProjectId !== 'all' && a.projectId !== state.selectedProjectId) return false;
         if (state.articleStatusFilter !== 'all' && a.status !== state.articleStatusFilter) return false;
-        const blob = `${a.title} ${a.authors} ${a.source} ${a.year} ${(a.tags || []).join(' ')} ${Object.values(a.fichamento || {}).join(' ')}`;
-        return matchesSearchAndTags(blob, a.tags || []);
+        if (state.selectedTags.length && !state.selectedTags.every(t => (a.tags || []).includes(t))) return false;
+        if (q) {
+          const f = a.fichamento || {};
+          const blob = [a.title, a.authors, a.source, a.doi, a.year, f.objective, f.methodology, f.results, f.quotes, f.reflections, ...(a.tags || [])].join(' ').toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
       });
 
       empty.classList.toggle('hidden', filtered.length > 0);
-      const statusBadge = {
-        'Para ler': 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
-        'Lendo': 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300',
-        'Lido': 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
-      };
-
-      list.innerHTML = filtered.map(a => `
-        <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge[a.status] || statusBadge['Para ler']}">${escapeHtml(a.status)}</span>
-              <div class="flex items-center gap-1">
-                <button onclick="openCiteModal('${a.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">.tex</button>
-                <button onclick="sendArticleToNotion('${a.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">Notion</button>
-                <button onclick="openArticleModal('${a.id}')" class="p-1 text-slate-400 hover:text-indigo-600">✎</button>
-                <button onclick="deleteArticle('${a.id}')" class="p-1 text-slate-400 hover:text-rose-600">🗑</button>
+      list.innerHTML = filtered.map(a => {
+        const stColor = a.status === 'Lido'
+          ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+          : a.status === 'Lendo'
+            ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        const doiHref = a.doi ? (/^https?:\/\//i.test(a.doi) ? a.doi : `https://doi.org/${a.doi}`) : '';
+        const f = a.fichamento || {};
+        return `
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stColor}">${escapeHtml(a.status || 'Para ler')}</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="openCiteModal('${a.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">.tex</button>
+                  <button onclick="sendToNotion('article','${a.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-semibold">Notion</button>
+                  <button onclick="openArticleModal('${a.id}')" class="p-1 text-slate-400 hover:text-indigo-600" title="Editar">✎</button>
+                  <button onclick="deleteArticle('${a.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Excluir">🗑</button>
+                </div>
               </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${highlightText(a.title, state.searchQuery)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${highlightText([a.authors, a.source, a.year].filter(Boolean).join(' • '), state.searchQuery)}</p>
+              ${doiHref ? `<a href="${escapeHtml(doiHref)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline truncate max-w-full">${escapeHtml(a.doi)} &nearr;</a>` : ''}
+              ${f.objective ? `<p class="text-xs text-slate-600 dark:text-slate-300"><strong>Objetivo:</strong> ${highlightText(f.objective, state.searchQuery)}</p>` : ''}
+              ${f.results ? `<p class="text-xs text-slate-600 dark:text-slate-300"><strong>Resultados:</strong> ${highlightText(f.results, state.searchQuery)}</p>` : ''}
+              ${f.reflections ? `<p class="text-xs text-slate-600 dark:text-slate-300"><strong>Reflexões:</strong> ${highlightText(f.reflections, state.searchQuery)}</p>` : ''}
             </div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${highlightText(a.title, q)}</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${highlightText([a.authors, a.source, a.year].filter(Boolean).join(' • '), q)}</p>
-            ${a.fichamento?.objective ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2"><strong>Objetivo:</strong> ${highlightText(a.fichamento.objective, q)}</p>` : ''}
-            ${a.fichamento?.results ? `<p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2"><strong>Resultados:</strong> ${highlightText(a.fichamento.results, q)}</p>` : ''}
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <div class="flex flex-wrap gap-1">
-              ${(a.tags || []).map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-medium">#${escapeHtml(t)}</button>`).join('')}
-            </div>
-            ${a.doi ? `<a href="${a.doi.startsWith('http') ? escapeHtml(a.doi) : 'https://doi.org/' + encodeURIComponent(a.doi)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Abrir DOI &nearr;</a>` : ''}
-          </div>
-        </article>
-      `).join('');
+            ${(a.tags || []).length ? `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">${a.tags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-medium">#${escapeHtml(t)}</button>`).join('')}</div>` : ''}
+          </article>`;
+      }).join('');
     }
 
     // =========================================================================
-    // 11. PAINEL DE PESQUISA (IA)
+    // 11. PAINEL DE PESQUISA (IA) + DISCIPLINAS & CRONOGRAMA
     // =========================================================================
+    function buildSafeExternalUrl(url, fallbackQuery, isArxiv = false) {
+      if (url && /^https?:\/\//i.test(url.trim())) return url.trim();
+      const q = encodeURIComponent(fallbackQuery || '');
+      return isArxiv
+        ? `https://arxiv.org/search/?query=${q}&searchtype=all&order=-announced_date_first`
+        : `https://www.google.com/search?q=${q}`;
+    }
+
     function saveResearchProfile() {
       state.researchProfile = {
         interests: document.getElementById('profile-interests').value.trim(),
@@ -2370,30 +2469,42 @@
     async function refreshDashboardWithAI(scope = 'all') {
       saveResearchProfile();
       const { interests, courses, groups } = state.researchProfile;
-      if (!interests && !courses && !groups) {
+      const registeredCoursesText = (state.courses || []).map(c => c.name).join(', ');
+      const allCoursesText = [courses, registeredCoursesText].filter(Boolean).join('; ');
+      if (!interests && !allCoursesText && !groups) {
         showToast('Preencha ao menos um campo do seu Perfil de Pesquisa acima.', 'info');
         return;
       }
       const btn = document.getElementById('refresh-all-dashboard-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Gerando com IA...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Buscando dados recentes...'; }
       try {
-        const prompt = `Você é um assistente acadêmico de elite. Perfil do pesquisador:
+        const todayStr = new Date().toLocaleDateString('pt-BR');
+        const currentYear = new Date().getFullYear();
+        const useWebSearch = (scope === 'all' || scope === 'articles' || scope === 'opportunities');
+
+        const prompt = `Você é um assistente acadêmico de pesquisa com acesso à busca na web. Data de hoje: ${todayStr} (ano atual: ${currentYear}).
+Perfil do pesquisador:
 - Temas de interesse: ${interests || 'Não informado'}
-- Disciplinas cursadas: ${courses || 'Não informado'}
+- Disciplinas que está cursando / irá cursar: ${allCoursesText || 'Não informado'}
 - Grupos de pesquisa: ${groups || 'Não informado'}
 
-Retorne APENAS um JSON válido em português com as chaves:
+REGRAS OBRIGATÓRIAS:
+1. Para "articles": pesquise no arXiv (arxiv.org) os artigos MAIS RECENTES publicados em ${currentYear} (priorize os últimos meses de ${currentYear}, ou no máximo final de ${currentYear - 1} se o nicho for muito específico). Inclua o link REAL e clicável do arXiv em "url" (ex: "https://arxiv.org/abs/260x.xxxxx") e a data/mês real em "year". NÃO invente links falsos.
+2. Para "courseTopics": analise qual é a BASE (pré-requisitos matemáticos, físicos ou conceituais) que o estudante precisa dominar ANTES/DURANTE cada disciplina listada, além do tópico-chave e de uma dica prática.
+3. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e inclua o link oficial real em "url" e prazo/ciclo em "deadline".
+
+Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exato:
 {
-  "articles": [{"title":"...","authors":"...","year":"2025","source":"...","summary":"..."}],
+  "articles": [{"title":"...","authors":"...","year":"Nov/${currentYear}","source":"arXiv","url":"https://arxiv.org/abs/...","summary":"Resumo curto em português."}],
   "areaTopics": [{"title":"...","detail":"..."}],
-  "courseTopics": [{"course":"...","topic":"...","tip":"..."}],
-  "opportunities": [{"title":"...","org":"...","detail":"..."}],
+  "courseTopics": [{"course":"...","base":"Pré-requisitos essenciais para revisar antes...","topic":"Tópico central da disciplina","tip":"Como estudar de forma eficiente"}],
+  "opportunities": [{"title":"...","org":"...","deadline":"Prazo / Fluxo contínuo","url":"https://...","detail":"..."}],
   "curiosity": "Texto curto e instigante sobre uma curiosidade científica ligada à área."
 }
-Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades reais/típicas (pós-doc, sanduíche, prêmios) e 1 curiosidade.`;
+Gere 4 artigos recentíssimos do arXiv, 4 assuntos da área, 3 análises de base para as disciplinas, 3 oportunidades com link oficial e 1 curiosidade.`;
 
-        const raw = await callGeminiAPI({ prompt, jsonMode: true });
-        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        const raw = await callGeminiAPI({ prompt, jsonMode: !useWebSearch, useSearch: useWebSearch });
+        const parsed = extractJsonFromText(raw);
         if (scope === 'all' || scope === 'articles') state.dashboardData.articles = parsed.articles || [];
         if (scope === 'all' || scope === 'areaTopics') state.dashboardData.areaTopics = parsed.areaTopics || [];
         if (scope === 'all' || scope === 'courseTopics') state.dashboardData.courseTopics = parsed.courseTopics || [];
@@ -2402,7 +2513,7 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
         state.dashboardData.updatedAt = Date.now();
         persistAllData();
         renderDashboard();
-        showToast('Painel de Pesquisa atualizado!', 'success');
+        showToast('Painel de Pesquisa atualizado com busca recente!', 'success');
       } catch (e) {
         showToast('Erro ao atualizar painel: ' + e.message, 'error');
       } finally {
@@ -2420,12 +2531,12 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
         title: item.title || 'Artigo sugerido',
         authors: item.authors || '',
         year: item.year || '',
-        source: item.source || '',
-        doi: '',
+        source: item.source || 'arXiv',
+        doi: item.url || '',
         status: 'Para ler',
         bibType: 'article',
         citeKey: generateCiteKey(item.authors, item.year, item.title),
-        tags: ['painel-ia'],
+        tags: ['painel-ia', 'arXiv'],
         fichamento: { objective: item.summary || '', methodology: '', results: '', quotes: '', reflections: '' },
         createdAt: Date.now()
       });
@@ -2445,15 +2556,24 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
 
       const emptyMsg = '<p class="text-slate-400 italic">Preencha seu perfil acima e clique em "Atualizar Painel com IA".</p>';
       document.getElementById('dash-block-articles').innerHTML = (d.articles || []).length
-        ? d.articles.map((a, i) => `
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-2">
+        ? d.articles.map((a, i) => {
+          const arxivHref = buildSafeExternalUrl(a.url, a.title, true);
+          return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-2.5">
             <div>
-              <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(a.title)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml([a.authors, a.source, a.year].filter(Boolean).join(' • '))}</div>
+              <a href="${escapeHtml(arxivHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline leading-snug block">${escapeHtml(a.title)}</a>
+              <div class="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
+                <span>${escapeHtml([a.authors, a.source].filter(Boolean).join(' • '))}</span>
+                ${a.year ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold text-[10px]">${escapeHtml(a.year)}</span>` : ''}
+              </div>
               <p class="text-slate-600 dark:text-slate-300 mt-1.5">${escapeHtml(a.summary || '')}</p>
             </div>
-            <button onclick="saveSuggestedArticle(${i})" class="self-start px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>
-          </div>`).join('')
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="${escapeHtml(arxivHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Abrir no arXiv &nearr;</a>
+              <button onclick="saveSuggestedArticle(${i})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>
+            </div>
+          </div>`;
+        }).join('')
         : emptyMsg;
 
       document.getElementById('dash-block-areaTopics').innerHTML = (d.areaTopics || []).length
@@ -2461,27 +2581,221 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
         : emptyMsg;
 
       document.getElementById('dash-block-courseTopics').innerHTML = (d.courseTopics || []).length
-        ? d.courseTopics.map(c => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70"><span class="text-[10px] font-bold uppercase text-amber-600">${escapeHtml(c.course || '')}</span><div class="font-bold">${escapeHtml(c.topic || '')}</div><p class="text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(c.tip || '')}</p></div>`).join('')
+        ? d.courseTopics.map(c => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 space-y-1">
+            <span class="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">${escapeHtml(c.course || '')}</span>
+            ${c.base ? `<div class="text-slate-700 dark:text-slate-200"><strong class="text-indigo-600 dark:text-indigo-400">Base necessária:</strong> ${escapeHtml(c.base)}</div>` : ''}
+            <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(c.topic || '')}</div>
+            <p class="text-slate-600 dark:text-slate-300">${escapeHtml(c.tip || '')}</p>
+          </div>`).join('')
         : emptyMsg;
 
       document.getElementById('dash-block-opportunities').innerHTML = (d.opportunities || []).length
-        ? d.opportunities.map(o => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70"><div class="font-bold">${escapeHtml(o.title || '')}</div><div class="text-[11px] text-sky-600 dark:text-sky-400">${escapeHtml(o.org || '')}</div><p class="text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(o.detail || '')}</p></div>`).join('')
+        ? d.opportunities.map(o => {
+          const oppHref = buildSafeExternalUrl(o.url, `${o.title || ''} ${o.org || ''}`, false);
+          return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 hover:underline">${escapeHtml(o.title || '')}</a>
+              ${o.deadline ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-semibold shrink-0">${escapeHtml(o.deadline)}</span>` : ''}
+            </div>
+            <div class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">${escapeHtml(o.org || '')}</div>
+            <p class="text-slate-600 dark:text-slate-300">${escapeHtml(o.detail || '')}</p>
+            <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline pt-0.5">Acessar Edital / Site &nearr;</a>
+          </div>`;
+        }).join('')
         : emptyMsg;
 
       document.getElementById('dash-block-curiosity').innerHTML = d.curiosity ? `<p>${escapeHtml(d.curiosity)}</p>` : emptyMsg;
+      renderCoursesPlan();
+    }
+
+    // --- Módulo de Disciplinas: Provas, Listas, Bibliografia & Cronograma IA ---
+    function openCourseModal(id = null) {
+      const c = id ? state.courses.find(x => x.id === id) : null;
+      document.getElementById('course-modal-title').textContent = c ? 'Editar Disciplina' : 'Cadastrar Disciplina';
+      document.getElementById('course-id-input').value = c?.id || '';
+      document.getElementById('course-name-input').value = c?.name || '';
+      document.getElementById('course-hours-input').value = c?.weeklyHours || '6h/sem';
+      document.getElementById('course-dates-input').value = c?.dates || '';
+      document.getElementById('course-bib-input').value = c?.bibliography || '';
+      document.getElementById('course-syllabus-input').value = c?.syllabus || '';
+      openModal('course-modal');
+    }
+
+    function saveCourse(e) {
+      e.preventDefault();
+      const id = document.getElementById('course-id-input').value || ('crs_' + Date.now());
+      const existing = state.courses.find(x => x.id === id);
+      const course = {
+        id,
+        name: document.getElementById('course-name-input').value.trim(),
+        weeklyHours: document.getElementById('course-hours-input').value.trim(),
+        dates: document.getElementById('course-dates-input').value.trim(),
+        bibliography: document.getElementById('course-bib-input').value.trim(),
+        syllabus: document.getElementById('course-syllabus-input').value.trim(),
+        plan: existing?.plan || null,
+        createdAt: existing?.createdAt || Date.now()
+      };
+      if (existing) state.courses[state.courses.findIndex(x => x.id === id)] = course;
+      else state.courses.unshift(course);
+      persistAllData();
+      closeModal('course-modal');
+      renderCoursesPlan();
+      showToast('Disciplina salva! Clique em "Gerar Cronograma (IA)" para montar seu plano.', 'success');
+    }
+
+    async function deleteCourse(id) {
+      const ok = await askConfirm('Excluir Disciplina', 'Deseja remover esta disciplina e o cronograma gerado?');
+      if (!ok) return;
+      state.courses = state.courses.filter(c => c.id !== id);
+      persistAllData();
+      renderCoursesPlan();
+      showToast('Disciplina removida.', 'info');
+    }
+
+    async function generateCourseStudyPlan(id) {
+      const course = state.courses.find(c => c.id === id);
+      if (!course) return;
+      const btn = document.getElementById('gen-plan-btn-' + id);
+      if (btn) { btn.disabled = true; btn.textContent = 'Montando plano...'; }
+      try {
+        const todayStr = new Date().toLocaleDateString('pt-BR');
+        const prompt = `Você é um mentor acadêmico especialista em pós-graduação e graduação avançada. Data de hoje: ${todayStr}.
+Monte um levantamento completo e estratégico de estudos para a disciplina abaixo, visando excelência nas provas e listas:
+
+- Disciplina: ${course.name}
+- Disponibilidade semanal: ${course.weeklyHours || 'Não informada'}
+- Datas de provas e listas: ${course.dates || 'Não informadas (organize em semanas progressivas)'}
+- Bibliografia: ${course.bibliography || 'Sugira referências clássicas da disciplina'}
+- Ementa / Tópicos: ${course.syllabus || 'Inferir ementa padrão rigorosa da disciplina'}
+
+Retorne APENAS um JSON válido em português com a estrutura:
+{
+  "prerequisites": [{"topic": "Assunto de base", "why": "Por que é indispensável", "reference": "Capítulo/livro para revisar"}],
+  "schedule": [{"when": "Semana/Período ou data antes da prova/lista", "goal": "Ex: Preparação P1 / Lista 1", "study": "O que estudar em detalhe", "bib": "Capítulos e exercícios recomendados", "done": false}],
+  "strategy": "Resumo objetivo de 2-3 frases com estratégia de alto desempenho para provas e listas."
+}
+Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule alinhados às datas informadas.`;
+
+        const raw = await callGeminiAPI({ prompt, jsonMode: true });
+        const parsed = extractJsonFromText(raw);
+        course.plan = {
+          prerequisites: Array.isArray(parsed.prerequisites) ? parsed.prerequisites : [],
+          schedule: Array.isArray(parsed.schedule) ? parsed.schedule.map(s => ({ ...s, done: false })) : [],
+          strategy: parsed.strategy || '',
+          generatedAt: Date.now()
+        };
+        persistAllData();
+        renderCoursesPlan();
+        showToast('Plano de estudos e base gerados com IA!', 'success');
+      } catch (e) {
+        showToast('Erro ao gerar plano: ' + e.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Gerar Base & Cronograma (IA)'; }
+      }
+    }
+
+    function toggleCourseStepDone(courseId, stepIdx) {
+      const c = state.courses.find(x => x.id === courseId);
+      if (!c?.plan?.schedule?.[stepIdx]) return;
+      c.plan.schedule[stepIdx].done = !c.plan.schedule[stepIdx].done;
+      persistAllData();
+      renderCoursesPlan();
+    }
+
+    function sendCourseStepToToday(courseId, stepIdx) {
+      const c = state.courses.find(x => x.id === courseId);
+      const step = c?.plan?.schedule?.[stepIdx];
+      if (!step) return;
+      state.plannerData.tasksToday.push({
+        id: 'tsk_' + Date.now(),
+        text: `[${c.name}] ${step.study}${step.bib ? ' (' + step.bib + ')' : ''}`,
+        done: false
+      });
+      persistAllData();
+      showToast('Bloco de estudo enviado para "Tasks for Today"!', 'success');
+    }
+
+    function renderCoursesPlan() {
+      const box = document.getElementById('courses-plan-list');
+      if (!box) return;
+      if (!state.courses || state.courses.length === 0) {
+        box.innerHTML = '<div class="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-400">Nenhuma disciplina cadastrada ainda. Clique em <strong>+ Cadastrar Disciplina</strong> para inserir datas de provas, listas e bibliografia.</div>';
+        return;
+      }
+
+      box.innerHTML = state.courses.map(c => {
+        const plan = c.plan;
+        const doneCount = plan?.schedule ? plan.schedule.filter(s => s.done).length : 0;
+        const totalCount = plan?.schedule ? plan.schedule.length : 0;
+        return `
+          <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/45 border border-slate-200 dark:border-slate-700/80 p-4 space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(c.name)}</h4>
+                  ${c.weeklyHours ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">${escapeHtml(c.weeklyHours)}</span>` : ''}
+                  ${totalCount ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">${doneCount}/${totalCount} concluídos</span>` : ''}
+                </div>
+                ${c.bibliography ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"><strong>Bibliografia:</strong> ${escapeHtml(c.bibliography)}</p>` : ''}
+                ${c.dates ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 whitespace-pre-line"><strong>Datas (Provas &amp; Listas):</strong> ${escapeHtml(c.dates)}</p>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="gen-plan-btn-${c.id}" onclick="generateCourseStudyPlan('${c.id}')" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">${plan ? 'Regerar Plano (IA)' : 'Gerar Base & Cronograma (IA)'}</button>
+                <button onclick="openCourseModal('${c.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600" title="Editar">✎</button>
+                <button onclick="deleteCourse('${c.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Excluir">🗑</button>
+              </div>
+            </div>
+
+            ${plan ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-700/70 text-xs">
+                <div class="lg:col-span-4 space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Base / Pré-requisitos</div>
+                  ${(plan.prerequisites || []).map(p => `
+                    <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/60">
+                      <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(p.topic)}</div>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(p.why || '')}</p>
+                      ${p.reference ? `<div class="text-[10px] text-indigo-600 dark:text-indigo-400 mt-1 font-medium">Ref: ${escapeHtml(p.reference)}</div>` : ''}
+                    </div>
+                  `).join('')}
+                  ${plan.strategy ? `<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/60 text-[11px] text-amber-950 dark:text-amber-200"><strong>Estratégia:</strong> ${escapeHtml(plan.strategy)}</div>` : ''}
+                </div>
+
+                <div class="lg:col-span-8 space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Cronograma: O que estudar &amp; Quando</div>
+                  ${(plan.schedule || []).map((s, idx) => `
+                    <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/60 flex items-start justify-between gap-2">
+                      <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleCourseStepDone('${c.id}', ${idx})" class="mt-0.5 rounded text-emerald-600 shrink-0" />
+                        <div class="min-w-0">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">${escapeHtml(s.when || '')}</span>
+                            ${s.goal ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">${escapeHtml(s.goal)}</span>` : ''}
+                          </div>
+                          <div class="font-semibold text-slate-900 dark:text-white mt-1 ${s.done ? 'line-through opacity-50' : ''}">${escapeHtml(s.study || '')}</div>
+                          ${s.bib ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(s.bib)}</div>` : ''}
+                        </div>
+                      </label>
+                      <button onclick="sendCourseStepToToday('${c.id}', ${idx})" title="Enviar para Tasks for Today" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold shrink-0 hover:bg-indigo-100">+ Hoje</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================================
     // 12. REFERÊNCIAS .TEX / BIBTEX
     // =========================================================================
-    function getFilteredArticlesForLatex() {
-      return state.articles.filter(a => state.selectedProjectId === 'all' || a.projectId === state.selectedProjectId);
-    }
-
     function setLatexFormat(fmt) {
       state.latexFormat = fmt;
       ['bib', 'bibitem'].forEach(f => {
         const btn = document.getElementById('latex-fmt-' + f);
+        if (!btn) return;
         btn.className = f === fmt
           ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white'
           : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
@@ -2489,94 +2803,110 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
       renderLatexView();
     }
 
+    function getFilteredArticlesForLatex() {
+      return state.selectedProjectId === 'all'
+        ? state.articles
+        : state.articles.filter(a => a.projectId === state.selectedProjectId);
+    }
+
     function renderLatexView() {
-      const arts = getFilteredArticlesForLatex();
-      const code = arts.length === 0
-        ? '% Nenhum artigo cadastrado neste projeto ainda.'
-        : (state.latexFormat === 'bib' ? arts.map(formatBibTeXEntry).join('\n\n') : '\\begin{thebibliography}{99}\n\n' + arts.map(formatBibItemEntry).join('\n\n') + '\n\n\\end{thebibliography}');
-      document.getElementById('latex-preview-code').textContent = code;
+      const pre = document.getElementById('latex-preview-code');
+      if (!pre) return;
+      const list = getFilteredArticlesForLatex();
+      if (!list.length) {
+        pre.textContent = '% Nenhum artigo cadastrado no projeto selecionado.';
+        return;
+      }
+      pre.textContent = state.latexFormat === 'bib'
+        ? list.map(formatBibTeXEntry).join('\n\n')
+        : `\\begin{thebibliography}{99}\n\n${list.map(formatBibItemEntry).join('\n\n')}\n\n\\end{thebibliography}`;
     }
 
     function copyLatexPreview() {
-      copyToClipboard(document.getElementById('latex-preview-code').textContent, 'Código LaTeX copiado!');
+      const text = document.getElementById('latex-preview-code')?.textContent || '';
+      copyToClipboard(text, 'Referências copiadas!');
     }
 
     function downloadBibFile() {
-      const content = getFilteredArticlesForLatex().map(formatBibTeXEntry).join('\n\n');
-      downloadFile('referencias.bib', content || '% Sem referências');
+      const list = getFilteredArticlesForLatex();
+      downloadFile('referencias.bib', list.map(formatBibTeXEntry).join('\n\n'));
+      showToast('referencias.bib baixado!', 'success');
     }
 
     function downloadTexFile() {
-      const arts = getFilteredArticlesForLatex();
-      const incFich = document.getElementById('latex-include-fichamento').checked;
-      let tex = `\\documentclass[12pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[brazil]{babel}\n\\usepackage{hyperref}\n\\title{Referências e Fichamentos}\n\\begin{document}\n\\maketitle\n\n`;
+      const list = getFilteredArticlesForLatex();
+      const incFich = document.getElementById('latex-include-fichamento')?.checked;
+      let tex = `\\documentclass[12pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[brazil]{babel}\n\\usepackage{hyperref}\n\\begin{document}\n\\section*{Referências e Fichamentos}\n\n`;
       if (incFich) {
-        tex += '\\section{Fichamentos}\n\n';
-        arts.forEach(a => {
-          tex += `\\subsection*{${a.title} (${a.year || ''}) \\cite{${a.citeKey || ''}}}\n`;
-          if (a.fichamento?.objective) tex += `\\textbf{Objetivo:} ${a.fichamento.objective}\n\n`;
-          if (a.fichamento?.methodology) tex += `\\textbf{Metodologia:} ${a.fichamento.methodology}\n\n`;
-          if (a.fichamento?.results) tex += `\\textbf{Resultados:} ${a.fichamento.results}\n\n`;
-          if (a.fichamento?.reflections) tex += `\\textbf{Reflexões:} ${a.fichamento.reflections}\n\n`;
+        list.forEach(a => {
+          const f = a.fichamento || {};
+          tex += `\\subsection*{${a.title || 'Sem título'} (${a.year || ''})}\n\\textbf{Autores:} ${a.authors || ''} \\\\\n`;
+          if (f.objective) tex += `\\textbf{Objetivo:} ${f.objective} \\\\\n`;
+          if (f.methodology) tex += `\\textbf{Metodologia:} ${f.methodology} \\\\\n`;
+          if (f.results) tex += `\\textbf{Resultados:} ${f.results} \\\\\n`;
+          if (f.reflections) tex += `\\textbf{Reflexões:} ${f.reflections} \\\\\n`;
+          tex += '\n';
         });
       }
-      tex += '\\begin{thebibliography}{99}\n' + arts.map(formatBibItemEntry).join('\n') + '\n\\end{thebibliography}\n\\end{document}\n';
+      tex += `\\begin{thebibliography}{99}\n${list.map(formatBibItemEntry).join('\n\n')}\n\\end{thebibliography}\n\\end{document}\n`;
       downloadFile('referencias_e_fichamentos.tex', tex);
+      showToast('Arquivo .tex baixado!', 'success');
     }
 
     // =========================================================================
-    // 13. HOJE & PRIORIDADES (AGENDA, TASKS, EISENHOWER, NOTES & IDEAS)
+    // 13. HOJE & PRIORIDADES (AGENDA, TASKS, EISENHOWER E NOTES & IDEAS)
     // =========================================================================
     function renderTodayView() {
-      document.getElementById('today-date-label').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const lbl = document.getElementById('today-date-label');
+      if (lbl) lbl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const sp = document.getElementById('planner-scratchpad');
+      if (sp) sp.value = state.plannerData.scratchpad || '';
       renderTodayAgenda();
       renderDayTasks();
       renderMatrix();
-      renderNotesAndIdeas();
+      renderQuickNotes();
     }
 
     function renderTodayAgenda() {
-      const list = document.getElementById('today-agenda-list');
-      if (!list) return;
+      const box = document.getElementById('today-agenda-list');
+      if (!box) return;
       if (state.calendarLoading) {
-        list.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Carregando eventos do Google Agenda...</p>';
+        box.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Carregando eventos do Google Agenda...</p>';
         return;
       }
       const combined = [
-        ...state.googleCalendarEvents,
+        ...(state.googleCalendarEvents || []),
         ...(state.plannerData.manualEvents || []).map(ev => ({ ...ev, source: 'local' }))
       ].sort((a, b) => (a.start || '99:99').localeCompare(b.start || '99:99'));
 
-      if (combined.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Nenhum compromisso para hoje. Conecte o Google Agenda ou adicione abaixo.</p>';
+      if (!combined.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400 italic py-4 text-center">Nenhum compromisso para hoje. Conecte o Google Agenda ou adicione abaixo.</p>';
         return;
       }
-
-      list.innerHTML = combined.map(ev => `
-        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl border ${ev.source === 'google' ? 'bg-sky-50/70 dark:bg-sky-950/30 border-sky-200/70 dark:border-sky-900/60' : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/60'}">
+      box.innerHTML = combined.map(ev => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex items-start justify-between gap-2 text-xs">
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 text-[11px] font-bold ${ev.source === 'google' ? 'text-sky-700 dark:text-sky-300' : 'text-slate-600 dark:text-slate-300'}">
-              <span>${ev.isAllDay ? 'Dia todo' : escapeHtml(ev.start + (ev.end ? ' – ' + ev.end : ''))}</span>
-              <span class="px-1.5 py-0.2 rounded bg-white/80 dark:bg-slate-900/70 text-[9px] uppercase">${ev.source === 'google' ? 'Google' : 'Local'}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-bold">${ev.isAllDay ? 'Dia todo' : escapeHtml(ev.start + (ev.end ? '–' + ev.end : ''))}</span>
+              <span class="text-[10px] font-semibold text-slate-400">${ev.source === 'google' ? 'Google' : 'Local'}</span>
             </div>
-            <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(ev.title)}</div>
+            <div class="font-semibold text-slate-900 dark:text-white mt-1 truncate">${escapeHtml(ev.title)}</div>
             ${ev.location ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtml(ev.location)}</div>` : ''}
           </div>
           ${ev.source === 'local'
-            ? `<button onclick="deleteManualEvent('${ev.id}')" class="text-slate-400 hover:text-rose-600 text-xs px-1">&times;</button>`
-            : (ev.htmlLink ? `<a href="${escapeHtml(ev.htmlLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 hover:underline shrink-0">&nearr;</a>` : '')}
-        </div>
-      `).join('');
+            ? `<button onclick="deleteManualEvent('${ev.id}')" class="text-slate-400 hover:text-rose-600 p-1">&times;</button>`
+            : (ev.htmlLink ? `<a href="${escapeHtml(ev.htmlLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 shrink-0">&nearr;</a>` : '')}
+        </div>`).join('');
     }
 
     function addManualEvent(e) {
       e.preventDefault();
+      const title = document.getElementById('manual-event-title').value.trim();
       const start = document.getElementById('manual-event-start').value;
       const end = document.getElementById('manual-event-end').value;
       const location = document.getElementById('manual-event-location').value.trim();
-      const title = document.getElementById('manual-event-title').value.trim();
-      if (!title) return;
-      state.plannerData.manualEvents.push({ id: 'ev_' + Date.now(), start, end, location, title });
+      if (!title || !start) return;
+      state.plannerData.manualEvents.push({ id: 'ev_' + Date.now(), title, start, end, location });
       document.getElementById('manual-event-title').value = '';
       document.getElementById('manual-event-location').value = '';
       persistAllData();
@@ -2584,9 +2914,40 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
     }
 
     function deleteManualEvent(id) {
-      state.plannerData.manualEvents = state.plannerData.manualEvents.filter(x => x.id !== id);
+      state.plannerData.manualEvents = state.plannerData.manualEvents.filter(ev => ev.id !== id);
       persistAllData();
       renderTodayAgenda();
+    }
+
+    function renderDayTasks() {
+      const todayList = state.plannerData.tasksToday || [];
+      const tomorrowList = state.plannerData.tasksTomorrow || [];
+      const doneToday = todayList.filter(t => t.done).length;
+      const pct = todayList.length ? Math.round((doneToday / todayList.length) * 100) : 0;
+
+      const cToday = document.getElementById('tasks-today-counter');
+      const pToday = document.getElementById('tasks-today-progress');
+      const cTom = document.getElementById('tasks-tomorrow-counter');
+      if (cToday) cToday.textContent = `${doneToday}/${todayList.length}`;
+      if (pToday) pToday.style.width = `${pct}%`;
+      if (cTom) cTom.textContent = String(tomorrowList.length);
+
+      const renderList = (items, day) => items.length ? items.map(t => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDayTask('${day}','${t.id}')" class="rounded text-indigo-600 shrink-0" />
+            <span class="${t.done ? 'line-through opacity-50' : ''} truncate">${escapeHtml(t.text)}</span>
+          </label>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveDayTask('${day}','${t.id}')" class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-[10px] font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900" title="${day === 'today' ? 'Mover para amanhã' : 'Mover para hoje'}">${day === 'today' ? '→ Amanhã' : '← Hoje'}</button>
+            <button onclick="deleteDayTask('${day}','${t.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-400 italic text-center py-4">Nenhuma tarefa.</p>';
+
+      const elToday = document.getElementById('tasks-today-list');
+      const elTom = document.getElementById('tasks-tomorrow-list');
+      if (elToday) elToday.innerHTML = renderList(todayList, 'today');
+      if (elTom) elTom.innerHTML = renderList(tomorrowList, 'tomorrow');
     }
 
     function addDayTask(e, day) {
@@ -2603,56 +2964,47 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
 
     function toggleDayTask(day, id) {
       const arr = day === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
-      const item = arr.find(t => t.id === id);
-      if (item) item.done = !item.done;
+      const t = arr.find(x => x.id === id);
+      if (t) t.done = !t.done;
       persistAllData();
       renderDayTasks();
     }
 
-    function moveDayTask(from, id) {
-      const src = from === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
-      const dst = from === 'today' ? state.plannerData.tasksTomorrow : state.plannerData.tasksToday;
-      const idx = src.findIndex(t => t.id === id);
-      if (idx >= 0) {
-        const [item] = src.splice(idx, 1);
-        dst.push(item);
-        persistAllData();
-        renderDayTasks();
-      }
+    function moveDayTask(fromDay, id) {
+      const fromArr = fromDay === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
+      const toArr = fromDay === 'today' ? state.plannerData.tasksTomorrow : state.plannerData.tasksToday;
+      const idx = fromArr.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [item] = fromArr.splice(idx, 1);
+      toArr.push(item);
+      persistAllData();
+      renderDayTasks();
     }
 
     function deleteDayTask(day, id) {
-      if (day === 'today') state.plannerData.tasksToday = state.plannerData.tasksToday.filter(t => t.id !== id);
-      else state.plannerData.tasksTomorrow = state.plannerData.tasksTomorrow.filter(t => t.id !== id);
+      if (day === 'today') state.plannerData.tasksToday = state.plannerData.tasksToday.filter(x => x.id !== id);
+      else state.plannerData.tasksTomorrow = state.plannerData.tasksTomorrow.filter(x => x.id !== id);
       persistAllData();
       renderDayTasks();
     }
 
-    function renderDayTasks() {
-      const today = state.plannerData.tasksToday || [];
-      const tomorrow = state.plannerData.tasksTomorrow || [];
-      const doneToday = today.filter(t => t.done).length;
-      document.getElementById('tasks-today-counter').textContent = `${doneToday}/${today.length}`;
-      document.getElementById('tasks-today-progress').style.width = today.length ? `${Math.round((doneToday / today.length) * 100)}%` : '0%';
-      document.getElementById('tasks-tomorrow-counter').textContent = String(tomorrow.length);
-
-      const renderList = (arr, day) => arr.length === 0
-        ? '<p class="text-xs text-slate-400 italic py-2">Nenhuma tarefa cadastrada.</p>'
-        : arr.map(t => `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
-            <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
-              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDayTask('${day}', '${t.id}')" class="rounded text-indigo-600 shrink-0" />
-              <span class="truncate ${t.done ? 'line-through text-slate-400' : ''}">${escapeHtml(t.text)}</span>
+    function renderMatrix() {
+      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        const box = document.getElementById('matrix-list-' + q);
+        if (!box) return;
+        const items = state.plannerData.matrix[q] || [];
+        box.innerHTML = items.length ? items.map(it => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/85 dark:bg-slate-900/80 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleMatrixItem('${q}','${it.id}')" class="rounded shrink-0" />
+              <span class="${it.done ? 'line-through opacity-50' : ''} truncate">${escapeHtml(it.text)}</span>
             </label>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="moveDayTask('${day}', '${t.id}')" title="Mover dia" class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-500 hover:text-indigo-600">${day === 'today' ? '→ Amanhã' : '← Hoje'}</button>
-              <button onclick="deleteDayTask('${day}', '${t.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
-            </div>
-          </div>
-        `).join('');
-
-      document.getElementById('tasks-today-list').innerHTML = renderList(today, 'today');
-      document.getElementById('tasks-tomorrow-list').innerHTML = renderList(tomorrow, 'tomorrow');
+            <select onchange="moveMatrixItem('${q}','${it.id}',this.value)" class="text-[10px] bg-slate-100 dark:bg-slate-800 rounded px-1 py-0.5">
+              ${['q1', 'q2', 'q3', 'q4'].map(opt => `<option value="${opt}" ${opt === q ? 'selected' : ''}>${opt.toUpperCase()}</option>`).join('')}
+            </select>
+            <button onclick="deleteMatrixItem('${q}','${it.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
+          </div>`).join('') : '<p class="text-[11px] text-slate-400 italic py-1">Vazio</p>';
+      });
     }
 
     function addMatrixItem(e, q) {
@@ -2667,8 +3019,8 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
     }
 
     function toggleMatrixItem(q, id) {
-      const item = state.plannerData.matrix[q].find(x => x.id === id);
-      if (item) item.done = !item.done;
+      const it = state.plannerData.matrix[q].find(x => x.id === id);
+      if (it) it.done = !it.done;
       persistAllData();
       renderMatrix();
     }
@@ -2676,40 +3028,17 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
     function moveMatrixItem(fromQ, id, toQ) {
       if (fromQ === toQ) return;
       const idx = state.plannerData.matrix[fromQ].findIndex(x => x.id === id);
-      if (idx >= 0) {
-        const [item] = state.plannerData.matrix[fromQ].splice(idx, 1);
-        state.plannerData.matrix[toQ].push(item);
-        persistAllData();
-        renderMatrix();
-      }
+      if (idx < 0) return;
+      const [item] = state.plannerData.matrix[fromQ].splice(idx, 1);
+      state.plannerData.matrix[toQ].push(item);
+      persistAllData();
+      renderMatrix();
     }
 
     function deleteMatrixItem(q, id) {
       state.plannerData.matrix[q] = state.plannerData.matrix[q].filter(x => x.id !== id);
       persistAllData();
       renderMatrix();
-    }
-
-    function renderMatrix() {
-      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
-        const arr = state.plannerData.matrix[q] || [];
-        document.getElementById('matrix-list-' + q).innerHTML = arr.length === 0
-          ? '<p class="text-[11px] text-slate-400 italic">Sem itens neste quadrante.</p>'
-          : arr.map(item => `
-            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-700/60 text-xs">
-              <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
-                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleMatrixItem('${q}', '${item.id}')" class="rounded text-indigo-600 shrink-0" />
-                <span class="truncate ${item.done ? 'line-through text-slate-400' : ''}">${escapeHtml(item.text)}</span>
-              </label>
-              <div class="flex items-center gap-1 shrink-0">
-                <select onchange="moveMatrixItem('${q}', '${item.id}', this.value)" class="text-[10px] rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5">
-                  ${['q1', 'q2', 'q3', 'q4'].map(opt => `<option value="${opt}" ${opt === q ? 'selected' : ''}>${opt.toUpperCase()}</option>`).join('')}
-                </select>
-                <button onclick="deleteMatrixItem('${q}', '${item.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
-              </div>
-            </div>
-          `).join('');
-      });
     }
 
     function saveScratchpad(val) {
@@ -2725,47 +3054,45 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
       state.plannerData.quickNotes.unshift({ id: 'qn_' + Date.now(), text, createdAt: Date.now() });
       inp.value = '';
       persistAllData();
-      renderNotesAndIdeas();
+      renderQuickNotes();
     }
 
     function deleteQuickNote(id) {
       state.plannerData.quickNotes = state.plannerData.quickNotes.filter(n => n.id !== id);
       persistAllData();
-      renderNotesAndIdeas();
+      renderQuickNotes();
     }
 
     function sendIdeaToDiary(text) {
-      if (!text || !text.trim()) { showToast('Escreva uma ideia antes de enviar ao Diário.', 'info'); return; }
+      const clean = (text || '').trim();
+      if (!clean) { showToast('Escreva algo antes de enviar ao Diário.', 'info'); return; }
       openEntryModal(null, 'text');
-      document.getElementById('entry-title-input').value = text.trim().slice(0, 60);
-      document.getElementById('entry-content-input').value = text.trim();
+      document.getElementById('entry-title-input').value = clean.split('\n')[0].slice(0, 70);
+      document.getElementById('entry-content-input').value = clean;
     }
 
-    function renderNotesAndIdeas() {
-      const sp = document.getElementById('planner-scratchpad');
-      if (sp && sp.value !== (state.plannerData.scratchpad || '')) sp.value = state.plannerData.scratchpad || '';
+    function renderQuickNotes() {
       const grid = document.getElementById('quick-notes-grid');
+      if (!grid) return;
       const notes = state.plannerData.quickNotes || [];
-      grid.innerHTML = notes.length === 0
-        ? '<p class="text-xs text-slate-400 italic sm:col-span-2">Nenhum card de ideia salvo ainda.</p>'
-        : notes.map(n => `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/60 flex flex-col justify-between gap-2 text-xs">
-            <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.text)}</p>
-            <div class="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
-              <button onclick="sendIdeaToDiary(${JSON.stringify(n.text).replace(/"/g, '&quot;')})" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Enviar para o Diário</button>
-              <button onclick="deleteQuickNote('${n.id}')" class="text-slate-400 hover:text-rose-600">&times;</button>
-            </div>
+      grid.innerHTML = notes.length ? notes.map(n => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-2 text-xs">
+          <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.text)}</p>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
+            <button onclick="sendIdeaToDiary(${JSON.stringify(n.text)})" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Enviar para o Diário</button>
+            <button onclick="deleteQuickNote('${n.id}')" class="text-slate-400 hover:text-rose-600">&times;</button>
           </div>
-        `).join('');
+        </div>`).join('') : '<p class="text-xs text-slate-400 italic sm:col-span-2 py-3 text-center">Nenhum card de ideia capturado ainda.</p>';
     }
 
     // =========================================================================
     // 14. BUSCA GLOBAL + NUVEM DE TAGS
     // =========================================================================
     function onGlobalSearchInput(val) {
-      state.searchQuery = val;
-      document.getElementById('clear-global-search-btn').classList.toggle('hidden', !val && state.selectedTags.length === 0);
-      renderSearchBarAndCloud();
+      state.searchQuery = val || '';
+      const clearBtn = document.getElementById('clear-global-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery && !state.selectedTags.length);
+      renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
     }
@@ -2774,7 +3101,7 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
       const idx = state.selectedTags.indexOf(tag);
       if (idx >= 0) state.selectedTags.splice(idx, 1);
       else state.selectedTags.push(tag);
-      renderSearchBarAndCloud();
+      renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
     }
@@ -2782,33 +3109,36 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
     function clearGlobalSearch() {
       state.searchQuery = '';
       state.selectedTags = [];
-      document.getElementById('global-search-input').value = '';
-      document.getElementById('clear-global-search-btn').classList.add('hidden');
-      renderSearchBarAndCloud();
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.value = '';
+      const clearBtn = document.getElementById('clear-global-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
     }
 
-    function renderSearchBarAndCloud() {
+    function renderActiveSearchBar() {
       const bar = document.getElementById('active-search-bar');
-      const hasActive = Boolean(state.searchQuery.trim() || state.selectedTags.length > 0);
-      bar.classList.toggle('hidden', !hasActive);
-      if (!hasActive) return;
+      const summary = document.getElementById('active-search-summary');
+      const cloud = document.getElementById('keyword-cloud');
+      if (!bar || !summary || !cloud) return;
 
-      const freq = {};
-      [...state.entries, ...state.articles].forEach(item => (item.tags || []).forEach(t => { freq[t] = (freq[t] || 0) + 1; }));
-      document.getElementById('active-search-summary').textContent = [
-        state.searchQuery ? `Termo: "${state.searchQuery}"` : '',
-        state.selectedTags.length ? `Tags: ${state.selectedTags.map(t => '#' + t).join(', ')}` : ''
-      ].filter(Boolean).join(' • ');
+      const active = Boolean(state.searchQuery.trim() || state.selectedTags.length);
+      bar.classList.toggle('hidden', !active);
+      if (!active) return;
 
-      document.getElementById('keyword-cloud').innerHTML = Object.entries(freq)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 24)
-        .map(([tag, count]) => {
-          const active = state.selectedTags.includes(tag);
-          return `<button onclick="toggleTagFilter('${escapeHtml(tag)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100'}">#${escapeHtml(tag)} (${count})</button>`;
-        }).join('');
+      const parts = [];
+      if (state.searchQuery.trim()) parts.push(`Termo: "${state.searchQuery.trim()}"`);
+      if (state.selectedTags.length) parts.push(`Tags: ${state.selectedTags.map(t => '#' + t).join(', ')}`);
+      summary.textContent = parts.join(' • ');
+
+      const counts = {};
+      [...state.entries, ...state.articles].forEach(item => (item.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+      cloud.innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([tag, cnt]) => {
+        const sel = state.selectedTags.includes(tag);
+        return `<button onclick="toggleTagFilter('${escapeHtml(tag)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${sel ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100'}">#${escapeHtml(tag)} (${cnt})</button>`;
+      }).join('');
     }
 
     // =========================================================================
@@ -2848,6 +3178,7 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
         projects: state.projects,
         entries: state.entries,
         articles: state.articles,
+        courses: state.courses,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
         plannerData: state.plannerData,
@@ -2861,6 +3192,7 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
       if (Array.isArray(parsed.projects)) state.projects = parsed.projects;
       if (Array.isArray(parsed.entries)) state.entries = parsed.entries;
       if (Array.isArray(parsed.articles)) state.articles = parsed.articles;
+      if (Array.isArray(parsed.courses)) state.courses = parsed.courses;
       if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
       if (parsed.dashboardData) state.dashboardData = { ...state.dashboardData, ...parsed.dashboardData };
       if (parsed.plannerData) {
