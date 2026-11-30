@@ -388,7 +388,10 @@
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Tasks for Tomorrow</h3>
+              <div>
+                <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Tasks for Tomorrow</h3>
+                <p class="text-[10px] text-slate-400">Passam para "Hoje" automaticamente no dia seguinte</p>
+              </div>
               <span id="tasks-tomorrow-counter" class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[11px] font-bold">0</span>
             </div>
             <div id="tasks-tomorrow-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
@@ -1463,6 +1466,7 @@
         manualEvents: [],
         tasksToday: [],
         tasksTomorrow: [],
+        tasksDate: null,
         quickNotes: [],
         scratchpad: ''
       },
@@ -4026,7 +4030,27 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     // =========================================================================
     // 13. HOJE & PRIORIDADES (AGENDA, TASKS, EISENHOWER E NOTES & IDEAS)
     // =========================================================================
+    // Vira o dia: "Tasks for Tomorrow" entram em "Tasks for Today" (as pendentes de hoje continuam lá)
+    function rolloverDayTasks(silent = true) {
+      const pd = state.plannerData;
+      const today = todayIsoDate();
+      if (!pd.tasksDate) {
+        pd.tasksDate = today;
+        persistAllData(false);
+        return 0;
+      }
+      if (pd.tasksDate >= today) return 0;
+      const moved = (pd.tasksTomorrow || []).map(t => ({ ...t, carriedFrom: pd.tasksDate }));
+      pd.tasksToday = [...(pd.tasksToday || []), ...moved];
+      pd.tasksTomorrow = [];
+      pd.tasksDate = today;
+      persistAllData(false);
+      if (moved.length && !silent) showToast(`${moved.length} tarefa(s) de "Amanhã" agora estão em "Hoje"!`, 'info');
+      return moved.length;
+    }
+
     function renderTodayView() {
+      rolloverDayTasks(false);
       syncDueReviewsToMatrixQ1(true);
       const lbl = document.getElementById('today-date-label');
       if (lbl) lbl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -4128,7 +4152,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 text-xs">
             <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
               <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDayTask('${which}','${t.id}')" class="mt-0.5 rounded text-indigo-600 shrink-0" />
-              <span class="${t.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(t.text)}</span>
+              <span class="${t.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(t.text)}${which === 'today' && t.carriedFrom ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[9px] font-bold align-middle">planejada em ${escapeHtml(formatIsoToBr(t.carriedFrom))}</span>` : ''}</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
               <button onclick="moveDayTask('${which}','${t.id}')" title="${which === 'today' ? 'Mover para Amanhã' : 'Mover para Hoje'}" class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-[10px] font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950">${which === 'today' ? '&rarr;' : '&larr;'}</button>
@@ -4171,6 +4195,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       const idx = src.findIndex(t => t.id === id);
       if (idx < 0) return;
       const [item] = src.splice(idx, 1);
+      delete item.carriedFrom;
       dst.push(item);
       persistAllData();
       renderDayTasks();
@@ -5135,15 +5160,71 @@ Retorne APENAS JSON válido:
       return [...new Set(needles.filter(Boolean))];
     }
 
+    // --- UNICAMP: página pública do "Caderno de Horários" da DAC (ementa, bibliografia, créditos e DOCENTES) ---
+    // Formato: https://www.dac.unicamp.br/portal/caderno-de-horarios/{ANO}/{SEM}/S/{G|P}/{UNIDADE}/{CÓDIGO}
+    const UNICAMP_UNIT_KEYWORDS = [
+      [/f[ií]sica/, 'IFGW'], [/matem[aá]tica|estat[ií]stica|imecc/, 'IMECC'], [/computa[cç][aã]o/, 'IC'],
+      [/engenharia el[eé]trica|feec/, 'FEEC'], [/engenharia mec[aâ]nica/, 'FEM'], [/engenharia qu[ií]mica/, 'FEQ'],
+      [/engenharia de alimentos/, 'FEA'], [/engenharia agr[ií]cola/, 'FEAGRI'], [/engenharia civil|arquitetura/, 'FECFAU'],
+      [/qu[ií]mica/, 'IQ'], [/biologia/, 'IB'], [/geoci[eê]ncias/, 'IG'], [/economia/, 'IE'], [/linguagem|letras/, 'IEL'],
+      [/filosofia|ci[eê]ncias humanas/, 'IFCH'], [/artes/, 'IA'], [/educa[cç][aã]o f[ií]sica/, 'FEF'], [/educa[cç][aã]o/, 'FE'],
+      [/ci[eê]ncias m[eé]dicas|medicina/, 'FCM'], [/enfermagem/, 'FENF'], [/odontologia/, 'FOP'], [/tecnologia/, 'FT'], [/ci[eê]ncias aplicadas/, 'FCA']
+    ];
+
+    function guessUnicampUnit(institute = '') {
+      const acr = (institute.match(/\b(IFGW|IMECC|IC|IQ|IB|IG|IE|IEL|IFCH|IA|FEEC|FEM|FEQ|FEA|FEAGRI|FECFAU|FEF|FE|FCM|FENF|FOP|FT|FCA)\b/) || [])[1];
+      if (acr) return acr;
+      const low = institute.toLowerCase();
+      const hit = UNICAMP_UNIT_KEYWORDS.find(([re]) => re.test(low));
+      return hit ? hit[1] : '';
+    }
+
+    function guessLevel(program = '') {
+      return /p[oó]s|mestrado|doutorado|stricto/i.test(program) ? 'P' : 'G';
+    }
+
+    // Semestre-alvo primeiro, depois os anteriores (ementa é estável; docente vem do oferecimento mais recente)
+    function semestersToTry(period = '', count = 5) {
+      const m = String(period).match(/(20\d{2})\s*[\/\-.sS ]\s*([12])/);
+      let y, s;
+      if (m) { y = Number(m[1]); s = Number(m[2]); }
+      else { const d = new Date(); y = d.getFullYear(); s = d.getMonth() >= 6 ? 2 : 1; }
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        out.push({ y, s });
+        if (s === 2) s = 1; else { s = 2; y--; }
+      }
+      return out;
+    }
+
+    function unicampCadernoUrls(code, prof, count = 5) {
+      const unit = guessUnicampUnit(prof.institute) || 'IFGW';
+      const level = guessLevel(prof.program);
+      const c = String(code || '').trim().toUpperCase();
+      if (!c) return [];
+      const variants = [...new Set([c.replace(/\s+/g, ''), c.replace(/\s+/g, '%20')])];
+      const urls = [];
+      semestersToTry(prof.period, count).forEach(({ y, s }) => {
+        variants.forEach(v => urls.push(`https://www.dac.unicamp.br/portal/caderno-de-horarios/${y}/${s}/S/${level}/${unit}/${v}`));
+      });
+      return urls;
+    }
+
     function unicampCatalogHints(year) {
+      const prof = getAcademicProfile();
+      const unit = guessUnicampUnit(prof.institute) || '<UNIDADE>';
+      const level = guessLevel(prof.program);
       return `DICAS PARA A UNICAMP (DAC):
+- MELHOR FONTE: o Caderno de Horários público da DAC, uma página por disciplina com Ementa, Bibliografia, Créditos e "Docentes" de cada turma:
+  https://www.dac.unicamp.br/portal/caderno-de-horarios/{ANO}/{SEMESTRE}/S/${level}/${unit}/{CÓDIGO}  (G = graduação, P = pós). Ex.: .../caderno-de-horarios/2023/1/S/P/IFGW/FI194 (Teoria Quântica de Campos, pós IFGW).
+  Para achar o código sem sabê-lo, busque: site:dac.unicamp.br caderno-de-horarios ${unit} "nome da disciplina".
 - Catálogo de pós-graduação: https://www.dac.unicamp.br/sistemas/catalogos/pos-grad/catalogo${year}/ → páginas por unidade no formato .../catalogo${year}/unidade/<sigla>-<numero>/disciplinas.html#<CÓDIGO>
 - Catálogo de graduação: https://www.dac.unicamp.br/sistemas/catalogos/grad/catalogo${year}/
-- No IFGW as disciplinas têm códigos como "F 315", "F 520", "F 0xx" (Tópicos). Professores/atribuição didática e programas de disciplinas de tópicos costumam estar em portal.ifi.unicamp.br.
+- No IFGW: graduação usa códigos como "F 315", "F 0xx" (Tópicos); pós-graduação usa "FI" + número (ex.: FI194). Professores/atribuição didática e programas de disciplinas de tópicos costumam estar em portal.ifi.unicamp.br.
 - Outras unidades publicam o "caderno de horários" / lista de oferecimentos do semestre com o docente responsável.`;
     }
 
-    async function fetchDisciplineInfo(key, hintCode = '', silent = false) {
+    async function fetchDisciplineInfo(key, hintCode = '', silent = false, depth = 0) {
       const row = findDisciplineRow(key);
       if (!row) return false;
       const prof = getAcademicProfile();
@@ -5170,7 +5251,8 @@ Retorne APENAS JSON válido:
         const needles = buildNameNeedles(name, userCode);
         let directExcerpt = '';
         let directUrl = '';
-        for (const link of [userLink, catalogLink].filter(Boolean)) {
+        const directCandidates = [userLink, ...(isUnicamp && userCode ? unicampCadernoUrls(userCode, prof, 3).filter(u => !u.includes('%20')) : []), catalogLink].filter(Boolean);
+        for (const link of directCandidates) {
           const pageText = await tryDirectPageText(link);
           if (pageText) {
             const ex = excerptAround(pageText, needles);
@@ -5180,9 +5262,10 @@ Retorne APENAS JSON válido:
 
         // 2) Pede à IA: ler as URLs (URL context) + Google Search restrito ao domínio
         setBtn('Buscando no site...');
-        const urlsToRead = [...new Set([userLink, catalogLink,
-          ...(isUnicamp ? [`https://www.dac.unicamp.br/sistemas/catalogos/pos-grad/catalogo${year}/`, `https://www.dac.unicamp.br/sistemas/catalogos/grad/catalogo${year}/`] : [])
-        ].filter(Boolean))].slice(0, 8);
+        const cadernoUrls = (isUnicamp && userCode) ? unicampCadernoUrls(userCode, prof, 5) : [];
+        const urlsToRead = [...new Set([userLink, ...cadernoUrls, catalogLink,
+          ...(isUnicamp && !userCode ? [`https://www.dac.unicamp.br/sistemas/catalogos/pos-grad/catalogo${year}/`, `https://www.dac.unicamp.br/sistemas/catalogos/grad/catalogo${year}/`] : [])
+        ].filter(Boolean))].slice(0, 14);
 
         const prompt = `Você é um assistente que consulta catálogos OFICIAIS de disciplinas. Hoje é ${formatIsoToBr(todayIsoDate())}.
 Instituição do estudante (NÃO use nenhuma outra universidade):
@@ -5203,6 +5286,8 @@ REGRAS:
 - Reproduza ementa e bibliografia como na fonte (pode resumir se forem muito longas).
 - "professor": docente do oferecimento do período informado; se só achar o responsável geral, informe e explique em "professorSource".
 - Se houver várias candidatas (I/II, graduação/pós), escolha a mais provável e liste as outras em "alternatives".
+- Se a página do código informado for de OUTRA disciplina (nome não bate com "${name}"), diga isso em "notes", NÃO use os dados dela, e coloque o código correto (se achar) em "alternatives".
+- Se leu várias páginas de semestres diferentes, use a ementa/bibliografia da mais recente e o docente do semestre mais próximo de ${prof.period || 'hoje'}, informando o semestre em "period".
 
 Retorne APENAS um JSON válido (sem texto antes ou depois):
 {"found":true,"code":"","officialName":"","credits":"","workload":"","syllabus":"","program":"","bibliography":"","prerequisites":"","professor":"","professorSource":"","period":"","sourceUrl":"","alternatives":[{"code":"","name":""}],"notes":""}`;
@@ -5247,6 +5332,16 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
           notes = `As fontes encontradas eram de outras instituições (${[...new Set(offDomainSources.map(s => s.title))].slice(0, 3).join(', ')}). Descartado.` + (notes ? ' ' + notes : '');
         }
 
+        // Unicamp: achou o código mas não leu o caderno ainda → segunda passada lendo o Caderno de Horários desse código
+        if (isUnicamp && depth === 0 && !userCode && code && found && !(resp.urlMeta || []).some(m => /caderno-de-horarios/.test(m.url) && /SUCCESS/i.test(m.status))) {
+          return await fetchDisciplineInfo(key, code, silent, 1);
+        }
+        // Se a IA não deu link mas leu uma página do caderno com sucesso, usa essa página
+        if (found && !sourceUrl) {
+          const readCaderno = urlReadOk.find(m => /caderno-de-horarios/.test(m.url));
+          if (readCaderno) sourceUrl = readCaderno.url;
+        }
+
         const keepFields = found;
         const pick = (v) => keepFields ? discStr(v) : '';
         const disc = {
@@ -5254,7 +5349,7 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
           id: existing?.id || ('disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
           preCourseId: row.preCourse?.id || existing?.preCourseId || null,
           sourceName: name,
-          userCode: existing?.userCode || '',
+          userCode: existing?.userCode || (depth > 0 && found ? userCode : ''),
           userUrl: existing?.userUrl || '',
           code: pick(parsed.code),
           officialName: pick(parsed.officialName),
@@ -5573,7 +5668,7 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
               </a>` : ''}
 
             <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-              <input type="text" value="${escapeHtml(d?.userCode || '')}" onchange="setDisciplineUserHint('${key}','userCode',this.value)" placeholder="Código (se souber), ex: F 315" title="Com o código, a busca fica muito mais precisa" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono" />
+              <input type="text" value="${escapeHtml(d?.userCode || '')}" onchange="setDisciplineUserHint('${key}','userCode',this.value)" placeholder="Código (se souber), ex: FI194 ou F 315" title="Com o código, a busca fica muito mais precisa" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono" />
               <input type="url" value="${escapeHtml(d?.userUrl || '')}" onchange="setDisciplineUserHint('${key}','userUrl',this.value)" placeholder="Link da página da disciplina (opcional)" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]" />
             </div>
 
@@ -5828,8 +5923,13 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
       const savedTheme = localStorage.getItem('diario_pesquisa_theme');
       applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
       loadAllData();
+      rolloverDayTasks(false);
       syncDueReviewsToMatrixQ1(true);
       setupDynamicPwaManifest();
+      // Se o app ficar aberto virando a meia-noite, faz a passagem sozinho
+      setInterval(() => {
+        if (rolloverDayTasks(false) > 0 && state.activeTab === 'today') renderTodayView();
+      }, 60 * 1000);
       updateIntegrationIndicators();
       renderProjects();
       updateDisciplinesBadge();
