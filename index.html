@@ -138,7 +138,7 @@
         <!-- Campo de Busca Global Amplo -->
         <div class="relative flex-1 max-w-xl">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
-          <input id="global-search-input" oninput="onGlobalSearchInput(this.value)" type="text" placeholder="Buscar palavras-chave, transcrições, artigos, oportunidades..." class="w-full pl-10 pr-8 py-2 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none transition-all" />
+          <input id="global-search-input" name="diario_search_query" type="search" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="onGlobalSearchInput(this.value)" placeholder="Buscar palavras-chave, transcrições, artigos, oportunidades..." class="w-full pl-10 pr-8 py-2 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none transition-all" />
           <button id="clear-global-search-btn" onclick="clearGlobalSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-sm px-1">&times;</button>
         </div>
       </div>
@@ -885,7 +885,7 @@
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Chave de API do Google AI Studio</label>
               <div class="relative flex items-center">
-                <input id="settings-apikey-input" type="password" autocomplete="off" placeholder="AIzaSy..." class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono" />
+                <input id="settings-apikey-input" type="password" autocomplete="new-password" data-lpignore="true" placeholder="AIzaSy..." class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono" />
                 <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2.5 text-[11px] font-semibold text-slate-500 hover:text-indigo-600">Ver</button>
               </div>
             </div>
@@ -931,7 +931,7 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Google OAuth Client ID</label>
-              <input id="settings-drive-clientid-input" type="text" placeholder="1234567890-abcdefg.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+              <input id="settings-drive-clientid-input" type="text" autocomplete="off" data-lpignore="true" placeholder="1234567890-abcdefg.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
             </div>
             <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
               <span class="text-xs font-semibold">Salvamento automático no Google Drive ao editar</span>
@@ -960,7 +960,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Segredo opcional (Header <code>X-Webhook-Secret</code>)</label>
-              <input id="settings-webhook-secret-input" type="password" placeholder="Opcional" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+              <input id="settings-webhook-secret-input" type="password" autocomplete="new-password" data-lpignore="true" placeholder="Opcional" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
             </div>
             <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
               <span class="text-xs font-semibold">Enviar automaticamente ao Notion ao salvar nota/artigo</span>
@@ -2940,6 +2940,7 @@ Gere 4 artigos, 4 assuntos da área, 3 assuntos de disciplinas, 3 oportunidades 
       setDiaryTypeFilter('all');
       setArticleStatusFilter('all');
       setLatexFormat('bib');
+      clearGlobalSearch();
       switchTab('diary');
     });
   </script>
