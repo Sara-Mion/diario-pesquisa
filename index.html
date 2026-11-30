@@ -635,8 +635,9 @@
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 id="precourse-active-title" class="text-sm font-bold">Nenhum plano de Pré-disciplina criado</h4>
+              <h4 id="precourse-active-title" class="text-base font-bold">Nenhum plano de Pré-disciplina criado</h4>
               <p id="precourse-progress-label" class="text-xs text-slate-500 dark:text-slate-400"></p>
+              <p class="text-[11px] text-indigo-600 dark:text-indigo-400 mt-1 font-medium">Revisão automática por Domínio: <strong>1 • Inicial</strong> (+2 dias) &bull; <strong>2 • Básico</strong> (+5 dias) &bull; <strong>3 • Bom</strong> (+14 dias) &bull; <strong>4 • Dominado</strong> (+30 dias) — entra automaticamente em <strong>Q1 (Urgente &amp; Importante)</strong> no dia!</p>
             </div>
             <div id="precourse-active-actions" class="hidden flex flex-wrap items-center gap-2">
               <select id="precourse-filter-status" onchange="renderPreCourseTable()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
@@ -655,20 +656,20 @@
             </div>
           </div>
           <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-left text-xs min-w-[1100px]">
-              <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] uppercase text-slate-500">
+            <table class="w-full text-left text-sm min-w-[1680px]">
+              <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th class="px-2.5 py-2.5 w-24">Semana</th>
-                  <th class="px-2.5 py-2.5 w-52">Tópico</th>
-                  <th class="px-2.5 py-2.5 w-36">Tipo</th>
-                  <th class="px-2.5 py-2.5 w-48">Leitura</th>
-                  <th class="px-2.5 py-2.5 w-32">Status</th>
-                  <th class="px-2.5 py-2.5 w-28">Domínio</th>
-                  <th class="px-2.5 py-2.5 w-32">Última sessão</th>
-                  <th class="px-2.5 py-2.5 w-32">Revisar em</th>
-                  <th class="px-2.5 py-2.5 w-48">Por que agora</th>
-                  <th class="px-2.5 py-2.5 w-44">Dúvidas e notas</th>
-                  <th class="px-2.5 py-2.5 w-20 text-right">Ações</th>
+                  <th class="px-3 py-3 min-w-[110px]">Semana</th>
+                  <th class="px-3 py-3 min-w-[240px]">Tópico</th>
+                  <th class="px-3 py-3 min-w-[155px]">Tipo</th>
+                  <th class="px-3 py-3 min-w-[220px]">Leitura</th>
+                  <th class="px-3 py-3 min-w-[145px]">Status</th>
+                  <th class="px-3 py-3 min-w-[140px]">Domínio</th>
+                  <th class="px-3 py-3 min-w-[145px]">Última sessão</th>
+                  <th class="px-3 py-3 min-w-[145px]">Revisar em</th>
+                  <th class="px-3 py-3 min-w-[230px]">Por que agora</th>
+                  <th class="px-3 py-3 min-w-[210px]">Dúvidas e notas</th>
+                  <th class="px-3 py-3 min-w-[100px] text-right">Ações</th>
                 </tr>
               </thead>
               <tbody id="precourse-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -740,18 +741,18 @@
           </div>
           <div id="career-area-filters" class="flex flex-wrap items-center gap-1.5"></div>
           <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-left text-xs min-w-[1050px]">
-              <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] uppercase text-slate-500">
+            <table class="w-full text-left text-sm min-w-[1520px]">
+              <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th class="px-2.5 py-2.5 w-32">Área</th>
-                  <th class="px-2.5 py-2.5 w-52">Tópico a Dominar</th>
-                  <th class="px-2.5 py-2.5 w-32">Status</th>
-                  <th class="px-2.5 py-2.5 w-32">Última sessão</th>
-                  <th class="px-2.5 py-2.5 w-32">Revisar em</th>
-                  <th class="px-2.5 py-2.5 w-24">Prioridade</th>
-                  <th class="px-2.5 py-2.5 w-56">Importância (Por que dominar)</th>
-                  <th class="px-2.5 py-2.5 w-44">Notas da última sessão</th>
-                  <th class="px-2.5 py-2.5 w-20 text-right">Ações</th>
+                  <th class="px-3 py-3 min-w-[150px]">Área</th>
+                  <th class="px-3 py-3 min-w-[240px]">Tópico a Dominar</th>
+                  <th class="px-3 py-3 min-w-[145px]">Status</th>
+                  <th class="px-3 py-3 min-w-[145px]">Última sessão</th>
+                  <th class="px-3 py-3 min-w-[145px]">Revisar em</th>
+                  <th class="px-3 py-3 min-w-[115px]">Prioridade</th>
+                  <th class="px-3 py-3 min-w-[260px]">Importância (Por que dominar)</th>
+                  <th class="px-3 py-3 min-w-[210px]">Notas da última sessão</th>
+                  <th class="px-3 py-3 min-w-[100px] text-right">Ações</th>
                 </tr>
               </thead>
               <tbody id="career-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -3842,6 +3843,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     // 13. HOJE & PRIORIDADES (AGENDA, TASKS, EISENHOWER E NOTES & IDEAS)
     // =========================================================================
     function renderTodayView() {
+      syncDueReviewsToMatrixQ1(true);
       const lbl = document.getElementById('today-date-label');
       if (lbl) lbl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       const sp = document.getElementById('planner-scratchpad');
@@ -3856,43 +3858,57 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     function renderTodayAgenda() {
       const box = document.getElementById('today-agenda-list');
       if (!box) return;
-      if (state.calendarLoading) {
-        box.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Carregando eventos do Google Agenda...</p>';
-        return;
-      }
+      const todayKey = todayIsoDate();
+      const manualToday = (state.plannerData.manualEvents || []).filter(ev => !ev.date || ev.date === todayKey);
       const combined = [
         ...(state.googleCalendarEvents || []),
-        ...(state.plannerData.manualEvents || []).map(ev => ({ ...ev, source: 'local' }))
-      ].sort((a, b) => (a.start || '99:99').localeCompare(b.start || '99:99'));
+        ...manualToday.map(ev => ({ ...ev, source: 'local' }))
+      ].sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
 
-      if (!combined.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400 italic py-4 text-center">Nenhum compromisso para hoje. Conecte o Google Agenda ou adicione abaixo.</p>';
+      if (state.calendarLoading) {
+        box.innerHTML = '<p class="text-xs text-slate-400 italic py-2">Carregando compromissos do Google Agenda...</p>';
         return;
       }
+
+      if (!combined.length) {
+        box.innerHTML = `
+          ${!state.driveAccessToken ? '<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 text-[11px] text-slate-500 dark:text-slate-400">Reutiliza o mesmo <strong>Google OAuth Client ID</strong> das Configurações. Ative a <strong>Google Calendar API</strong> no mesmo projeto do Google Cloud.</div>' : ''}
+          <p class="text-xs text-slate-400 italic py-2 text-center">Nenhum compromisso para hoje. Conecte o Google Agenda ou adicione abaixo.</p>`;
+        return;
+      }
+
       box.innerHTML = combined.map(ev => `
         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex items-start justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-bold">${ev.isAllDay ? 'Dia todo' : escapeHtml(ev.start + (ev.end ? '–' + ev.end : ''))}</span>
-              <span class="text-[10px] font-semibold text-slate-400">${ev.source === 'google' ? 'Google' : 'Local'}</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-mono text-[10px] font-bold">${escapeHtml(ev.isAllDay ? 'Dia todo' : [ev.start, ev.end].filter(Boolean).join('–'))}</span>
+              ${ev.source === 'google' ? '<span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Google</span>' : ''}
             </div>
-            <div class="font-semibold text-slate-900 dark:text-white mt-1 truncate">${escapeHtml(ev.title)}</div>
+            <div class="font-semibold text-slate-900 dark:text-white mt-0.5 truncate">
+              ${ev.htmlLink ? `<a href="${escapeHtml(ev.htmlLink)}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHtml(ev.title)} &nearr;</a>` : escapeHtml(ev.title)}
+            </div>
             ${ev.location ? `<div class="text-[11px] text-slate-500 truncate">${escapeHtml(ev.location)}</div>` : ''}
           </div>
-          ${ev.source === 'local'
-            ? `<button onclick="deleteManualEvent('${ev.id}')" class="text-slate-400 hover:text-rose-600 p-1">&times;</button>`
-            : (ev.htmlLink ? `<a href="${escapeHtml(ev.htmlLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 shrink-0">&nearr;</a>` : '')}
-        </div>`).join('');
+          ${ev.source === 'local' ? `<button onclick="deleteManualEvent('${ev.id}')" title="Remover" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>` : ''}
+        </div>
+      `).join('');
     }
 
     function addManualEvent(e) {
       e.preventDefault();
-      const title = document.getElementById('manual-event-title').value.trim();
       const start = document.getElementById('manual-event-start').value;
       const end = document.getElementById('manual-event-end').value;
       const location = document.getElementById('manual-event-location').value.trim();
-      if (!title || !start) return;
-      state.plannerData.manualEvents.push({ id: 'ev_' + Date.now(), title, start, end, location });
+      const title = document.getElementById('manual-event-title').value.trim();
+      if (!title) return;
+      state.plannerData.manualEvents.push({
+        id: 'ev_' + Date.now(),
+        date: todayIsoDate(),
+        start: start || '09:00',
+        end: end || '',
+        location,
+        title
+      });
       document.getElementById('manual-event-title').value = '';
       document.getElementById('manual-event-location').value = '';
       persistAllData();
@@ -3900,7 +3916,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     }
 
     function deleteManualEvent(id) {
-      state.plannerData.manualEvents = state.plannerData.manualEvents.filter(ev => ev.id !== id);
+      state.plannerData.manualEvents = (state.plannerData.manualEvents || []).filter(ev => ev.id !== id);
       persistAllData();
       renderTodayAgenda();
     }
@@ -3908,132 +3924,159 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     function renderDayTasks() {
       const todayList = state.plannerData.tasksToday || [];
       const tomorrowList = state.plannerData.tasksTomorrow || [];
+
       const doneToday = todayList.filter(t => t.done).length;
-      const pct = todayList.length ? Math.round((doneToday / todayList.length) * 100) : 0;
+      const counterToday = document.getElementById('tasks-today-counter');
+      const progressToday = document.getElementById('tasks-today-progress');
+      const counterTomorrow = document.getElementById('tasks-tomorrow-counter');
+      if (counterToday) counterToday.textContent = `${doneToday}/${todayList.length}`;
+      if (progressToday) progressToday.style.width = todayList.length ? `${Math.round((doneToday / todayList.length) * 100)}%` : '0%';
+      if (counterTomorrow) counterTomorrow.textContent = String(tomorrowList.length);
 
-      const cToday = document.getElementById('tasks-today-counter');
-      const pToday = document.getElementById('tasks-today-progress');
-      const cTom = document.getElementById('tasks-tomorrow-counter');
-      if (cToday) cToday.textContent = `${doneToday}/${todayList.length}`;
-      if (pToday) pToday.style.width = `${pct}%`;
-      if (cTom) cTom.textContent = String(tomorrowList.length);
-
-      const renderList = (items, day) => items.length ? items.map(t => `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
-          <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDayTask('${day}','${t.id}')" class="rounded text-indigo-600 shrink-0" />
-            <span class="${t.done ? 'line-through opacity-50' : ''} truncate">${escapeHtml(t.text)}</span>
-          </label>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="moveDayTask('${day}','${t.id}')" class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-[10px] font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900" title="${day === 'today' ? 'Mover para amanhã' : 'Mover para hoje'}">${day === 'today' ? '→ Amanhã' : '← Hoje'}</button>
-            <button onclick="deleteDayTask('${day}','${t.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
+      const renderList = (elId, items, which) => {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        if (!items.length) {
+          box.innerHTML = '<p class="text-xs text-slate-400 italic py-2">Nenhuma tarefa cadastrada.</p>';
+          return;
+        }
+        box.innerHTML = items.map(t => `
+          <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 text-xs">
+            <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDayTask('${which}','${t.id}')" class="mt-0.5 rounded text-indigo-600 shrink-0" />
+              <span class="${t.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(t.text)}</span>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="moveDayTask('${which}','${t.id}')" title="${which === 'today' ? 'Mover para Amanhã' : 'Mover para Hoje'}" class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-[10px] font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950">${which === 'today' ? '&rarr;' : '&larr;'}</button>
+              <button onclick="deleteDayTask('${which}','${t.id}')" title="Remover" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
+            </div>
           </div>
-        </div>`).join('') : '<p class="text-xs text-slate-400 italic text-center py-4">Nenhuma tarefa.</p>';
+        `).join('');
+      };
 
-      const elToday = document.getElementById('tasks-today-list');
-      const elTom = document.getElementById('tasks-tomorrow-list');
-      if (elToday) elToday.innerHTML = renderList(todayList, 'today');
-      if (elTom) elTom.innerHTML = renderList(tomorrowList, 'tomorrow');
+      renderList('tasks-today-list', todayList, 'today');
+      renderList('tasks-tomorrow-list', tomorrowList, 'tomorrow');
     }
 
-    function addDayTask(e, day) {
+    function addDayTask(e, which) {
       e.preventDefault();
-      const inp = document.getElementById(day === 'today' ? 'tasks-today-input' : 'tasks-tomorrow-input');
-      const text = inp.value.trim();
+      const inp = document.getElementById(which === 'today' ? 'tasks-today-input' : 'tasks-tomorrow-input');
+      const text = (inp?.value || '').trim();
       if (!text) return;
-      const arr = day === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
-      arr.push({ id: 'tsk_' + Date.now(), text, done: false });
+      const arr = which === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
+      arr.push({ id: 'tsk_' + Date.now(), text, done: false, completedAt: null });
       inp.value = '';
       persistAllData();
       renderDayTasks();
     }
 
-    function toggleDayTask(day, id) {
-      const arr = day === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
-      const t = arr.find(x => x.id === id);
-      if (t) {
-        t.done = !t.done;
-        t.completedAt = t.done ? Date.now() : null;
-      }
+    function toggleDayTask(which, id) {
+      const arr = which === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
+      const item = arr.find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      item.completedAt = item.done ? Date.now() : null;
       persistAllData();
       renderDayTasks();
       renderCompletedHistory();
     }
 
-    function moveDayTask(fromDay, id) {
-      const fromArr = fromDay === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
-      const toArr = fromDay === 'today' ? state.plannerData.tasksTomorrow : state.plannerData.tasksToday;
-      const idx = fromArr.findIndex(x => x.id === id);
+    function moveDayTask(from, id) {
+      const src = from === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
+      const dst = from === 'today' ? state.plannerData.tasksTomorrow : state.plannerData.tasksToday;
+      const idx = src.findIndex(t => t.id === id);
       if (idx < 0) return;
-      const [item] = fromArr.splice(idx, 1);
-      toArr.push(item);
+      const [item] = src.splice(idx, 1);
+      dst.push(item);
       persistAllData();
       renderDayTasks();
     }
 
-    function deleteDayTask(day, id) {
-      if (day === 'today') state.plannerData.tasksToday = state.plannerData.tasksToday.filter(x => x.id !== id);
-      else state.plannerData.tasksTomorrow = state.plannerData.tasksTomorrow.filter(x => x.id !== id);
+    function deleteDayTask(which, id) {
+      if (which === 'today') state.plannerData.tasksToday = state.plannerData.tasksToday.filter(t => t.id !== id);
+      else state.plannerData.tasksTomorrow = state.plannerData.tasksTomorrow.filter(t => t.id !== id);
       persistAllData();
       renderDayTasks();
+      renderCompletedHistory();
     }
 
     function renderMatrix() {
+      const matrix = state.plannerData.matrix || { q1: [], q2: [], q3: [], q4: [] };
       ['q1', 'q2', 'q3', 'q4'].forEach(q => {
         const box = document.getElementById('matrix-list-' + q);
         if (!box) return;
-        const items = state.plannerData.matrix[q] || [];
-        box.innerHTML = items.length ? items.map(it => `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/85 dark:bg-slate-900/80 text-xs">
-            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-              <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleMatrixItem('${q}','${it.id}')" class="rounded shrink-0" />
-              <span class="${it.done ? 'line-through opacity-50' : ''} truncate">${escapeHtml(it.text)}</span>
+        const items = matrix[q] || [];
+        if (!items.length) {
+          box.innerHTML = '<p class="text-[11px] text-slate-400 italic py-1">Sem itens neste quadrante.</p>';
+          return;
+        }
+        box.innerHTML = items.map(it => `
+          <div class="flex items-start justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-700/60 text-xs">
+            <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleMatrixItem('${q}','${it.id}')" class="mt-0.5 rounded text-indigo-600 shrink-0" />
+              <span class="${it.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(it.text)}</span>
             </label>
-            <select onchange="moveMatrixItem('${q}','${it.id}',this.value)" class="text-[10px] bg-slate-100 dark:bg-slate-800 rounded px-1 py-0.5">
-              ${['q1', 'q2', 'q3', 'q4'].map(opt => `<option value="${opt}" ${opt === q ? 'selected' : ''}>${opt.toUpperCase()}</option>`).join('')}
-            </select>
-            <button onclick="deleteMatrixItem('${q}','${it.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
-          </div>`).join('') : '<p class="text-[11px] text-slate-400 italic py-1">Vazio</p>';
+            <div class="flex items-center gap-1 shrink-0">
+              <select onchange="moveMatrixItem('${q}','${it.id}',this.value)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">
+                ${['q1', 'q2', 'q3', 'q4'].map(opt => `<option value="${opt}" ${opt === q ? 'selected' : ''}>${opt.toUpperCase()}</option>`).join('')}
+              </select>
+              <button onclick="deleteMatrixItem('${q}','${it.id}')" title="Remover" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
+            </div>
+          </div>
+        `).join('');
       });
     }
 
-    function addMatrixItem(e, q) {
+    function addMatrixItem(e, quad) {
       e.preventDefault();
-      const inp = document.getElementById('matrix-input-' + q);
-      const text = inp.value.trim();
+      const inp = document.getElementById('matrix-input-' + quad);
+      const text = (inp?.value || '').trim();
       if (!text) return;
-      state.plannerData.matrix[q].push({ id: 'mx_' + Date.now(), text, done: false });
+      state.plannerData.matrix[quad].push({ id: 'mx_' + Date.now(), text, done: false, completedAt: null });
       inp.value = '';
       persistAllData();
       renderMatrix();
     }
 
-    function toggleMatrixItem(q, id) {
-      const it = state.plannerData.matrix[q].find(x => x.id === id);
-      if (it) {
-        it.done = !it.done;
-        it.completedAt = it.done ? Date.now() : null;
-      }
+    function toggleMatrixItem(quad, id) {
+      const item = (state.plannerData.matrix[quad] || []).find(it => it.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      item.completedAt = item.done ? Date.now() : null;
+      persistAllData();
+      renderMatrix();
+      renderCompletedHistory();
+    }
+
+    function moveMatrixItem(fromQuad, id, toQuad) {
+      if (fromQuad === toQuad) return;
+      const src = state.plannerData.matrix[fromQuad] || [];
+      const idx = src.findIndex(it => it.id === id);
+      if (idx < 0) return;
+      const [item] = src.splice(idx, 1);
+      state.plannerData.matrix[toQuad].push(item);
+      persistAllData();
+      renderMatrix();
+      renderCompletedHistory();
+    }
+
+    function deleteMatrixItem(quad, id) {
+      state.plannerData.matrix[quad] = (state.plannerData.matrix[quad] || []).filter(it => it.id !== id);
       persistAllData();
       renderMatrix();
       renderCompletedHistory();
     }
 
     function setCompletedFilter(filter) {
-      state.completedFilter = filter;
+      state.completedFilter = filter || 'all';
       ['all', 'today', 'tomorrow', 'q1', 'q2', 'q3', 'q4'].forEach(f => {
         const btn = document.getElementById('cf-' + f);
         if (!btn) return;
-        btn.className = f === filter
+        btn.className = f === state.completedFilter
           ? 'px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-600 text-white'
-          : 'px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          : 'px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
       });
       renderCompletedHistory();
-    }
-
-    function uncheckCompletedItem(source, id) {
-      if (source === 'today' || source === 'tomorrow') toggleDayTask(source, id);
-      else toggleMatrixItem(source, id);
     }
 
     function renderCompletedHistory() {
@@ -4041,66 +4084,45 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       const badge = document.getElementById('completed-total-badge');
       if (!box) return;
 
-      const meta = {
-        today: { label: 'Tasks Today', cls: 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300' },
-        tomorrow: { label: 'Tasks Tomorrow', cls: 'bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300' },
-        q1: { label: 'Q1 • Fazer Agora', cls: 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300' },
-        q2: { label: 'Q2 • Agendar', cls: 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300' },
-        q3: { label: 'Q3 • Delegar', cls: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
-        q4: { label: 'Q4 • Eliminar', cls: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' }
+      const allDone = [];
+      const labelMap = {
+        today: 'Tasks for Today',
+        tomorrow: 'Tasks for Tomorrow',
+        q1: 'Q1 • Fazer Agora',
+        q2: 'Q2 • Agendar',
+        q3: 'Q3 • Delegar',
+        q4: 'Q4 • Eliminar'
       };
-
-      const allCompleted = [];
-      (state.plannerData.tasksToday || []).filter(t => t.done).forEach(t => allCompleted.push({ source: 'today', ...t }));
-      (state.plannerData.tasksTomorrow || []).filter(t => t.done).forEach(t => allCompleted.push({ source: 'tomorrow', ...t }));
+      (state.plannerData.tasksToday || []).filter(t => t.done).forEach(t => allDone.push({ source: 'today', id: t.id, text: t.text, completedAt: t.completedAt || Date.now() }));
+      (state.plannerData.tasksTomorrow || []).filter(t => t.done).forEach(t => allDone.push({ source: 'tomorrow', id: t.id, text: t.text, completedAt: t.completedAt || Date.now() }));
       ['q1', 'q2', 'q3', 'q4'].forEach(q => {
-        (state.plannerData.matrix[q] || []).filter(it => it.done).forEach(it => allCompleted.push({ source: q, ...it }));
+        (state.plannerData.matrix?.[q] || []).filter(it => it.done).forEach(it => allDone.push({ source: q, id: it.id, text: it.text, completedAt: it.completedAt || Date.now() }));
       });
 
-      allCompleted.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
-      if (badge) badge.textContent = String(allCompleted.length);
+      allDone.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+      if (badge) badge.textContent = String(allDone.length);
 
-      const filtered = state.completedFilter === 'all'
-        ? allCompleted
-        : allCompleted.filter(x => x.source === state.completedFilter);
-
+      const filtered = state.completedFilter === 'all' ? allDone : allDone.filter(it => it.source === state.completedFilter);
       if (!filtered.length) {
-        box.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Nenhum item concluído neste filtro ainda. Marque a caixinha em qualquer tarefa ou quadrante acima.</p>';
+        box.innerHTML = '<p class="text-xs text-slate-400 italic py-2">Nenhum item concluído neste filtro ainda.</p>';
         return;
       }
 
-      box.innerHTML = filtered.map(item => {
-        const m = meta[item.source] || { label: item.source, cls: 'bg-slate-100 text-slate-600' };
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${m.cls}">${m.label}</span>
-              <span class="font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.text)}</span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[11px] text-slate-400 font-mono">${item.completedAt ? formatDateTime(item.completedAt) : 'Concluído'}</span>
-              <button onclick="uncheckCompletedItem('${item.source}','${item.id}')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Reabrir</button>
-            </div>
-          </div>`;
-      }).join('');
+      box.innerHTML = filtered.map(it => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50 text-xs">
+          <div class="min-w-0 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${labelMap[it.source] || it.source}</span>
+            <span class="font-medium text-slate-800 dark:text-slate-200 break-words">${escapeHtml(it.text)}</span>
+            <span class="text-[10px] text-slate-400">${formatDateTime(it.completedAt)}</span>
+          </div>
+          <button onclick="reopenCompletedItem('${it.source}','${it.id}')" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold hover:text-indigo-600 shrink-0">Reabrir</button>
+        </div>
+      `).join('');
     }
 
-    function moveMatrixItem(fromQ, id, toQ) {
-      if (fromQ === toQ) return;
-      const idx = state.plannerData.matrix[fromQ].findIndex(x => x.id === id);
-      if (idx < 0) return;
-      const [item] = state.plannerData.matrix[fromQ].splice(idx, 1);
-      state.plannerData.matrix[toQ].push(item);
-      persistAllData();
-      renderMatrix();
-      renderCompletedHistory();
-    }
-
-    function deleteMatrixItem(q, id) {
-      state.plannerData.matrix[q] = state.plannerData.matrix[q].filter(x => x.id !== id);
-      persistAllData();
-      renderMatrix();
-      renderCompletedHistory();
+    function reopenCompletedItem(source, id) {
+      if (source === 'today' || source === 'tomorrow') toggleDayTask(source, id);
+      else toggleMatrixItem(source, id);
     }
 
     function saveScratchpad(val) {
@@ -4112,20 +4134,25 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       const grid = document.getElementById('quick-notes-grid');
       if (!grid) return;
       const notes = state.plannerData.quickNotes || [];
-      grid.innerHTML = notes.length ? notes.map(n => `
-        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200/70 dark:border-slate-700 flex flex-col justify-between gap-2 text-xs">
-          <p class="text-slate-800 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.text)}</p>
-          <div class="flex items-center justify-between pt-1 border-t border-amber-200/50 dark:border-slate-700">
-            <button onclick="sendIdeaToDiary('${escapeHtml(n.text).replace(/'/g, "\\'")}')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Enviar para o Diário</button>
-            <button onclick="deleteQuickNote('${n.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
+      if (!notes.length) {
+        grid.innerHTML = '<p class="sm:col-span-2 text-xs text-slate-400 italic py-2">Nenhuma ideia rápida salva ainda.</p>';
+        return;
+      }
+      grid.innerHTML = notes.map(n => `
+        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/60 text-xs flex flex-col justify-between gap-2">
+          <p class="text-slate-800 dark:text-slate-200 whitespace-pre-line break-words">${escapeHtml(n.text)}</p>
+          <div class="flex items-center justify-between gap-1 pt-1 border-t border-amber-200/50 dark:border-amber-900/40">
+            <button onclick="sendIdeaToDiary('${escapeHtml(n.text).replace(/'/g, "\\'")}')" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Enviar ao Diário</button>
+            <button onclick="deleteQuickNote('${n.id}')" class="text-slate-400 hover:text-rose-600 font-bold text-xs">&times;</button>
           </div>
-        </div>`).join('') : '<p class="sm:col-span-2 text-xs text-slate-400 italic py-4 text-center">Nenhum card de ideia rápida ainda.</p>';
+        </div>
+      `).join('');
     }
 
     function addQuickNote(e) {
       e.preventDefault();
       const inp = document.getElementById('quick-note-input');
-      const text = inp.value.trim();
+      const text = (inp?.value || '').trim();
       if (!text) return;
       state.plannerData.quickNotes.unshift({ id: 'qn_' + Date.now(), text, createdAt: Date.now() });
       inp.value = '';
@@ -4134,7 +4161,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     }
 
     function deleteQuickNote(id) {
-      state.plannerData.quickNotes = state.plannerData.quickNotes.filter(n => n.id !== id);
+      state.plannerData.quickNotes = (state.plannerData.quickNotes || []).filter(n => n.id !== id);
       persistAllData();
       renderQuickNotes();
     }
@@ -4155,32 +4182,116 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    function addDaysToIsoDate(isoDate, days) {
+      const base = isoDate ? new Date(isoDate + 'T12:00:00') : new Date();
+      base.setDate(base.getDate() + Number(days || 0));
+      return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatIsoToBr(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getMasteryReviewDays(mastery) {
+      if (!mastery) return 0;
+      if (mastery.startsWith('1')) return 2;
+      if (mastery.startsWith('2')) return 5;
+      if (mastery.startsWith('3')) return 14;
+      if (mastery.startsWith('4')) return 30;
+      return 0;
+    }
+
+    function autoResizeTrackTextareas(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.querySelectorAll('textarea').forEach(ta => {
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(ta.scrollHeight, 56) + 'px';
+      });
+    }
+
+    function syncDueReviewsToMatrixQ1(silent = true) {
+      const today = todayIsoDate();
+      const matrix = state.plannerData.matrix || { q1: [], q2: [], q3: [], q4: [] };
+      const allMatrixItems = [...(matrix.q1 || []), ...(matrix.q2 || []), ...(matrix.q3 || []), ...(matrix.q4 || [])];
+      const existingKeys = new Set(allMatrixItems.map(it => it.reviewKey).filter(Boolean));
+      let addedCount = 0;
+
+      (state.preCourses || []).forEach(plan => {
+        (plan.rows || []).forEach(r => {
+          if (!r.reviewDate || r.status === 'Concluído') return;
+          if (r.reviewDate <= today) {
+            const key = `precourse:${plan.id}:${r.id}:${r.reviewDate}`;
+            if (!existingKeys.has(key)) {
+              const masteryLabel = r.mastery ? ` [${r.mastery}]` : '';
+              matrix.q1.unshift({
+                id: 'mx_rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                text: `🔔 Revisar (${plan.name}): ${r.topic || 'Tópico'}${masteryLabel}`,
+                done: false,
+                reviewKey: key
+              });
+              existingKeys.add(key);
+              addedCount++;
+            }
+          }
+        });
+      });
+
+      (state.careerGoal?.items || []).forEach(it => {
+        if (!it.reviewDate || it.status === 'Concluído') return;
+        if (it.reviewDate <= today) {
+          const key = `career:${it.id}:${it.reviewDate}`;
+          if (!existingKeys.has(key)) {
+            matrix.q1.unshift({
+              id: 'mx_rev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              text: `🔔 Revisar (${it.area || 'Carreira'}): ${it.topic || 'Tópico'}`,
+              done: false,
+              reviewKey: key
+            });
+            existingKeys.add(key);
+            addedCount++;
+          }
+        }
+      });
+
+      if (addedCount > 0) {
+        persistAllData(false);
+        if (state.activeTab === 'today') renderMatrix();
+        if (!silent) {
+          showToast(`${addedCount} lembrete(s) de revisão adicionado(s) em Q1 (Urgente & Importante)!`, 'success');
+        }
+      }
+      return addedCount;
+    }
+
     function getStatusSelectClass(status) {
-      if (status === 'Concluído') return 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800';
-      if (status === 'Em andamento') return 'bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-200 border-sky-300 dark:border-sky-800';
-      if (status === 'Revisar') return 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-800';
-      return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      if (status === 'Concluído') return 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
+      if (status === 'Em andamento') return 'bg-sky-50 dark:bg-sky-950/60 border-sky-300 dark:border-sky-800 text-sky-800 dark:text-sky-200';
+      if (status === 'Revisar') return 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200';
+      return 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
     }
 
     function getPrioritySelectClass(priority) {
-      if (priority === 'Alta') return 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-200 border-rose-300 dark:border-rose-800';
-      if (priority === 'Média') return 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-800';
-      return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      if (priority === 'Alta') return 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300';
+      if (priority === 'Média') return 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300';
+      return 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
     }
 
     function switchTracksSubtab(sub) {
-      state.tracksSubtab = sub;
+      state.tracksSubtab = sub || 'precourse';
       ['precourse', 'career'].forEach(s => {
         const panel = document.getElementById('tracks-panel-' + s);
         const btn = document.getElementById('tracks-sub-' + s);
-        if (panel) panel.classList.toggle('hidden', s !== sub);
+        if (panel) panel.classList.toggle('hidden', s !== state.tracksSubtab);
         if (btn) {
-          btn.className = s === sub
-            ? 'px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-xs'
-            : 'px-4 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+          btn.className = s === state.tracksSubtab
+            ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs'
+            : 'px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
         }
       });
-      if (sub === 'precourse') renderPreCourseSection();
+      if (state.tracksSubtab === 'precourse') renderPreCourseSection();
       else renderCareerSection();
     }
 
@@ -4188,12 +4299,9 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       switchTracksSubtab(state.tracksSubtab || 'precourse');
     }
 
-    // --- PRÉ-DISCIPLINA ---
     function getActivePreCourse() {
       if (!state.preCourses.length) return null;
-      let found = state.preCourses.find(p => p.id === state.activePreCourseId);
-      if (!found) { found = state.preCourses[0]; state.activePreCourseId = found.id; }
-      return found;
+      return state.preCourses.find(p => p.id === state.activePreCourseId) || state.preCourses[0];
     }
 
     function selectPreCourse(id) {
@@ -4202,25 +4310,23 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     }
 
     function createBlankPreCourse() {
-      const name = document.getElementById('precourse-name-input').value.trim() || 'Nova Pré-disciplina';
-      const startDate = document.getElementById('precourse-start-input').value || '';
-      const context = document.getElementById('precourse-context-input').value.trim();
+      const name = (document.getElementById('precourse-name-input')?.value || '').trim() || 'Nova Pré-disciplina';
+      const startDate = document.getElementById('precourse-start-input')?.value || '';
       const plan = {
-        id: 'pc_' + Date.now(),
+        id: 'pre_' + Date.now(),
         name,
         startDate,
-        context,
         rows: [{
-          id: 'pcr_' + Date.now(),
-          week: new Date().toLocaleDateString('pt-BR'),
-          topic: 'Revisão inicial de pré-requisitos',
+          id: 'row_' + Date.now(),
+          week: formatIsoToBr(todayIsoDate()),
+          topic: '',
           type: 'Revisão',
           reading: '',
           status: 'Não iniciado',
           mastery: '',
           lastSession: '',
           reviewDate: '',
-          whyNow: 'Base fundamental antes das aulas',
+          whyNow: '',
           notes: ''
         }]
       };
@@ -4228,43 +4334,29 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       state.activePreCourseId = plan.id;
       persistAllData();
       renderPreCourseSection();
-      showToast('Tabela de Pré-disciplina criada!', 'success');
+      showToast('Tabela Pré-disciplina criada!', 'success');
     }
 
     async function generatePreCourseWithAI() {
-      const name = document.getElementById('precourse-name-input').value.trim();
-      const startDate = document.getElementById('precourse-start-input').value;
-      const context = document.getElementById('precourse-context-input').value.trim();
+      const name = (document.getElementById('precourse-name-input')?.value || '').trim();
+      const startDate = document.getElementById('precourse-start-input')?.value || '';
+      const context = (document.getElementById('precourse-context-input')?.value || '').trim();
       if (!name) { showToast('Informe o nome da disciplina alvo primeiro.', 'info'); return; }
 
       const btn = document.getElementById('btn-gen-precourse-ai');
-      if (btn) { btn.disabled = true; btn.textContent = 'Montando tabela semanal...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Gerando plano semanal...'; }
       try {
-        const todayStr = new Date().toLocaleDateString('pt-BR');
-        const startFormatted = startDate ? new Date(startDate + 'T12:00:00').toLocaleDateString('pt-BR') : 'próximo semestre (em ~12 semanas)';
-        const prompt = `Você é um mentor acadêmico rigoroso. Data de hoje: ${todayStr}.
-O estudante quer montar uma planilha de PRÉ-DISCIPLINA (preparação semanal antes do início das aulas) para:
-- Disciplina: ${name}
-- Início das aulas: ${startFormatted}
-- Livros/contexto informados: ${context || 'Sugira os livros-texto clássicos com capítulos exatos'}
-
-Crie um plano progressivo em formato de tabela com 12 a 18 linhas cobrindo as semanas de hoje (${todayStr}) até o início das aulas (${startFormatted}), organizando os pré-requisitos na ordem pedagógica ideal (da base matemática/revisão até a ponte direta para a disciplina).
-Retorne APENAS um JSON válido em português no formato exato:
-{
-  "rows": [
-    {
-      "week": "DD/MM/AAAA",
-      "topic": "Nome claro e específico do tópico",
-      "type": "Categoria curta (ex: Revisão – Cálculo, Revisão – Mecânica, Quântica, Partículas, Estatística)",
-      "reading": "Livro e capítulos específicos (ex: Sakurai cap. 1; Boas cap. 7)",
-      "whyNow": "Frase curta e direta explicando por que estudar isso agora antes da disciplina"
-    }
-  ]
-}`;
+        const todayBr = formatIsoToBr(todayIsoDate());
+        const startBr = startDate ? formatIsoToBr(startDate) : 'em 12 semanas';
+        const prompt = `Você é um mentor acadêmico rigoroso. Hoje é ${todayBr}. Monte uma planilha de preparação semanal ("Pré-disciplina") para a disciplina "${name}" cujas aulas começam em ${startBr}.
+Livros/contexto informados pelo estudante: ${context || 'Sugira capítulos clássicos de referência'}.
+Gere entre 10 e 16 linhas cobrindo todos os pré-requisitos essenciais em ordem lógica até o início das aulas.
+Retorne APENAS um JSON válido no formato:
+{"rows":[{"week":"DD/MM/AAAA","topic":"Tópico de base claro","type":"Ex: Revisão - Mecânica / Quântica / Cálculo","reading":"Livro e capítulos específicos","whyNow":"Por que estudar este pré-requisito agora"}]} `;
         const raw = await callGeminiAPI({ prompt, jsonMode: true });
         const parsed = extractJsonFromText(raw);
         const rows = (parsed.rows || []).map((r, i) => ({
-          id: 'pcr_' + Date.now() + '_' + i,
+          id: 'row_' + Date.now() + '_' + i,
           week: r.week || '',
           topic: r.topic || '',
           type: r.type || 'Revisão',
@@ -4276,13 +4368,12 @@ Retorne APENAS um JSON válido em português no formato exato:
           whyNow: r.whyNow || '',
           notes: ''
         }));
-        if (!rows.length) throw new Error('A IA não retornou linhas para a tabela.');
-        const plan = { id: 'pc_' + Date.now(), name, startDate, context, rows };
+        const plan = { id: 'pre_' + Date.now(), name, startDate, rows };
         state.preCourses.unshift(plan);
         state.activePreCourseId = plan.id;
         persistAllData();
         renderPreCourseSection();
-        showToast(`Tabela Pré-disciplina gerada com ${rows.length} tópicos!`, 'success');
+        showToast(`Planilha Pré-disciplina gerada com ${rows.length} tópicos!`, 'success');
       } catch (e) {
         showToast('Erro ao gerar Pré-disciplina: ' + e.message, 'error');
       } finally {
@@ -4292,10 +4383,10 @@ Retorne APENAS um JSON válido em português no formato exato:
 
     function addPreCourseRow() {
       const plan = getActivePreCourse();
-      if (!plan) return;
+      if (!plan) { createBlankPreCourse(); return; }
       plan.rows.push({
-        id: 'pcr_' + Date.now(),
-        week: new Date().toLocaleDateString('pt-BR'),
+        id: 'row_' + Date.now(),
+        week: formatIsoToBr(todayIsoDate()),
         topic: '',
         type: 'Revisão',
         reading: '',
@@ -4315,11 +4406,37 @@ Retorne APENAS um JSON válido em português no formato exato:
       const row = plan?.rows.find(r => r.id === rowId);
       if (!row) return;
       row[field] = value;
+
       if (field === 'status' && (value === 'Em andamento' || value === 'Concluído') && !row.lastSession) {
         row.lastSession = todayIsoDate();
       }
+
+      if (field === 'mastery' && value) {
+        if (!row.lastSession) row.lastSession = todayIsoDate();
+        const days = getMasteryReviewDays(value);
+        if (days > 0) {
+          row.reviewDate = addDaysToIsoDate(row.lastSession, days);
+          showToast(`Revisão calculada para ${formatIsoToBr(row.reviewDate)} (+${days}d) — entrará em Q1 no dia!`, 'info');
+        }
+      } else if (field === 'lastSession' && value && row.mastery) {
+        const days = getMasteryReviewDays(row.mastery);
+        if (days > 0) {
+          row.reviewDate = addDaysToIsoDate(value, days);
+          showToast(`Revisão atualizada para ${formatIsoToBr(row.reviewDate)} (+${days}d).`, 'info');
+        }
+      } else if (field === 'reviewDate' && value) {
+        if (value > todayIsoDate()) {
+          showToast(`Lembrete agendado para ${formatIsoToBr(value)} em Q1 (Urgente & Importante).`, 'info');
+        }
+      }
+
       persistAllData(false);
-      if (field === 'status' || field === 'reviewDate' || field === 'type') renderPreCourseTable();
+      if (['mastery', 'lastSession', 'reviewDate', 'status'].includes(field)) {
+        syncDueReviewsToMatrixQ1(false);
+      }
+      if (['status', 'mastery', 'lastSession', 'reviewDate', 'type'].includes(field)) {
+        renderPreCourseTable();
+      }
     }
 
     function deletePreCourseRow(rowId) {
@@ -4333,53 +4450,22 @@ Retorne APENAS um JSON válido em português no formato exato:
     async function deleteActivePreCourse() {
       const plan = getActivePreCourse();
       if (!plan) return;
-      const ok = await askConfirm('Excluir Pré-disciplina', `Deseja excluir a tabela "${plan.name}"?`);
+      const ok = await askConfirm('Excluir Pré-disciplina', `Deseja excluir a planilha "${plan.name}"?`);
       if (!ok) return;
       state.preCourses = state.preCourses.filter(p => p.id !== plan.id);
       state.activePreCourseId = state.preCourses[0]?.id || null;
       persistAllData();
       renderPreCourseSection();
-      showToast('Plano de Pré-disciplina excluído.', 'info');
-    }
-
-    function sendTrackItemToToday(prefix, topic, extra = '') {
-      if (!topic) return;
-      state.plannerData.tasksToday.push({
-        id: 'tsk_' + Date.now(),
-        text: `[${prefix}] ${topic}${extra ? ' — ' + extra : ''}`,
-        done: false
-      });
-      persistAllData();
-      showToast('Enviado para "Tasks for Today"!', 'success');
-    }
-
-    function exportPreCourseCsv() {
-      const plan = getActivePreCourse();
-      if (!plan) return;
-      const header = ['Semana', 'Tópico', 'Tipo', 'Leitura', 'Status', 'Domínio', 'Última sessão', 'Revisar em', 'Por que agora', 'Dúvidas e notas'];
-      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
-      const lines = [header.map(esc).join(','), ...plan.rows.map(r => [r.week, r.topic, r.type, r.reading, r.status, r.mastery, r.lastSession, r.reviewDate, r.whyNow, r.notes].map(esc).join(','))];
-      downloadFile(`pre-disciplina-${plan.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
-      showToast('Planilha CSV exportada!', 'success');
+      showToast('Planilha excluída.', 'info');
     }
 
     function renderPreCourseSection() {
       const tabsBar = document.getElementById('precourse-tabs-bar');
-      const actions = document.getElementById('precourse-active-actions');
-      const plan = getActivePreCourse();
-
       if (tabsBar) {
-        tabsBar.innerHTML = state.preCourses.map(p => `
-          <button onclick="selectPreCourse('${p.id}')" class="px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${p.id === plan?.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100'}">${escapeHtml(p.name)}</button>
-        `).join('');
-      }
-      if (actions) actions.classList.toggle('hidden', !plan);
-
-      const typeSel = document.getElementById('precourse-filter-type');
-      if (typeSel && plan) {
-        const currentVal = typeSel.value || 'all';
-        const types = [...new Set(plan.rows.map(r => r.type).filter(Boolean))];
-        typeSel.innerHTML = '<option value="all">Todos os tipos</option>' + types.map(t => `<option value="${escapeHtml(t)}" ${t === currentVal ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+        tabsBar.innerHTML = state.preCourses.map(p => {
+          const active = p.id === (getActivePreCourse()?.id);
+          return `<button onclick="selectPreCourse('${p.id}')" class="px-3 py-1 rounded-full text-xs font-semibold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(p.name)}</button>`;
+        }).join('');
       }
       renderPreCourseTable();
     }
@@ -4388,63 +4474,97 @@ Retorne APENAS um JSON válido em português no formato exato:
       const plan = getActivePreCourse();
       const titleEl = document.getElementById('precourse-active-title');
       const progEl = document.getElementById('precourse-progress-label');
+      const actionsEl = document.getElementById('precourse-active-actions');
       const tbody = document.getElementById('precourse-table-body');
       if (!tbody) return;
 
       if (!plan) {
         if (titleEl) titleEl.textContent = 'Nenhum plano de Pré-disciplina criado';
-        if (progEl) progEl.textContent = 'Preencha o nome da disciplina e a data de início acima e clique em "Gerar Tabela Pré-disciplina (IA)".';
-        tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-10 text-center text-slate-400 italic">Sua tabela de preparação semanal aparecerá aqui.</td></tr>';
+        if (progEl) progEl.textContent = 'Preencha os campos acima e clique em "Gerar Tabela Pré-disciplina (IA)" ou "+ Tabela em branco".';
+        if (actionsEl) actionsEl.classList.add('hidden');
+        tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-10 text-center text-xs text-slate-400">Nenhuma linha cadastrada ainda.</td></tr>';
         return;
       }
 
-      const startFmt = plan.startDate ? ` — aulas a partir de ${new Date(plan.startDate + 'T12:00:00').toLocaleDateString('pt-BR')}` : '';
-      if (titleEl) titleEl.textContent = `Preparação para ${plan.name}${startFmt}`;
-      const done = plan.rows.filter(r => r.status === 'Concluído').length;
-      const pct = plan.rows.length ? Math.round((done / plan.rows.length) * 100) : 0;
-      if (progEl) progEl.textContent = `${done}/${plan.rows.length} tópicos concluídos (${pct}%)`;
+      if (actionsEl) actionsEl.classList.remove('hidden');
+      const startTxt = plan.startDate ? ` — aulas a partir de ${formatIsoToBr(plan.startDate)}` : '';
+      if (titleEl) titleEl.textContent = `Preparação para ${plan.name}${startTxt}`;
 
-      const fStatus = document.getElementById('precourse-filter-status')?.value || 'all';
-      const fType = document.getElementById('precourse-filter-type')?.value || 'all';
-      const rows = plan.rows.filter(r => (fStatus === 'all' || r.status === fStatus) && (fType === 'all' || r.type === fType));
+      const doneCount = plan.rows.filter(r => r.status === 'Concluído').length;
+      const pct = plan.rows.length ? Math.round((doneCount / plan.rows.length) * 100) : 0;
+      if (progEl) progEl.textContent = `${doneCount}/${plan.rows.length} tópicos concluídos (${pct}%)`;
+
+      const typeSel = document.getElementById('precourse-filter-type');
+      const currentType = typeSel?.value || 'all';
+      const uniqueTypes = [...new Set(plan.rows.map(r => r.type).filter(Boolean))];
+      if (typeSel) {
+        typeSel.innerHTML = '<option value="all">Todos os tipos</option>' + uniqueTypes.map(t => `<option value="${escapeHtml(t)}" ${t === currentType ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+      }
+
+      const statusFilter = document.getElementById('precourse-filter-status')?.value || 'all';
+      const rows = plan.rows.filter(r => {
+        if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+        if (currentType !== 'all' && r.type !== currentType) return false;
+        return true;
+      });
+
       const today = todayIsoDate();
-
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400 italic">Nenhuma linha corresponde aos filtros selecionados.</td></tr>';
-        return;
-      }
-
       tbody.innerHTML = rows.map(r => {
         const overdue = r.reviewDate && r.reviewDate <= today && r.status !== 'Concluído';
         return `
           <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 align-top">
-            <td class="px-2.5 py-2"><input type="text" value="${escapeHtml(r.week)}" onchange="updatePreCourseField('${r.id}','week',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 font-mono text-[11px]" /></td>
-            <td class="px-2.5 py-2"><textarea rows="2" onchange="updatePreCourseField('${r.id}','topic',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 font-semibold leading-snug resize-none">${escapeHtml(r.topic)}</textarea></td>
-            <td class="px-2.5 py-2"><input type="text" value="${escapeHtml(r.type)}" onchange="updatePreCourseField('${r.id}','type',this.value)" class="w-full px-2 py-1 rounded-lg bg-slate-100/80 dark:bg-slate-800 border border-transparent focus:border-indigo-400 text-[11px] font-medium" /></td>
-            <td class="px-2.5 py-2"><textarea rows="2" onchange="updatePreCourseField('${r.id}','reading',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] leading-snug resize-none">${escapeHtml(r.reading)}</textarea></td>
-            <td class="px-2.5 py-2">
-              <select onchange="updatePreCourseField('${r.id}','status',this.value)" class="w-full px-2 py-1 rounded-lg border text-[11px] font-semibold ${getStatusSelectClass(r.status)}">
+            <td class="px-3 py-2.5"><input type="text" value="${escapeHtml(r.week)}" onchange="updatePreCourseField('${r.id}','week',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 font-mono text-xs" /></td>
+            <td class="px-3 py-2.5"><textarea rows="3" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="updatePreCourseField('${r.id}','topic',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-sm font-semibold leading-snug resize-y overflow-hidden">${escapeHtml(r.topic)}</textarea></td>
+            <td class="px-3 py-2.5"><input type="text" value="${escapeHtml(r.type)}" onchange="updatePreCourseField('${r.id}','type',this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-800 border border-transparent focus:border-indigo-400 text-xs font-medium" /></td>
+            <td class="px-3 py-2.5"><textarea rows="3" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="updatePreCourseField('${r.id}','reading',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-sm leading-snug resize-y overflow-hidden">${escapeHtml(r.reading)}</textarea></td>
+            <td class="px-3 py-2.5">
+              <select onchange="updatePreCourseField('${r.id}','status',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${getStatusSelectClass(r.status)}">
                 ${['Não iniciado', 'Em andamento', 'Concluído', 'Revisar'].map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}
               </select>
             </td>
-            <td class="px-2.5 py-2">
-              <select onchange="updatePreCourseField('${r.id}','mastery',this.value)" class="w-full px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+            <td class="px-3 py-2.5">
+              <select onchange="updatePreCourseField('${r.id}','mastery',this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
                 ${['', '1 • Inicial', '2 • Básico', '3 • Bom', '4 • Dominado'].map(m => `<option value="${m}" ${r.mastery === m ? 'selected' : ''}>${m || '—'}</option>`).join('')}
               </select>
             </td>
-            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(r.lastSession || '')}" onchange="updatePreCourseField('${r.id}','lastSession',this.value)" class="w-full px-1.5 py-1 rounded-lg bg-transparent border border-slate-200/70 dark:border-slate-700 text-[11px]" /></td>
-            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(r.reviewDate || '')}" onchange="updatePreCourseField('${r.id}','reviewDate',this.value)" class="w-full px-1.5 py-1 rounded-lg border text-[11px] ${overdue ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-200 font-bold' : 'bg-transparent border-slate-200/70 dark:border-slate-700'}" /></td>
-            <td class="px-2.5 py-2"><textarea rows="2" onchange="updatePreCourseField('${r.id}','whyNow',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] text-slate-600 dark:text-slate-300 leading-snug resize-none">${escapeHtml(r.whyNow)}</textarea></td>
-            <td class="px-2.5 py-2"><textarea rows="2" placeholder="Anotar dúvidas..." onchange="updatePreCourseField('${r.id}','notes',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] leading-snug resize-none">${escapeHtml(r.notes)}</textarea></td>
-            <td class="px-2.5 py-2 text-right whitespace-nowrap">
-              <button onclick="sendTrackItemToToday('${escapeHtml(plan.name).replace(/'/g, "\\'")}','${escapeHtml(r.topic).replace(/'/g, "\\'")}','${escapeHtml(r.reading).replace(/'/g, "\\'")}')" title="Enviar para Tasks for Today" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">+ Hoje</button>
-              <button onclick="deletePreCourseRow('${r.id}')" title="Remover linha" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
+            <td class="px-3 py-2.5"><input type="date" value="${escapeHtml(r.lastSession || '')}" onchange="updatePreCourseField('${r.id}','lastSession',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent border border-slate-200/70 dark:border-slate-700 text-xs" /></td>
+            <td class="px-3 py-2.5">
+              <input type="date" value="${escapeHtml(r.reviewDate || '')}" onchange="updatePreCourseField('${r.id}','reviewDate',this.value)" class="w-full px-2 py-1.5 rounded-lg border text-xs ${overdue ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-200 font-bold' : 'bg-transparent border-slate-200/70 dark:border-slate-700'}" />
+              ${overdue ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-bold">Em Q1 Hoje</span>' : ''}
+            </td>
+            <td class="px-3 py-2.5"><textarea rows="3" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="updatePreCourseField('${r.id}','whyNow',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-sm text-slate-600 dark:text-slate-300 leading-snug resize-y overflow-hidden">${escapeHtml(r.whyNow)}</textarea></td>
+            <td class="px-3 py-2.5"><textarea rows="3" placeholder="Anotar dúvidas..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="updatePreCourseField('${r.id}','notes',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-sm leading-snug resize-y overflow-hidden">${escapeHtml(r.notes)}</textarea></td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              <button onclick="sendTrackItemToToday('${escapeHtml(plan.name).replace(/'/g, "\\'")}','${escapeHtml(r.topic).replace(/'/g, "\\'")}','${escapeHtml(r.reading).replace(/'/g, "\\'")}')" title="Enviar para Tasks for Today" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">+ Hoje</button>
+              <button onclick="deletePreCourseRow('${r.id}')" title="Remover linha" class="text-slate-400 hover:text-rose-600 px-1.5 font-bold text-sm">&times;</button>
             </td>
           </tr>`;
       }).join('');
+      autoResizeTrackTextareas('precourse-table-body');
     }
 
-    // --- META DE PROFISSÃO ---
+    function sendTrackItemToToday(prefix, topic, reading = '') {
+      state.plannerData.tasksToday.push({
+        id: 'tsk_' + Date.now(),
+        text: `[${prefix}] ${topic}${reading ? ' — ' + reading : ''}`,
+        done: false,
+        completedAt: null
+      });
+      persistAllData();
+      showToast('Enviado para "Tasks for Today"!', 'success');
+    }
+
+    function exportPreCourseCsv() {
+      const plan = getActivePreCourse();
+      if (!plan) return;
+      const csvEsc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const header = ['Semana', 'Tópico', 'Tipo', 'Leitura', 'Status', 'Domínio', 'Última sessão', 'Revisar em', 'Por que agora', 'Dúvidas e notas'].map(csvEsc).join(',');
+      const lines = plan.rows.map(r => [r.week, r.topic, r.type, r.reading, r.status, r.mastery, r.lastSession, r.reviewDate, r.whyNow, r.notes].map(csvEsc).join(','));
+      downloadFile(`pre-disciplina-${plan.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, '\uFEFF' + [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
+      showToast('Planilha CSV exportada!', 'success');
+    }
+
+    // --- Meta de Profissão (Roadmap de Domínio) ---
     function saveCareerProfileOnly() {
       state.careerGoal.role = document.getElementById('career-role-input').value.trim();
       state.careerGoal.level = document.getElementById('career-level-select').value;
@@ -4455,36 +4575,23 @@ Retorne APENAS um JSON válido em português no formato exato:
 
     async function generateCareerRoadmapWithAI() {
       saveCareerProfileOnly();
-      const { role, level, context } = state.careerGoal;
-      if (!role) { showToast('Informe o tipo de profissional que você quer ser.', 'info'); return; }
-
+      if (!state.careerGoal.role) { showToast('Informe o "Tipo de Profissional" primeiro.', 'info'); return; }
       const btn = document.getElementById('btn-gen-career-ai');
-      if (btn) { btn.disabled = true; btn.textContent = 'Mapeando competências...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Gerando Roadmap...'; }
       try {
-        const prompt = `Você é um mentor sênior de carreira científica e técnica.
-O usuário definiu a seguinte META DE PROFISSÃO:
-- Tipo de profissional desejado: ${role}
-- Grau / Nível desejado: ${level}
-- Contexto / Áreas específicas: ${context || 'Sugira os pilares essenciais da profissão'}
+        const prompt = `Você é um mentor de carreira científica e tecnológica de alto nível.
+Monte um roadmap detalhado em formato de matriz de competências para quem quer se tornar:
+- Tipo de Profissional: ${state.careerGoal.role}
+- Grau / Nível desejado: ${state.careerGoal.level}
+- Contexto / Foco atual: ${state.careerGoal.context || 'Não informado'}
 
-Monte uma matriz estruturada (estilo planilha) com 18 a 24 tópicos fundamentais que essa pessoa PRECISA DOMINAR para atingir esse nível de excelência, organizados em 3 a 5 grandes Áreas (ex: Estatística, Machine Learning, IA, Física/Domínio Técnico, Ferramentas/Engenharia — adaptadas exatamente à profissão informada).
-Para cada tópico, defina a Prioridade ("Alta", "Média" ou "Baixa") e escreva uma explicação objetiva e convincente da IMPORTÂNCIA daquele tópico para a profissão e o nível escolhidos.
-
-Retorne APENAS um JSON válido em português no formato exato:
-{
-  "items": [
-    {
-      "area": "Nome da Área",
-      "topic": "Tópico específico a dominar",
-      "priority": "Alta",
-      "importance": "Por que dominar isso é decisivo para atingir esse grau profissional"
-    }
-  ]
-}`;
+Gere de 15 a 22 tópicos essenciais agrupados em 3 a 5 Áreas principais (ex: Estatística, Machine Learning, IA, Computação, Teoria, etc.), indicando a prioridade ("Alta", "Média" ou "Baixa") e uma explicação objetiva da importância de dominar cada tópico para atingir esse nível profissional.
+Retorne APENAS JSON válido:
+{"items":[{"area":"Nome da Área","topic":"Tópico específico a dominar","priority":"Alta","importance":"Por que este tópico é decisivo para esse profissional"}]}`;
         const raw = await callGeminiAPI({ prompt, jsonMode: true });
         const parsed = extractJsonFromText(raw);
-        const items = (parsed.items || []).map((it, i) => ({
-          id: 'cg_' + Date.now() + '_' + i,
+        state.careerGoal.items = (parsed.items || []).map((it, i) => ({
+          id: 'car_' + Date.now() + '_' + i,
           area: it.area || 'Geral',
           topic: it.topic || '',
           status: 'Não iniciado',
@@ -4494,13 +4601,11 @@ Retorne APENAS um JSON válido em português no formato exato:
           importance: it.importance || '',
           notes: ''
         }));
-        if (!items.length) throw new Error('A IA não retornou tópicos para o roadmap.');
-        state.careerGoal.items = items;
         state.careerGoal.updatedAt = Date.now();
         state.careerAreaFilter = 'all';
         persistAllData();
         renderCareerSection();
-        showToast(`Roadmap gerado com ${items.length} competências!`, 'success');
+        showToast(`Roadmap gerado com ${state.careerGoal.items.length} competências!`, 'success');
       } catch (e) {
         showToast('Erro ao gerar roadmap: ' + e.message, 'error');
       } finally {
@@ -4510,13 +4615,13 @@ Retorne APENAS um JSON válido em português no formato exato:
 
     function addCareerRow() {
       state.careerGoal.items.unshift({
-        id: 'cg_' + Date.now(),
+        id: 'car_' + Date.now(),
         area: state.careerAreaFilter !== 'all' ? state.careerAreaFilter : 'Geral',
         topic: '',
         status: 'Não iniciado',
         lastSession: '',
         reviewDate: '',
-        priority: 'Alta',
+        priority: 'Média',
         importance: '',
         notes: ''
       });
@@ -4532,6 +4637,7 @@ Retorne APENAS um JSON válido em português no formato exato:
         it.lastSession = todayIsoDate();
       }
       persistAllData(false);
+      if (field === 'reviewDate' || field === 'status') syncDueReviewsToMatrixQ1(false);
       if (field === 'status' || field === 'priority' || field === 'area' || field === 'reviewDate') renderCareerSection();
     }
 
@@ -4542,38 +4648,32 @@ Retorne APENAS um JSON válido em português no formato exato:
     }
 
     function setCareerAreaFilter(area) {
-      state.careerAreaFilter = area;
+      state.careerAreaFilter = area || 'all';
       renderCareerSection();
     }
 
-    function exportCareerCsv() {
-      const items = state.careerGoal.items || [];
-      if (!items.length) { showToast('Nenhum tópico para exportar.', 'info'); return; }
-      const header = ['Área', 'Tópico', 'Status', 'Última sessão', 'Revisar em', 'Prioridade', 'Importância', 'Notas da última sessão'];
-      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
-      const lines = [header.map(esc).join(','), ...items.map(it => [it.area, it.topic, it.status, it.lastSession, it.reviewDate, it.priority, it.importance, it.notes].map(esc).join(','))];
-      downloadFile('meta-profissao-roadmap.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
-      showToast('Roadmap CSV exportado!', 'success');
-    }
-
     function renderCareerSection() {
-      document.getElementById('career-role-input').value = state.careerGoal.role || '';
-      document.getElementById('career-level-select').value = state.careerGoal.level || 'Pós-Doc Internacional (CERN / Exterior)';
-      document.getElementById('career-context-input').value = state.careerGoal.context || '';
+      const roleInp = document.getElementById('career-role-input');
+      const lvlSel = document.getElementById('career-level-select');
+      const ctxInp = document.getElementById('career-context-input');
+      if (roleInp) roleInp.value = state.careerGoal.role || '';
+      if (lvlSel && state.careerGoal.level) lvlSel.value = state.careerGoal.level;
+      if (ctxInp) ctxInp.value = state.careerGoal.context || '';
 
-      const items = state.careerGoal.items || [];
-      const done = items.filter(i => i.status === 'Concluído').length;
-      const highDone = items.filter(i => i.priority === 'Alta' && i.status === 'Concluído').length;
-      const highTotal = items.filter(i => i.priority === 'Alta').length;
-      const prog = document.getElementById('career-progress-label');
-      if (prog) prog.textContent = `${done}/${items.length} dominados • Alta prioridade: ${highDone}/${highTotal}`;
+      const itemsAll = state.careerGoal.items || [];
+      const doneTotal = itemsAll.filter(i => i.status === 'Concluído').length;
+      const highAll = itemsAll.filter(i => i.priority === 'Alta');
+      const highDone = highAll.filter(i => i.status === 'Concluído').length;
+      const progEl = document.getElementById('career-progress-label');
+      if (progEl) progEl.textContent = `${doneTotal}/${itemsAll.length} concluídos • Alta Prioridade: ${highDone}/${highAll.length}`;
 
-      const areas = [...new Set(items.map(i => i.area).filter(Boolean))];
-      const areaBar = document.getElementById('career-area-filters');
-      if (areaBar) {
-        areaBar.innerHTML = ['all', ...areas].map(a => {
-          const active = state.careerAreaFilter === a;
-          return `<button onclick="setCareerAreaFilter('${escapeHtml(a).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${active ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${a === 'all' ? 'Todas as áreas' : escapeHtml(a)}</button>`;
+      const areas = [...new Set(itemsAll.map(i => i.area).filter(Boolean))];
+      const areaBox = document.getElementById('career-area-filters');
+      if (areaBox) {
+        areaBox.innerHTML = ['all', ...areas].map(a => {
+          const active = a === state.careerAreaFilter;
+          const label = a === 'all' ? 'Todas as Áreas' : a;
+          return `<button onclick="setCareerAreaFilter('${escapeHtml(a).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs font-semibold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(label)}</button>`;
         }).join('');
       }
       renderCareerTable();
@@ -4582,54 +4682,70 @@ Retorne APENAS um JSON válido em português no formato exato:
     function renderCareerTable() {
       const tbody = document.getElementById('career-table-body');
       if (!tbody) return;
-      const fPri = document.getElementById('career-filter-priority')?.value || 'all';
-      const fSt = document.getElementById('career-filter-status')?.value || 'all';
-      const today = todayIsoDate();
-
-      const items = (state.careerGoal.items || []).filter(it =>
-        (state.careerAreaFilter === 'all' || it.area === state.careerAreaFilter) &&
-        (fPri === 'all' || it.priority === fPri) &&
-        (fSt === 'all' || it.status === fSt)
-      );
+      const prioFilter = document.getElementById('career-filter-priority')?.value || 'all';
+      const statusFilter = document.getElementById('career-filter-status')?.value || 'all';
+      const items = (state.careerGoal.items || []).filter(it => {
+        if (state.careerAreaFilter !== 'all' && it.area !== state.careerAreaFilter) return false;
+        if (prioFilter !== 'all' && it.priority !== prioFilter) return false;
+        if (statusFilter !== 'all' && it.status !== statusFilter) return false;
+        return true;
+      });
 
       if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400 italic">Defina sua meta profissional acima e clique em <strong>Gerar Roadmap da Profissão (IA)</strong>.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-10 text-center text-xs text-slate-400">Nenhum tópico neste filtro. Defina sua meta acima e clique em <strong>Gerar Roadmap da Profissão (IA)</strong>.</td></tr>';
         return;
       }
 
+      const today = todayIsoDate();
       tbody.innerHTML = items.map(it => {
         const overdue = it.reviewDate && it.reviewDate <= today && it.status !== 'Concluído';
         return `
           <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 align-top">
-            <td class="px-2.5 py-2"><input type="text" value="${escapeHtml(it.area)}" onchange="updateCareerField('${it.id}','area',this.value)" class="w-full px-2 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 font-bold text-[11px] border border-transparent focus:border-indigo-400" /></td>
-            <td class="px-2.5 py-2"><textarea rows="2" onchange="updateCareerField('${it.id}','topic',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 font-semibold leading-snug resize-none">${escapeHtml(it.topic)}</textarea></td>
-            <td class="px-2.5 py-2">
-              <select onchange="updateCareerField('${it.id}','status',this.value)" class="w-full px-2 py-1 rounded-lg border text-[11px] font-semibold ${getStatusSelectClass(it.status)}">
+            <td class="px-3 py-2.5"><input type="text" value="${escapeHtml(it.area)}" onchange="updateCareerField('${it.id}','area',this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 font-bold text-xs border border-transparent focus:border-indigo-400" /></td>
+            <td class="px-3 py-2.5"><textarea rows="3" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="updateCareerField('${it.id}','topic',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-sm font-semibold leading-snug resize-y overflow-hidden">${escapeHtml(it.topic)}</textarea></td>
+            <td class="px-3 py-2.5">
+              <select onchange="updateCareerField('${it.id}','status',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${getStatusSelectClass(it.status)}">
                 ${['Não iniciado', 'Em andamento', 'Concluído', 'Revisar'].map(st => `<option value="${st}" ${it.status === st ? 'selected' : ''}>${st}</option>`).join('')}
               </select>
             </td>
-            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(it.lastSession || '')}" onchange="updateCareerField('${it.id}','lastSession',this.value)" class="w-full px-1.5 py-1 rounded-lg bg-transparent border border-slate-200/70 dark:border-slate-700 text-[11px]" /></td>
-            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(it.reviewDate || '')}" onchange="updateCareerField('${it.id}','reviewDate',this.value)" class="w-full px-1.5 py-1 rounded-lg border text-[11px] ${overdue ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-200 font-bold' : 'bg-transparent border-slate-200/70 dark:border-slate-700'}" /></td>
-            <td class="px-2.5 py-2">
-              <select onchange="updateCareerField('${it.id}','priority',this.value)" class="w-full px-2 py-1 rounded-lg border text-[11px] font-bold ${getPrioritySelectClass(it.priority)}">
+            <td class="px-3 py-2.5"><input type="date" value="${escapeHtml(it.lastSession || '')}" onchange="updateCareerField('${it.id}','lastSession',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent border border-slate-200/70 dark:border-slate-700 text-xs" /></td>
+            <td class="px-3 py-2.5">
+              <input type="date" value="${escapeHtml(it.reviewDate || '')}" onchange="updateCareerField('${it.id}','reviewDate',this.value)" class="w-full px-2 py-1.5 rounded-lg border text-xs ${overdue ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-200 font-bold' : 'bg-transparent border-slate-200/70 dark:border-slate-700'}" />
+              ${overdue ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-bold">Em Q1 Hoje</span>' : ''}
+            </td>
+            <td class="px-3 py-2.5">
+              <select onchange="updateCareerField('${it.id}','priority',this.value)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold ${getPrioritySelectClass(it.priority)}">
                 ${['Alta', 'Média', 'Baixa'].map(pr => `<option value="${pr}" ${it.priority === pr ? 'selected' : ''}>${pr}</option>`).join('')}
               </select>
             </td>
-            <td class="px-2.5 py-2"><textarea rows="2" onchange="updateCareerField('${it.id}','importance',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] text-slate-600 dark:text-slate-300 leading-snug resize-none">${escapeHtml(it.importance)}</textarea></td>
-            <td class="px-2.5 py-2"><textarea rows="2" placeholder="Notas da sessão..." onchange="updateCareerField('${it.id}','notes',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] leading-snug resize-none">${escapeHtml(it.notes)}</textarea></td>
-            <td class="px-2.5 py-2 text-right whitespace-nowrap">
-              <button onclick="sendTrackItemToToday('${escapeHtml(it.area).replace(/'/g, "\\'")}','${escapeHtml(it.topic).replace(/'/g, "\\'")}')" title="Enviar para Tasks for Today" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">+ Hoje</button>
-              <button onclick="deleteCareerRow('${it.id}')" title="Remover tópico" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
+            <td class="px-3 py-2.5"><textarea rows="3" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="updateCareerField('${it.id}','importance',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-sm text-slate-600 dark:text-slate-300 leading-snug resize-y overflow-hidden">${escapeHtml(it.importance)}</textarea></td>
+            <td class="px-3 py-2.5"><textarea rows="3" placeholder="Notas da sessão..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'" onchange="updateCareerField('${it.id}','notes',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-sm leading-snug resize-y overflow-hidden">${escapeHtml(it.notes)}</textarea></td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              <button onclick="sendTrackItemToToday('${escapeHtml(it.area).replace(/'/g, "\\'")}','${escapeHtml(it.topic).replace(/'/g, "\\'")}')" title="Enviar para Tasks for Today" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">+ Hoje</button>
+              <button onclick="deleteCareerRow('${it.id}')" title="Remover tópico" class="text-slate-400 hover:text-rose-600 px-1.5 font-bold text-sm">&times;</button>
             </td>
           </tr>`;
       }).join('');
+      autoResizeTrackTextareas('career-table-body');
+    }
+
+    function exportCareerCsv() {
+      const items = state.careerGoal.items || [];
+      if (!items.length) { showToast('Nenhum item no roadmap para exportar.', 'info'); return; }
+      const csvEsc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const header = ['Área', 'Tópico', 'Status', 'Última sessão', 'Revisar em', 'Prioridade', 'Importância', 'Notas'].map(csvEsc).join(',');
+      const lines = items.map(it => [it.area, it.topic, it.status, it.lastSession, it.reviewDate, it.priority, it.importance, it.notes].map(csvEsc).join(','));
+      downloadFile('meta-de-profissao-roadmap.csv', '\uFEFF' + [header, ...lines].join('\n'), 'text/csv;charset=utf-8');
+      showToast('Roadmap CSV exportado!', 'success');
     }
 
     // =========================================================================
     // 14. BUSCA GLOBAL & NUVEM DE TAGS
     // =========================================================================
     function onGlobalSearchInput(val) {
-      state.searchQuery = String(val || '');
+      state.searchQuery = val || '';
+      const clearBtn = document.getElementById('clear-global-search-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery.trim());
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
@@ -4640,18 +4756,17 @@ Retorne APENAS um JSON válido em português no formato exato:
       state.selectedTags = [];
       const inp = document.getElementById('global-search-input');
       if (inp) inp.value = '';
+      const clearBtn = document.getElementById('clear-global-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
     }
 
     function toggleTagFilter(tag) {
-      if (!tag) return;
-      if (state.selectedTags.includes(tag)) {
-        state.selectedTags = state.selectedTags.filter(t => t !== tag);
-      } else {
-        state.selectedTags.push(tag);
-      }
+      const idx = state.selectedTags.indexOf(tag);
+      if (idx >= 0) state.selectedTags.splice(idx, 1);
+      else state.selectedTags.push(tag);
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
@@ -4659,35 +4774,34 @@ Retorne APENAS um JSON válido em português no formato exato:
 
     function renderActiveSearchBar() {
       const bar = document.getElementById('active-search-bar');
-      const clearBtn = document.getElementById('clear-global-search-btn');
       const summary = document.getElementById('active-search-summary');
       const cloud = document.getElementById('keyword-cloud');
-      const hasFilter = Boolean(state.searchQuery.trim() || state.selectedTags.length);
+      if (!bar || !summary || !cloud) return;
 
-      if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery.trim());
-      if (bar) bar.classList.toggle('hidden', !hasFilter);
-      if (!hasFilter) return;
+      const active = Boolean(state.searchQuery.trim() || state.selectedTags.length);
+      bar.classList.toggle('hidden', !active);
+      if (!active) return;
 
       const parts = [];
       if (state.searchQuery.trim()) parts.push(`Termo: "${state.searchQuery.trim()}"`);
       if (state.selectedTags.length) parts.push(`Tags: ${state.selectedTags.map(t => '#' + t).join(', ')}`);
-      if (summary) summary.textContent = parts.join(' • ');
+      summary.textContent = parts.join(' • ');
 
-      if (cloud) {
-        const tagCounts = {};
-        [...state.entries, ...state.articles].forEach(item => {
-          (item.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
-        });
-        const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 20);
-        cloud.innerHTML = sortedTags.map(([tag, count]) => {
-          const active = state.selectedTags.includes(tag);
-          return `<button onclick="toggleTagFilter('${escapeHtml(tag).replace(/'/g, "\\'")}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-950'}">#${escapeHtml(tag)} (${count})</button>`;
+      const counts = {};
+      [...state.entries, ...state.articles].forEach(item => {
+        (item.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      });
+      cloud.innerHTML = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 20)
+        .map(([tag, count]) => {
+          const isSel = state.selectedTags.includes(tag);
+          return `<button onclick="toggleTagFilter('${escapeHtml(tag)}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isSel ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100'}">#${escapeHtml(tag)} (${count})</button>`;
         }).join('');
-      }
     }
 
     // =========================================================================
-    // 15. EXPORTAÇÃO, BACKUP & PWA
+    // 15. BACKUP LOCAL & EXPORTAÇÃO MARKDOWN
     // =========================================================================
     function openBackupModal() {
       toggleDrawer(false);
@@ -4695,33 +4809,35 @@ Retorne APENAS um JSON válido em português no formato exato:
     }
 
     function exportMarkdown() {
-      let md = `# Diário de Pesquisa\nExportado em ${new Date().toLocaleString('pt-BR')}\n\n`;
+      let md = `# Diário de Pesquisa — Exportação (${new Date().toLocaleDateString('pt-BR')})\n\n`;
       state.entries.forEach(e => {
-        md += `## ${e.title} (${formatDateShort(e.createdAt)})\n`;
-        if (e.tags?.length) md += `Tags: ${e.tags.map(t => '#' + t).join(' ')}\n\n`;
+        const proj = state.projects.find(p => p.id === e.projectId);
+        md += `## ${e.title}\n- **Projeto:** ${proj?.name || 'Geral'}\n- **Data:** ${formatDateShort(e.createdAt)}\n- **Tags:** ${(e.tags || []).map(t => '#' + t).join(' ')}\n\n`;
         if (e.content) md += `${e.content}\n\n`;
-        if (e.voiceTranscript) md += `> **Transcrição:** ${e.voiceTranscript}\n\n`;
+        if (e.voiceTranscript) md += `### Transcrição de Voz\n${e.voiceTranscript}\n\n`;
         if (e.fileExtract) md += `### Extração de Arquivo\n${e.fileExtract}\n\n`;
+        md += `---\n\n`;
       });
       if (state.articles.length) {
-        md += `---\n# Artigos & Fichamentos\n\n`;
+        md += `# Artigos & Fichamentos\n\n`;
         state.articles.forEach(a => {
-          md += `## ${a.title} (${a.year || ''})\n*${a.authors || ''} — ${a.source || ''}* [${a.status}]\n\n`;
-          if (a.fichamento?.objective) md += `- **Objetivo:** ${a.fichamento.objective}\n`;
-          if (a.fichamento?.methodology) md += `- **Metodologia:** ${a.fichamento.methodology}\n`;
-          if (a.fichamento?.results) md += `- **Resultados:** ${a.fichamento.results}\n`;
-          const qArr = normalizeQuotesList(a.fichamento);
-          if (qArr.length) md += `- **Citações Diretas:**\n${qArr.map(q => `  > "${q.text}"${q.page ? ` (${q.page})` : ''}`).join('\n')}\n`;
-          if (a.fichamento?.reflections) md += `- **Reflexões:** ${a.fichamento.reflections}\n`;
-          md += '\n';
+          const f = a.fichamento || {};
+          md += `## ${a.title} (${a.year || ''})\n- **Autores:** ${a.authors || ''}\n- **Status:** ${a.status || ''}\n- **Link/DOI:** ${a.doi || ''}\n\n`;
+          if (f.objective) md += `**Objetivo:** ${f.objective}\n\n`;
+          if (f.methodology) md += `**Metodologia:** ${f.methodology}\n\n`;
+          if (f.results) md += `**Resultados:** ${f.results}\n\n`;
+          const qStr = formatQuotesListToString(normalizeQuotesList(f));
+          if (qStr) md += `**Citações Diretas:**\n${qStr}\n\n`;
+          if (f.reflections) md += `**Reflexões:** ${f.reflections}\n\n`;
+          md += `---\n\n`;
         });
       }
       downloadFile('diario-de-pesquisa.md', md, 'text/markdown;charset=utf-8');
-      showToast('Arquivo Markdown exportado!', 'success');
+      showToast('Markdown (.md) exportado!', 'success');
     }
 
     function exportJsonBackup() {
-      const data = JSON.stringify({
+      const payload = {
         projects: state.projects,
         entries: state.entries,
         articles: state.articles,
@@ -4732,20 +4848,19 @@ Retorne APENAS um JSON válido em português no formato exato:
         dashboardData: state.dashboardData,
         plannerData: state.plannerData,
         exportedAt: Date.now()
-      }, null, 2);
-      downloadFile(DRIVE_BACKUP_FILENAME, data, 'application/json');
+      };
+      downloadFile(DRIVE_BACKUP_FILENAME, JSON.stringify(payload, null, 2), 'application/json');
       showToast('Backup .json baixado!', 'success');
     }
 
     function applyImportedData(parsed) {
-      if (Array.isArray(parsed.projects)) state.projects = parsed.projects;
-      if (Array.isArray(parsed.entries)) state.entries = parsed.entries;
-      if (Array.isArray(parsed.articles)) state.articles = parsed.articles;
-      if (Array.isArray(parsed.courses)) state.courses = parsed.courses;
-      if (Array.isArray(parsed.preCourses)) {
-        state.preCourses = parsed.preCourses;
-        state.activePreCourseId = state.preCourses[0]?.id || null;
-      }
+      if (!parsed || typeof parsed !== 'object') throw new Error('Arquivo de backup inválido.');
+      state.projects = Array.isArray(parsed.projects) ? parsed.projects : [];
+      state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
+      state.articles = Array.isArray(parsed.articles) ? parsed.articles : [];
+      state.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
+      state.preCourses = Array.isArray(parsed.preCourses) ? parsed.preCourses : [];
+      state.activePreCourseId = state.preCourses[0]?.id || null;
       if (parsed.careerGoal) state.careerGoal = { ...state.careerGoal, ...parsed.careerGoal, items: Array.isArray(parsed.careerGoal.items) ? parsed.careerGoal.items : [] };
       if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
       if (parsed.dashboardData) state.dashboardData = { ...state.dashboardData, ...parsed.dashboardData };
@@ -4770,17 +4885,19 @@ Retorne APENAS um JSON válido em português no formato exato:
           applyImportedData(JSON.parse(reader.result));
           closeModal('backup-modal');
           showToast('Backup restaurado com sucesso!', 'success');
-        } catch {
-          showToast('Arquivo JSON inválido.', 'error');
+        } catch (err) {
+          showToast('Erro ao restaurar backup: ' + err.message, 'error');
         }
       };
       reader.readAsText(file);
+      e.target.value = '';
     }
 
+    // =========================================================================
+    // 16. PWA & INICIALIZAÇÃO
+    // =========================================================================
     function setupDynamicPwaManifest() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#4f46e5"/><path d="M52 54h88v84H52z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M96 54v84" stroke="#fff" stroke-width="10"/></svg>`;
-        const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
         const manifest = {
           name: 'Diário de Pesquisa',
           short_name: 'Diário Pesquisa',
@@ -4788,38 +4905,39 @@ Retorne APENAS um JSON válido em português no formato exato:
           display: 'standalone',
           background_color: '#0f172a',
           theme_color: '#4f46e5',
-          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+          icons: [{
+            src: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#4f46e5"/><path d="M20 18h24v28H20z" fill="none" stroke="#fff" stroke-width="4"/></svg>'),
+            sizes: '192x192',
+            type: 'image/svg+xml'
+          }]
         };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
         const link = document.createElement('link');
         link.rel = 'manifest';
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        link.href = URL.createObjectURL(blob);
         document.head.appendChild(link);
       } catch {}
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        state.deferredPwaPrompt = e;
-        const btn = document.getElementById('pwa-native-install-btn');
-        if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); }
-      });
     }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredPwaPrompt = e;
+      const btn = document.getElementById('pwa-native-install-btn');
+      if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); }
+    });
 
     async function triggerNativePwaInstall() {
       if (!state.deferredPwaPrompt) return;
       state.deferredPwaPrompt.prompt();
       await state.deferredPwaPrompt.userChoice;
       state.deferredPwaPrompt = null;
-      const btn = document.getElementById('pwa-native-install-btn');
-      if (btn) btn.classList.add('hidden');
     }
 
-    // =========================================================================
-    // 16. INICIALIZAÇÃO
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('diario_pesquisa_theme');
       applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
       loadAllData();
+      syncDueReviewsToMatrixQ1(true);
       setupDynamicPwaManifest();
       updateIntegrationIndicators();
       renderProjects();
@@ -4828,9 +4946,7 @@ Retorne APENAS um JSON válido em português no formato exato:
       setLatexFormat('bib');
       clearGlobalSearch();
       switchTab('diary');
-      // Suporte a Ctrl+V de prints/imagens enquanto o modal de Nova Entrada estiver aberto
       document.addEventListener('paste', handleEntryPasteEvent);
-      // Verificação diária automática de novos artigos no arXiv (1x por dia)
       setTimeout(checkDailyArxivUpdate, 1500);
     });
   </script>
