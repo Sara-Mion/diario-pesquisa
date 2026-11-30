@@ -378,6 +378,17 @@
 
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><h4 class="text-sm font-bold">3. Base &amp; O que Estudar nas Disciplinas</h4></div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="openCourseModal()" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline">+ Bibliografia &amp; Datas</button>
+              <button onclick="refreshDashboardWithAI('courseTopics')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+            </div>
+          </div>
+          <div id="dash-block-courseTopics" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span><h4 class="text-sm font-bold">4. Pós-doc, Doutorado Sanduíche &amp; Prêmios</h4></div>
             <button onclick="refreshDashboardWithAI('opportunities')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
           </div>
@@ -897,7 +908,13 @@
           <div><label class="block text-xs font-semibold mb-1">1. Objetivo</label><textarea id="fich-objective-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea></div>
           <div><label class="block text-xs font-semibold mb-1">2. Metodologia</label><textarea id="fich-methodology-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea></div>
           <div><label class="block text-xs font-semibold mb-1">3. Resultados</label><textarea id="fich-results-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea></div>
-          <div><label class="block text-xs font-semibold mb-1">4. Citações Diretas</label><textarea id="fich-quotes-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea></div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-xs font-semibold">4. Citações Diretas</label>
+              <button type="button" onclick="addQuoteRow()" class="px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold transition-colors">+ Adicionar citação</button>
+            </div>
+            <div id="fich-quotes-list" class="space-y-2"></div>
+          </div>
           <div><label class="block text-xs font-semibold mb-1">5. Reflexões &amp; Conexão com a Pesquisa</label><textarea id="fich-reflections-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea></div>
         </div>
 
@@ -2275,6 +2292,101 @@
     // =========================================================================
     // 10. ARTIGOS & FICHAMENTOS
     // =========================================================================
+    function normalizeQuotesList(fichamento) {
+      if (Array.isArray(fichamento?.quotesList) && fichamento.quotesList.length) {
+        return fichamento.quotesList
+          .map(q => ({ text: String(q?.text || '').trim(), page: String(q?.page || '').trim() }))
+          .filter(q => q.text);
+      }
+      const raw = fichamento?.quotes;
+      if (Array.isArray(raw)) {
+        return raw.map(q => typeof q === 'string'
+          ? { text: q.trim(), page: '' }
+          : { text: String(q?.text || '').trim(), page: String(q?.page || '').trim() }
+        ).filter(q => q.text);
+      }
+      if (typeof raw === 'string' && raw.trim()) {
+        return raw.split(/\n+/).map(line => line.trim()).filter(Boolean).map(line => {
+          const m = line.match(/^(.*?)\s*\((p\.?\s*[\d\-–]+)\)\s*$/i);
+          return m ? { text: m[1].replace(/^["“]|["”]$/g, '').trim(), page: m[2].trim() } : { text: line.replace(/^["“]|["”]$/g, '').trim(), page: '' };
+        });
+      }
+      return [];
+    }
+
+    function formatQuotesListToString(list) {
+      return (list || [])
+        .filter(q => (q.text || '').trim())
+        .map(q => `"${q.text.trim()}"${q.page && q.page.trim() ? ` (${q.page.trim()})` : ''}`)
+        .join('\n');
+    }
+
+    function addQuoteRow(text = '', page = '') {
+      const container = document.getElementById('fich-quotes-list');
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'quote-row flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700';
+      row.innerHTML = `
+        <textarea rows="2" placeholder="Cole ou escreva uma citação literal do artigo..." class="quote-text-input flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500 resize-y">${escapeHtml(text)}</textarea>
+        <div class="flex flex-col gap-1.5 w-20 shrink-0">
+          <input type="text" value="${escapeHtml(page)}" placeholder="p. 12" title="Página ou seção" class="quote-page-input w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono focus:outline-none focus:border-indigo-500" />
+          <div class="flex items-center justify-between gap-1">
+            <button type="button" onclick="copyQuoteRow(this)" title="Copiar citação" class="flex-1 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">Copiar</button>
+            <button type="button" onclick="removeQuoteRow(this)" title="Remover citação" class="px-1.5 py-1 rounded-lg text-slate-400 hover:text-rose-600 text-xs font-bold">&times;</button>
+          </div>
+        </div>`;
+      container.appendChild(row);
+    }
+
+    function renderQuoteRows(list) {
+      const container = document.getElementById('fich-quotes-list');
+      if (!container) return;
+      container.innerHTML = '';
+      if (list && list.length) {
+        list.forEach(q => addQuoteRow(q.text || '', q.page || ''));
+      } else {
+        addQuoteRow('', '');
+      }
+    }
+
+    function readQuoteRowsFromModal() {
+      const rows = document.querySelectorAll('#fich-quotes-list .quote-row');
+      return Array.from(rows).map(r => ({
+        text: (r.querySelector('.quote-text-input')?.value || '').trim(),
+        page: (r.querySelector('.quote-page-input')?.value || '').trim()
+      })).filter(q => q.text);
+    }
+
+    function copyQuoteRow(btn) {
+      const row = btn.closest('.quote-row');
+      if (!row) return;
+      const text = (row.querySelector('.quote-text-input')?.value || '').trim();
+      const page = (row.querySelector('.quote-page-input')?.value || '').trim();
+      if (!text) { showToast('Escreva uma citação antes de copiar.', 'info'); return; }
+      const authors = (document.getElementById('article-authors-input')?.value || '').trim();
+      const year = (document.getElementById('article-year-input')?.value || '').trim();
+      const refParts = [authors ? authors.split(',')[0].trim() : '', year, page].filter(Boolean);
+      const formatted = `"${text}"${refParts.length ? ` (${refParts.join(', ')})` : ''}`;
+      copyToClipboard(formatted, 'Citação copiada!');
+    }
+
+    function removeQuoteRow(btn) {
+      const row = btn.closest('.quote-row');
+      const container = document.getElementById('fich-quotes-list');
+      if (row) row.remove();
+      if (container && container.children.length === 0) addQuoteRow('', '');
+    }
+
+    function copyArticleCardQuote(artId, quoteIdx) {
+      const art = state.articles.find(a => a.id === artId);
+      if (!art) return;
+      const list = normalizeQuotesList(art.fichamento);
+      const q = list[quoteIdx];
+      if (!q) return;
+      const refParts = [art.authors ? art.authors.split(',')[0].trim() : '', art.year, q.page].filter(Boolean);
+      copyToClipboard(`"${q.text}"${refParts.length ? ` (${refParts.join(', ')})` : ''}`, 'Citação copiada!');
+    }
+
     function setArticleStatusFilter(status) {
       state.articleStatusFilter = status;
       ['all', 'Para ler', 'Lendo', 'Lido'].forEach(st => {
@@ -2307,7 +2419,7 @@
       document.getElementById('fich-objective-input').value = art?.fichamento?.objective || '';
       document.getElementById('fich-methodology-input').value = art?.fichamento?.methodology || '';
       document.getElementById('fich-results-input').value = art?.fichamento?.results || '';
-      document.getElementById('fich-quotes-input').value = art?.fichamento?.quotes || '';
+      renderQuoteRows(normalizeQuotesList(art?.fichamento));
       document.getElementById('fich-reflections-input').value = art?.fichamento?.reflections || '';
       openModal('article-modal');
       if (focusFichamento) {
@@ -2325,7 +2437,10 @@
       if (data.objective) document.getElementById('fich-objective-input').value = data.objective;
       if (data.methodology) document.getElementById('fich-methodology-input').value = data.methodology;
       if (data.results) document.getElementById('fich-results-input').value = data.results;
-      if (data.quotes) document.getElementById('fich-quotes-input').value = data.quotes;
+      if (data.quotes) {
+        const parsedQuotes = normalizeQuotesList({ quotes: data.quotes });
+        if (parsedQuotes.length) renderQuoteRows(parsedQuotes);
+      }
       if (data.reflections) document.getElementById('fich-reflections-input').value = data.reflections;
     }
 
@@ -2336,7 +2451,7 @@
       try {
         const b64 = await fileToBase64(file);
         const raw = await callGeminiAPI({
-          prompt: 'Leia este artigo científico em PDF e retorne APENAS um JSON válido em português com os campos: {"title":"","authors":"","year":"","source":"","doi":"","tags":["..."],"objective":"","methodology":"","results":"","quotes":"","reflections":""}.',
+          prompt: 'Leia este artigo científico em PDF e retorne APENAS um JSON válido em português com os campos: {"title":"","authors":"","year":"","source":"","doi":"","tags":["..."],"objective":"","methodology":"","results":"","quotes":[{"text":"Citação literal relevante do artigo","page":"p. X"}],"reflections":""}. Em "quotes", extraia de 2 a 4 citações diretas literais importantes separadas em itens do array, informando o número da página em "page" quando identificável.',
           parts: [{ inlineData: { mimeType: 'application/pdf', data: b64 } }],
           jsonMode: true
         });
@@ -2355,7 +2470,7 @@
       showToast('Gerando fichamento a partir do resumo...', 'info');
       try {
         const raw = await callGeminiAPI({
-          prompt: `Analise o texto/resumo acadêmico abaixo e retorne APENAS um JSON válido em português com: {"title":"","authors":"","year":"","source":"","doi":"","tags":["..."],"objective":"","methodology":"","results":"","quotes":"","reflections":""}.\n\nTexto:\n${text}`,
+          prompt: `Analise o texto/resumo acadêmico abaixo e retorne APENAS um JSON válido em português com: {"title":"","authors":"","year":"","source":"","doi":"","tags":["..."],"objective":"","methodology":"","results":"","quotes":[{"text":"Citação direta relevante","page":""}],"reflections":""}. Em "quotes", extraia de 2 a 3 trechos literais importantes em itens separados do array.\n\nTexto:\n${text}`,
           jsonMode: true
         });
         applyAutoFichamentoJson(extractJsonFromText(raw));
@@ -2373,6 +2488,7 @@
       const authors = document.getElementById('article-authors-input').value.trim();
       const year = document.getElementById('article-year-input').value.trim();
       const citeKey = document.getElementById('article-citekey-input').value.trim() || generateCiteKey(authors, year, title);
+      const quotesList = readQuoteRowsFromModal();
 
       const art = {
         id,
@@ -2382,6 +2498,7 @@
         year,
         source: document.getElementById('article-source-input').value.trim(),
         doi: document.getElementById('article-doi-input').value.trim(),
+        interestArea: existing?.interestArea || '',
         status: document.getElementById('article-status-select').value,
         bibType: document.getElementById('article-bibtype-select').value,
         citeKey,
@@ -2390,7 +2507,8 @@
           objective: document.getElementById('fich-objective-input').value.trim(),
           methodology: document.getElementById('fich-methodology-input').value.trim(),
           results: document.getElementById('fich-results-input').value.trim(),
-          quotes: document.getElementById('fich-quotes-input').value.trim(),
+          quotesList,
+          quotes: formatQuotesListToString(quotesList),
           reflections: document.getElementById('fich-reflections-input').value.trim()
         },
         createdAt: existing?.createdAt || Date.now()
@@ -2452,7 +2570,8 @@
             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
         const doiHref = a.doi ? (/^https?:\/\//i.test(a.doi) ? a.doi : `https://doi.org/${a.doi}`) : '';
         const f = a.fichamento || {};
-        const hasFichamento = Boolean(f.objective || f.methodology || f.results || f.quotes || f.reflections);
+        const quotesArr = normalizeQuotesList(f);
+        const hasFichamento = Boolean(f.objective || f.methodology || f.results || quotesArr.length || f.reflections);
         return `
           <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-3">
             <div class="space-y-2">
@@ -2475,12 +2594,22 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">${highlightText([a.authors, a.source, a.year].filter(Boolean).join(' • '), state.searchQuery)}</p>
               ${doiHref ? `<a href="${escapeHtml(doiHref)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline truncate max-w-full">${escapeHtml(a.doi)} &nearr;</a>` : ''}
               ${hasFichamento ? `
-                <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1 text-xs">
+                <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1.5 text-xs">
                   <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Fichamento</div>
                   ${f.objective ? `<p class="text-slate-600 dark:text-slate-300"><strong>Objetivo:</strong> ${highlightText(f.objective, state.searchQuery)}</p>` : ''}
                   ${f.methodology ? `<p class="text-slate-600 dark:text-slate-300"><strong>Metodologia:</strong> ${highlightText(f.methodology, state.searchQuery)}</p>` : ''}
                   ${f.results ? `<p class="text-slate-600 dark:text-slate-300"><strong>Resultados:</strong> ${highlightText(f.results, state.searchQuery)}</p>` : ''}
-                  ${f.quotes ? `<p class="text-slate-600 dark:text-slate-300 italic"><strong>Citações:</strong> ${highlightText(f.quotes, state.searchQuery)}</p>` : ''}
+                  ${quotesArr.length ? `
+                    <div class="space-y-1 pt-0.5">
+                      <strong class="text-slate-700 dark:text-slate-200">Citações Diretas (${quotesArr.length}):</strong>
+                      ${quotesArr.map((qItem, qi) => `
+                        <div class="flex items-start justify-between gap-2 pl-2.5 border-l-2 border-indigo-400/70 py-0.5">
+                          <span class="italic text-slate-600 dark:text-slate-300">"${highlightText(qItem.text, state.searchQuery)}"${qItem.page ? ` <span class="not-italic font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-100/80 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHtml(qItem.page)}</span>` : ''}</span>
+                          <button onclick="copyArticleCardQuote('${a.id}', ${qi})" title="Copiar citação" class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">Copiar</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
                   ${f.reflections ? `<p class="text-slate-600 dark:text-slate-300"><strong>Reflexões:</strong> ${highlightText(f.reflections, state.searchQuery)}</p>` : ''}
                 </div>
               ` : `<p class="text-[11px] text-slate-400 italic">Sem fichamento ainda — clique em <strong>Fichamento</strong> acima para preencher ou usar Auto-fichar com IA.</p>`}
@@ -2997,6 +3126,8 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           if (f.objective) tex += `\\textbf{Objetivo:} ${f.objective} \\\\\n`;
           if (f.methodology) tex += `\\textbf{Metodologia:} ${f.methodology} \\\\\n`;
           if (f.results) tex += `\\textbf{Resultados:} ${f.results} \\\\\n`;
+          const qStr = formatQuotesListToString(normalizeQuotesList(f));
+          if (qStr) tex += `\\textbf{Citações Diretas:} ${qStr.replace(/\n/g, ' \\\\ ')} \\\\\n`;
           if (f.reflections) tex += `\\textbf{Reflexões:} ${f.reflections} \\\\\n`;
           tex += '\n';
         });
@@ -3394,6 +3525,8 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           if (a.fichamento?.objective) md += `- **Objetivo:** ${a.fichamento.objective}\n`;
           if (a.fichamento?.methodology) md += `- **Metodologia:** ${a.fichamento.methodology}\n`;
           if (a.fichamento?.results) md += `- **Resultados:** ${a.fichamento.results}\n`;
+          const qArr = normalizeQuotesList(a.fichamento);
+          if (qArr.length) md += `- **Citações Diretas:**\n${qArr.map(q => `  > "${q.text}"${q.page ? ` (${q.page})` : ''}`).join('\n')}\n`;
           if (a.fichamento?.reflections) md += `- **Reflexões:** ${a.fichamento.reflections}\n`;
           md += '\n';
         });
