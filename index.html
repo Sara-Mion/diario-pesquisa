@@ -378,23 +378,25 @@
 
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><h4 class="text-sm font-bold">3. Base &amp; Pré-requisitos para as Disciplinas</h4></div>
-            <button onclick="refreshDashboardWithAI('courseTopics')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
-          </div>
-          <div id="dash-block-courseTopics" class="space-y-2 text-xs"></div>
-        </div>
-
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span><h4 class="text-sm font-bold">4. Pós-doc, Doutorado Sanduíche &amp; Prêmios</h4></div>
             <button onclick="refreshDashboardWithAI('opportunities')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+          </div>
+          <!-- Índice Rápido Clicável de Portais Oficiais -->
+          <div class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Portais:</span>
+            <a href="https://fapesp.br/oportunidades/" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">FAPESP &nearr;</a>
+            <a href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-de-doutorado-sanduiche-no-exterior-pdse" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">CAPES/PDSE &nearr;</a>
+            <a href="https://www.gov.br/cnpq/pt-br/acesso-a-informacao/acoes-e-programas/bolsas-e-auxilios" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">CNPq &nearr;</a>
+            <a href="https://euraxess.ec.europa.eu/jobs/search" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">EURAXESS / MSCA &nearr;</a>
+            <a href="https://inspirehep.net/jobs" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">INSPIRE-HEP Jobs &nearr;</a>
+            <a href="https://careers.cern/" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">CERN Careers &nearr;</a>
           </div>
           <div id="dash-block-opportunities" class="space-y-2 text-xs"></div>
         </div>
 
         <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-indigo-950/40 dark:to-violet-950/30 border border-indigo-200/80 dark:border-indigo-800/60 p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span><h4 class="text-sm font-bold text-indigo-950 dark:text-indigo-100">5. Curiosidade do dia</h4></div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span><h4 class="text-sm font-bold text-indigo-950 dark:text-indigo-100">5. Curiosidade do Dia (Ciência em Geral)</h4></div>
             <button onclick="refreshDashboardWithAI('curiosity')" class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:underline">Atualizar bloco</button>
           </div>
           <div id="dash-block-curiosity" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
@@ -608,6 +610,30 @@
             </form>
           </div>
         </div>
+      </div>
+
+      <!-- HISTÓRICO DE CONCLUÍDOS POR TIPO E DATA -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Histórico de Concluídos</h3>
+              <span id="completed-total-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">0</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Acompanhe tudo o que você marcou como concluído em cada lista e quadrante, com data e hora.</p>
+          </div>
+        </div>
+        <div id="completed-filter-bar" class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setCompletedFilter('all')" id="cf-all" class="px-3 py-1 rounded-full text-[11px] font-semibold">Todos</button>
+          <button onclick="setCompletedFilter('today')" id="cf-today" class="px-3 py-1 rounded-full text-[11px] font-semibold">Tasks Today</button>
+          <button onclick="setCompletedFilter('tomorrow')" id="cf-tomorrow" class="px-3 py-1 rounded-full text-[11px] font-semibold">Tasks Tomorrow</button>
+          <button onclick="setCompletedFilter('q1')" id="cf-q1" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q1 Fazer Agora</button>
+          <button onclick="setCompletedFilter('q2')" id="cf-q2" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q2 Agendar</button>
+          <button onclick="setCompletedFilter('q3')" id="cf-q3" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q3 Delegar</button>
+          <button onclick="setCompletedFilter('q4')" id="cf-q4" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q4 Eliminar</button>
+        </div>
+        <div id="completed-history-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
       </div>
 
       <!-- 5. NOTES & IDEAS -->
@@ -866,7 +892,7 @@
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3" id="article-fichamento-section">
           <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Fichamento Estruturado</h4>
           <div><label class="block text-xs font-semibold mb-1">1. Objetivo</label><textarea id="fich-objective-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea></div>
           <div><label class="block text-xs font-semibold mb-1">2. Metodologia</label><textarea id="fich-methodology-input" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea></div>
@@ -1102,7 +1128,7 @@
       articles: [],
       courses: [],
       researchProfile: { interests: '', courses: '', groups: '' },
-      dashboardData: { updatedAt: null, articles: [], areaTopics: [], courseTopics: [], opportunities: [], curiosity: '' },
+      dashboardData: { updatedAt: null, articles: [], areaTopics: [], courseTopics: [], opportunities: [], curiosity: '', curiosityTopic: '' },
       plannerData: {
         matrix: { q1: [], q2: [], q3: [], q4: [] },
         manualEvents: [],
@@ -1111,6 +1137,7 @@
         quickNotes: [],
         scratchpad: ''
       },
+      completedFilter: 'all',
       googleCalendarEvents: [],
       calendarLoading: false,
       settings: {
@@ -1309,21 +1336,22 @@
         state.articles = [{
           id: 'art_initial',
           projectId: 'proj_initial',
-          title: 'Heavy-flavour production in high-multiplicity pp collisions',
+          title: 'Femtoscopic correlations in high-multiplicity pp collisions at the LHC',
           authors: 'ALICE Collaboration',
-          year: '2024',
-          source: 'JHEP',
-          doi: '10.1007/JHEP01(2024)001',
+          year: '2025',
+          source: 'Physical Review D',
+          doi: '10.1103/PhysRevD.000000',
+          interestArea: 'Femtoscopia',
           status: 'Lendo',
           bibType: 'article',
-          citeKey: 'alice2024heavy',
-          tags: ['ALICE', 'heavy-flavour', 'femtoscopia'],
+          citeKey: 'alice2025femtoscopic',
+          tags: ['ALICE', 'femtoscopia', 'heavy-flavour'],
           fichamento: {
-            objective: 'Investigar a produção de sabores pesados em função da multiplicidade em colisões pp.',
-            methodology: 'Reconstrução de vértices secundários com dados do LHC Run 3.',
-            results: 'Aumento não-linear do rendimento relativo com a multiplicidade de partículas carregadas.',
+            objective: 'Medir o raio da fonte emissora de hádrons em colisões pp de alta multiplicidade.',
+            methodology: 'Análise de funções de correlação de dois corpos (HBT) com correção de momento residual.',
+            results: 'Escala suave do raio de fonte com a raiz cúbica da densidade de multiplicidade.',
             quotes: '',
-            reflections: 'Referência central para comparar o baseline de hadronização.'
+            reflections: 'Útil como referência direta para o capítulo de metodologia.'
           },
           createdAt: Date.now()
         }];
@@ -2260,7 +2288,7 @@
       renderArticles();
     }
 
-    function openArticleModal(id = null) {
+    function openArticleModal(id = null, focusFichamento = false) {
       populateProjectSelects();
       const art = id ? state.articles.find(a => a.id === id) : null;
       document.getElementById('article-modal-title').textContent = art ? 'Editar Artigo & Fichamento' : 'Novo Artigo & Fichamento';
@@ -2282,6 +2310,9 @@
       document.getElementById('fich-quotes-input').value = art?.fichamento?.quotes || '';
       document.getElementById('fich-reflections-input').value = art?.fichamento?.reflections || '';
       openModal('article-modal');
+      if (focusFichamento) {
+        setTimeout(() => document.getElementById('article-fichamento-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+      }
     }
 
     function applyAutoFichamentoJson(data) {
@@ -2421,24 +2452,38 @@
             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
         const doiHref = a.doi ? (/^https?:\/\//i.test(a.doi) ? a.doi : `https://doi.org/${a.doi}`) : '';
         const f = a.fichamento || {};
+        const hasFichamento = Boolean(f.objective || f.methodology || f.results || f.quotes || f.reflections);
         return `
           <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-3">
             <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stColor}">${escapeHtml(a.status || 'Para ler')}</span>
-                <div class="flex items-center gap-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${stColor}">${escapeHtml(a.status || 'Para ler')}</span>
+                  ${a.interestArea ? `<span class="px-2.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 text-[10px] font-bold">${escapeHtml(a.interestArea)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openArticleModal('${a.id}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold" title="Abrir fichamento estruturado">Fichamento</button>
                   <button onclick="openCiteModal('${a.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">.tex</button>
                   <button onclick="sendToNotion('article','${a.id}')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-semibold">Notion</button>
                   <button onclick="openArticleModal('${a.id}')" class="p-1 text-slate-400 hover:text-indigo-600" title="Editar">✎</button>
                   <button onclick="deleteArticle('${a.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Excluir">🗑</button>
                 </div>
               </div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${highlightText(a.title, state.searchQuery)}</h3>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                ${doiHref ? `<a href="${escapeHtml(doiHref)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">${highlightText(a.title, state.searchQuery)} &nearr;</a>` : highlightText(a.title, state.searchQuery)}
+              </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">${highlightText([a.authors, a.source, a.year].filter(Boolean).join(' • '), state.searchQuery)}</p>
               ${doiHref ? `<a href="${escapeHtml(doiHref)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline truncate max-w-full">${escapeHtml(a.doi)} &nearr;</a>` : ''}
-              ${f.objective ? `<p class="text-xs text-slate-600 dark:text-slate-300"><strong>Objetivo:</strong> ${highlightText(f.objective, state.searchQuery)}</p>` : ''}
-              ${f.results ? `<p class="text-xs text-slate-600 dark:text-slate-300"><strong>Resultados:</strong> ${highlightText(f.results, state.searchQuery)}</p>` : ''}
-              ${f.reflections ? `<p class="text-xs text-slate-600 dark:text-slate-300"><strong>Reflexões:</strong> ${highlightText(f.reflections, state.searchQuery)}</p>` : ''}
+              ${hasFichamento ? `
+                <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1 text-xs">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Fichamento</div>
+                  ${f.objective ? `<p class="text-slate-600 dark:text-slate-300"><strong>Objetivo:</strong> ${highlightText(f.objective, state.searchQuery)}</p>` : ''}
+                  ${f.methodology ? `<p class="text-slate-600 dark:text-slate-300"><strong>Metodologia:</strong> ${highlightText(f.methodology, state.searchQuery)}</p>` : ''}
+                  ${f.results ? `<p class="text-slate-600 dark:text-slate-300"><strong>Resultados:</strong> ${highlightText(f.results, state.searchQuery)}</p>` : ''}
+                  ${f.quotes ? `<p class="text-slate-600 dark:text-slate-300 italic"><strong>Citações:</strong> ${highlightText(f.quotes, state.searchQuery)}</p>` : ''}
+                  ${f.reflections ? `<p class="text-slate-600 dark:text-slate-300"><strong>Reflexões:</strong> ${highlightText(f.reflections, state.searchQuery)}</p>` : ''}
+                </div>
+              ` : `<p class="text-[11px] text-slate-400 italic">Sem fichamento ainda — clique em <strong>Fichamento</strong> acima para preencher ou usar Auto-fichar com IA.</p>`}
             </div>
             ${(a.tags || []).length ? `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">${a.tags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-medium">#${escapeHtml(t)}</button>`).join('')}</div>` : ''}
           </article>`;
@@ -2456,6 +2501,74 @@
         : `https://www.google.com/search?q=${q}`;
     }
 
+    function reconstructOpenAlexAbstract(invIndex) {
+      if (!invIndex || typeof invIndex !== 'object') return '';
+      const words = [];
+      Object.entries(invIndex).forEach(([word, positions]) => {
+        (positions || []).forEach(pos => { words[pos] = word; });
+      });
+      return words.filter(Boolean).join(' ').slice(0, 420);
+    }
+
+    async function fetchRealRecentPapers(interestsStr) {
+      const areas = (interestsStr || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+      if (!areas.length) return [];
+
+      // Traduz rapidamente os temas para termos de busca em inglês (melhora muito a precisão no arXiv/OpenAlex)
+      let areaQueries = areas.map(a => ({ area: a, query: a }));
+      try {
+        const rawMap = await callGeminiAPI({
+          prompt: `Converta cada tema de pesquisa abaixo em um termo conciso em inglês (2 a 5 palavras) ideal para buscar artigos recentes no arXiv/OpenAlex. Retorne APENAS JSON: {"items":[{"area":"tema original","query":"english search query"}]}\nTemas: ${JSON.stringify(areas)}`,
+          jsonMode: true
+        });
+        const parsedMap = extractJsonFromText(rawMap);
+        if (Array.isArray(parsedMap.items) && parsedMap.items.length) areaQueries = parsedMap.items;
+      } catch {}
+
+      const cutoffDate = new Date();
+      cutoffDate.setMonth(cutoffDate.getMonth() - 14);
+      const fromDateStr = cutoffDate.toISOString().slice(0, 10);
+
+      const collected = [];
+      const seenTitles = new Set();
+
+      for (const { area, query } of areaQueries) {
+        try {
+          const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=from_publication_date:${fromDateStr}&sort=publication_date:desc&per-page=3`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          for (const w of (data.results || [])) {
+            const title = (w.title || '').trim();
+            if (!title || seenTitles.has(title.toLowerCase())) continue;
+            seenTitles.add(title.toLowerCase());
+
+            // Prioriza link direto do arXiv se existir em qualquer localização do trabalho
+            const locs = [w.primary_location, ...(w.locations || [])].filter(Boolean);
+            const arxivLoc = locs.find(l => (l.landing_page_url || '').includes('arxiv.org') || (l.pdf_url || '').includes('arxiv.org'));
+            const bestUrl = arxivLoc?.landing_page_url || arxivLoc?.pdf_url || w.open_access?.oa_url || w.doi || w.primary_location?.landing_page_url || '';
+            const authorsArr = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean);
+            const authorsStr = authorsArr.join(', ') + ((w.authorships || []).length > 3 ? ' et al.' : '');
+            const sourceName = arxivLoc ? 'arXiv' : (w.primary_location?.source?.display_name || 'Periódico / Preprint');
+
+            collected.push({
+              title,
+              authors: authorsStr || 'Autores diversos',
+              year: w.publication_date || String(w.publication_year || ''),
+              source: sourceName,
+              url: bestUrl,
+              interestTag: area,
+              rawAbstract: reconstructOpenAlexAbstract(w.abstract_inverted_index)
+            });
+          }
+        } catch {}
+      }
+
+      // Ordena do mais recente para o mais antigo e limita a 6 artigos reais
+      collected.sort((a, b) => String(b.year).localeCompare(String(a.year)));
+      return collected.slice(0, 6);
+    }
+
     function saveResearchProfile() {
       state.researchProfile = {
         interests: document.getElementById('profile-interests').value.trim(),
@@ -2471,49 +2584,77 @@
       const { interests, courses, groups } = state.researchProfile;
       const registeredCoursesText = (state.courses || []).map(c => c.name).join(', ');
       const allCoursesText = [courses, registeredCoursesText].filter(Boolean).join('; ');
-      if (!interests && !allCoursesText && !groups) {
+      if (!interests && !allCoursesText && !groups && scope !== 'curiosity') {
         showToast('Preencha ao menos um campo do seu Perfil de Pesquisa acima.', 'info');
         return;
       }
       const btn = document.getElementById('refresh-all-dashboard-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Buscando dados recentes...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Buscando artigos reais...'; }
       try {
         const todayStr = new Date().toLocaleDateString('pt-BR');
         const currentYear = new Date().getFullYear();
-        const useWebSearch = (scope === 'all' || scope === 'articles' || scope === 'opportunities');
 
-        const prompt = `Você é um assistente acadêmico de pesquisa com acesso à busca na web. Data de hoje: ${todayStr} (ano atual: ${currentYear}).
+        // 1. Busca artigos REAIS e RECENTES via OpenAlex API quando atualizar artigos
+        let realPapers = [];
+        if ((scope === 'all' || scope === 'articles') && interests) {
+          realPapers = await fetchRealRecentPapers(interests);
+        }
+
+        if (btn) btn.textContent = 'Analisando com IA...';
+        const useWebSearch = (scope === 'all' || scope === 'opportunities' || (scope === 'articles' && !realPapers.length));
+
+        const papersContext = realPapers.length
+          ? `ARTIGOS REAIS E RECENTES JÁ COLETADOS DO OPENALEX/ARXIV (use EXATAMENTE estes títulos, autores, datas, urls e interestTag; apenas escreva um resumo claro em português de 2 frases em "summary" para cada um):\n${JSON.stringify(realPapers.map(({ rawAbstract, ...rest }) => ({ ...rest, abstractSnippet: rawAbstract })))}`
+          : `Para "articles": pesquise no arXiv (arxiv.org) 4 artigos REAIS e RECENTES publicados em ${currentYear}, incluindo o link real do arXiv em "url", data real em "year" e a qual área de interesse do perfil ele pertence em "interestTag".`;
+
+        const randomScienceFields = ['Biologia / Evolução', 'Neurociência', 'Astronomia & Astrofísica', 'Química & Materiais', 'Matemática Pura', 'Geologia & Clima', 'História da Ciência', 'Biologia Marinha'];
+        const suggestedField = randomScienceFields[Math.floor(Math.random() * randomScienceFields.length)];
+
+        const prompt = `Você é um assistente acadêmico de pesquisa. Data de hoje: ${todayStr} (ano atual: ${currentYear}).
 Perfil do pesquisador:
 - Temas de interesse: ${interests || 'Não informado'}
 - Disciplinas que está cursando / irá cursar: ${allCoursesText || 'Não informado'}
 - Grupos de pesquisa: ${groups || 'Não informado'}
 
 REGRAS OBRIGATÓRIAS:
-1. Para "articles": pesquise no arXiv (arxiv.org) os artigos MAIS RECENTES publicados em ${currentYear} (priorize os últimos meses de ${currentYear}, ou no máximo final de ${currentYear - 1} se o nicho for muito específico). Inclua o link REAL e clicável do arXiv em "url" (ex: "https://arxiv.org/abs/260x.xxxxx") e a data/mês real em "year". NÃO invente links falsos.
+1. ${papersContext}
 2. Para "courseTopics": analise qual é a BASE (pré-requisitos matemáticos, físicos ou conceituais) que o estudante precisa dominar ANTES/DURANTE cada disciplina listada, além do tópico-chave e de uma dica prática.
-3. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e inclua o link oficial real em "url" e prazo/ciclo em "deadline".
+3. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e inclua o link oficial real clicável em "url" e o prazo/ciclo em "deadline".
+4. Para "curiosity": gere uma curiosidade fascinante sobre CIÊNCIA EM GERAL (sugestão de área para variar hoje: ${suggestedField} — NÃO precisa ser da área do pesquisador!). Preencha também "curiosityTopic" com o nome da área científica dessa curiosidade.
 
 Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exato:
 {
-  "articles": [{"title":"...","authors":"...","year":"Nov/${currentYear}","source":"arXiv","url":"https://arxiv.org/abs/...","summary":"Resumo curto em português."}],
+  "articles": [{"title":"...","authors":"...","year":"2026-10-15","source":"arXiv","url":"https://...","interestTag":"Nome da área de interesse","summary":"Resumo curto em português."}],
   "areaTopics": [{"title":"...","detail":"..."}],
   "courseTopics": [{"course":"...","base":"Pré-requisitos essenciais para revisar antes...","topic":"Tópico central da disciplina","tip":"Como estudar de forma eficiente"}],
   "opportunities": [{"title":"...","org":"...","deadline":"Prazo / Fluxo contínuo","url":"https://...","detail":"..."}],
-  "curiosity": "Texto curto e instigante sobre uma curiosidade científica ligada à área."
-}
-Gere 4 artigos recentíssimos do arXiv, 4 assuntos da área, 3 análises de base para as disciplinas, 3 oportunidades com link oficial e 1 curiosidade.`;
+  "curiosityTopic": "${suggestedField}",
+  "curiosity": "Texto curto e instigante sobre uma curiosidade da ciência em geral."
+}`;
 
         const raw = await callGeminiAPI({ prompt, jsonMode: !useWebSearch, useSearch: useWebSearch });
         const parsed = extractJsonFromText(raw);
-        if (scope === 'all' || scope === 'articles') state.dashboardData.articles = parsed.articles || [];
+        if (scope === 'all' || scope === 'articles') {
+          const aiArts = Array.isArray(parsed.articles) ? parsed.articles : [];
+          // Garante preservação das URLs reais coletadas do OpenAlex caso a IA altere algum link
+          state.dashboardData.articles = aiArts.map((a, idx) => ({
+            ...a,
+            url: realPapers[idx]?.url || a.url || '',
+            year: realPapers[idx]?.year || a.year || '',
+            interestTag: a.interestTag || realPapers[idx]?.interestTag || ''
+          }));
+        }
         if (scope === 'all' || scope === 'areaTopics') state.dashboardData.areaTopics = parsed.areaTopics || [];
         if (scope === 'all' || scope === 'courseTopics') state.dashboardData.courseTopics = parsed.courseTopics || [];
         if (scope === 'all' || scope === 'opportunities') state.dashboardData.opportunities = parsed.opportunities || [];
-        if (scope === 'all' || scope === 'curiosity') state.dashboardData.curiosity = parsed.curiosity || '';
+        if (scope === 'all' || scope === 'curiosity') {
+          state.dashboardData.curiosity = parsed.curiosity || '';
+          state.dashboardData.curiosityTopic = parsed.curiosityTopic || 'Ciência em Geral';
+        }
         state.dashboardData.updatedAt = Date.now();
         persistAllData();
         renderDashboard();
-        showToast('Painel de Pesquisa atualizado com busca recente!', 'success');
+        showToast('Painel de Pesquisa atualizado!', 'success');
       } catch (e) {
         showToast('Erro ao atualizar painel: ' + e.message, 'error');
       } finally {
@@ -2525,6 +2666,8 @@ Gere 4 artigos recentíssimos do arXiv, 4 assuntos da área, 3 análises de base
       const item = state.dashboardData.articles?.[idx];
       if (!item) return;
       const projId = state.selectedProjectId !== 'all' ? state.selectedProjectId : (state.projects[0]?.id || 'proj_default');
+      const tags = ['painel-ia'];
+      if (item.interestTag) tags.push(item.interestTag);
       state.articles.unshift({
         id: 'art_' + Date.now(),
         projectId: projId,
@@ -2533,16 +2676,17 @@ Gere 4 artigos recentíssimos do arXiv, 4 assuntos da área, 3 análises de base
         year: item.year || '',
         source: item.source || 'arXiv',
         doi: item.url || '',
+        interestArea: item.interestTag || '',
         status: 'Para ler',
         bibType: 'article',
         citeKey: generateCiteKey(item.authors, item.year, item.title),
-        tags: ['painel-ia', 'arXiv'],
+        tags,
         fichamento: { objective: item.summary || '', methodology: '', results: '', quotes: '', reflections: '' },
         createdAt: Date.now()
       });
       persistAllData();
       renderProjects();
-      showToast('Artigo salvo em Artigos & Fichamentos!', 'success');
+      showToast('Salvo em "Artigos & Fichamentos"! Abra essa aba para fichar.', 'success');
     }
 
     function renderDashboard() {
@@ -2557,19 +2701,23 @@ Gere 4 artigos recentíssimos do arXiv, 4 assuntos da área, 3 análises de base
       const emptyMsg = '<p class="text-slate-400 italic">Preencha seu perfil acima e clique em "Atualizar Painel com IA".</p>';
       document.getElementById('dash-block-articles').innerHTML = (d.articles || []).length
         ? d.articles.map((a, i) => {
-          const arxivHref = buildSafeExternalUrl(a.url, a.title, true);
+          const primaryHref = buildSafeExternalUrl(a.url, a.title, true);
+          const isArxivLink = primaryHref.includes('arxiv.org');
+          const arxivSearchHref = `https://arxiv.org/search/?query=${encodeURIComponent(a.title || '')}&searchtype=all&order=-announced_date_first`;
           return `
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-2.5">
             <div>
-              <a href="${escapeHtml(arxivHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline leading-snug block">${escapeHtml(a.title)}</a>
-              <div class="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
-                <span>${escapeHtml([a.authors, a.source].filter(Boolean).join(' • '))}</span>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                ${a.interestTag ? `<span class="px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 font-bold text-[10px]">${escapeHtml(a.interestTag)}</span>` : ''}
                 ${a.year ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold text-[10px]">${escapeHtml(a.year)}</span>` : ''}
               </div>
+              <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline leading-snug block">${escapeHtml(a.title)} &nearr;</a>
+              <div class="text-[11px] text-slate-500 mt-1">${escapeHtml([a.authors, a.source].filter(Boolean).join(' • '))}</div>
               <p class="text-slate-600 dark:text-slate-300 mt-1.5">${escapeHtml(a.summary || '')}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <a href="${escapeHtml(arxivHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Abrir no arXiv &nearr;</a>
+              <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">${isArxivLink ? 'Abrir no arXiv' : 'Abrir Artigo'} &nearr;</a>
+              ${!isArxivLink ? `<a href="${escapeHtml(arxivSearchHref)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-[11px] font-semibold">arXiv &nearr;</a>` : ''}
               <button onclick="saveSuggestedArticle(${i})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>
             </div>
           </div>`;
@@ -2591,22 +2739,27 @@ Gere 4 artigos recentíssimos do arXiv, 4 assuntos da área, 3 análises de base
         : emptyMsg;
 
       document.getElementById('dash-block-opportunities').innerHTML = (d.opportunities || []).length
-        ? d.opportunities.map(o => {
+        ? d.opportunities.map((o, idx) => {
           const oppHref = buildSafeExternalUrl(o.url, `${o.title || ''} ${o.org || ''}`, false);
           return `
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 space-y-1.5">
             <div class="flex items-start justify-between gap-2">
-              <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 hover:underline">${escapeHtml(o.title || '')}</a>
+              <div class="flex items-start gap-2 min-w-0">
+                <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold shrink-0">#${idx + 1}</a>
+                <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 hover:underline leading-snug">${escapeHtml(o.title || '')} &nearr;</a>
+              </div>
               ${o.deadline ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-semibold shrink-0">${escapeHtml(o.deadline)}</span>` : ''}
             </div>
             <div class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">${escapeHtml(o.org || '')}</div>
             <p class="text-slate-600 dark:text-slate-300">${escapeHtml(o.detail || '')}</p>
-            <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline pt-0.5">Acessar Edital / Site &nearr;</a>
+            <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline pt-0.5">Acessar Edital / Site Oficial &nearr;</a>
           </div>`;
         }).join('')
         : emptyMsg;
 
-      document.getElementById('dash-block-curiosity').innerHTML = d.curiosity ? `<p>${escapeHtml(d.curiosity)}</p>` : emptyMsg;
+      document.getElementById('dash-block-curiosity').innerHTML = d.curiosity
+        ? `${d.curiosityTopic ? `<span class="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-violet-200/80 dark:bg-violet-900/70 text-violet-900 dark:text-violet-200 text-[10px] font-bold">${escapeHtml(d.curiosityTopic)}</span>` : ''}<p>${escapeHtml(d.curiosity)}</p>`
+        : emptyMsg;
       renderCoursesPlan();
     }
 
@@ -2864,6 +3017,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       renderTodayAgenda();
       renderDayTasks();
       renderMatrix();
+      setCompletedFilter(state.completedFilter || 'all');
       renderQuickNotes();
     }
 
@@ -2965,9 +3119,13 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     function toggleDayTask(day, id) {
       const arr = day === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
       const t = arr.find(x => x.id === id);
-      if (t) t.done = !t.done;
+      if (t) {
+        t.done = !t.done;
+        t.completedAt = t.done ? Date.now() : null;
+      }
       persistAllData();
       renderDayTasks();
+      renderCompletedHistory();
     }
 
     function moveDayTask(fromDay, id) {
@@ -3020,9 +3178,79 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
 
     function toggleMatrixItem(q, id) {
       const it = state.plannerData.matrix[q].find(x => x.id === id);
-      if (it) it.done = !it.done;
+      if (it) {
+        it.done = !it.done;
+        it.completedAt = it.done ? Date.now() : null;
+      }
       persistAllData();
       renderMatrix();
+      renderCompletedHistory();
+    }
+
+    function setCompletedFilter(filter) {
+      state.completedFilter = filter;
+      ['all', 'today', 'tomorrow', 'q1', 'q2', 'q3', 'q4'].forEach(f => {
+        const btn = document.getElementById('cf-' + f);
+        if (!btn) return;
+        btn.className = f === filter
+          ? 'px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-600 text-white'
+          : 'px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+      renderCompletedHistory();
+    }
+
+    function uncheckCompletedItem(source, id) {
+      if (source === 'today' || source === 'tomorrow') toggleDayTask(source, id);
+      else toggleMatrixItem(source, id);
+    }
+
+    function renderCompletedHistory() {
+      const box = document.getElementById('completed-history-list');
+      const badge = document.getElementById('completed-total-badge');
+      if (!box) return;
+
+      const meta = {
+        today: { label: 'Tasks Today', cls: 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300' },
+        tomorrow: { label: 'Tasks Tomorrow', cls: 'bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300' },
+        q1: { label: 'Q1 • Fazer Agora', cls: 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300' },
+        q2: { label: 'Q2 • Agendar', cls: 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300' },
+        q3: { label: 'Q3 • Delegar', cls: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+        q4: { label: 'Q4 • Eliminar', cls: 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' }
+      };
+
+      const allCompleted = [];
+      (state.plannerData.tasksToday || []).filter(t => t.done).forEach(t => allCompleted.push({ source: 'today', ...t }));
+      (state.plannerData.tasksTomorrow || []).filter(t => t.done).forEach(t => allCompleted.push({ source: 'tomorrow', ...t }));
+      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        (state.plannerData.matrix[q] || []).filter(it => it.done).forEach(it => allCompleted.push({ source: q, ...it }));
+      });
+
+      allCompleted.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+      if (badge) badge.textContent = String(allCompleted.length);
+
+      const filtered = state.completedFilter === 'all'
+        ? allCompleted
+        : allCompleted.filter(x => x.source === state.completedFilter);
+
+      if (!filtered.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-4">Nenhum item concluído neste filtro ainda. Marque a caixinha em qualquer tarefa ou quadrante acima.</p>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(item => {
+        const m = meta[item.source] || { label: item.source, cls: 'bg-slate-100 text-slate-600' };
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${m.cls}">${m.label}</span>
+              <span class="font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.text)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] text-slate-400 font-mono">${item.completedAt ? formatDateTime(item.completedAt) : 'Concluído'}</span>
+              <button onclick="uncheckCompletedItem('${item.source}','${item.id}')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Reabrir</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function moveMatrixItem(fromQ, id, toQ) {
@@ -3033,17 +3261,33 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       state.plannerData.matrix[toQ].push(item);
       persistAllData();
       renderMatrix();
+      renderCompletedHistory();
     }
 
     function deleteMatrixItem(q, id) {
       state.plannerData.matrix[q] = state.plannerData.matrix[q].filter(x => x.id !== id);
       persistAllData();
       renderMatrix();
+      renderCompletedHistory();
     }
 
     function saveScratchpad(val) {
       state.plannerData.scratchpad = val;
       persistAllData(false);
+    }
+
+    function renderQuickNotes() {
+      const grid = document.getElementById('quick-notes-grid');
+      if (!grid) return;
+      const notes = state.plannerData.quickNotes || [];
+      grid.innerHTML = notes.length ? notes.map(n => `
+        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200/70 dark:border-slate-700 flex flex-col justify-between gap-2 text-xs">
+          <p class="text-slate-800 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.text)}</p>
+          <div class="flex items-center justify-between pt-1 border-t border-amber-200/50 dark:border-slate-700">
+            <button onclick="sendIdeaToDiary('${escapeHtml(n.text).replace(/'/g, "\\'")}')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Enviar para o Diário</button>
+            <button onclick="deleteQuickNote('${n.id}')" class="text-slate-400 hover:text-rose-600 px-1">&times;</button>
+          </div>
+        </div>`).join('') : '<p class="sm:col-span-2 text-xs text-slate-400 italic py-4 text-center">Nenhum card de ideia rápida ainda.</p>';
     }
 
     function addQuickNote(e) {
@@ -3065,24 +3309,10 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
 
     function sendIdeaToDiary(text) {
       const clean = (text || '').trim();
-      if (!clean) { showToast('Escreva algo antes de enviar ao Diário.', 'info'); return; }
+      if (!clean) { showToast('Escreva uma ideia ou rascunho antes de enviar.', 'info'); return; }
       openEntryModal(null, 'text');
       document.getElementById('entry-title-input').value = clean.split('\n')[0].slice(0, 70);
       document.getElementById('entry-content-input').value = clean;
-    }
-
-    function renderQuickNotes() {
-      const grid = document.getElementById('quick-notes-grid');
-      if (!grid) return;
-      const notes = state.plannerData.quickNotes || [];
-      grid.innerHTML = notes.length ? notes.map(n => `
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-2 text-xs">
-          <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(n.text)}</p>
-          <div class="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
-            <button onclick="sendIdeaToDiary(${JSON.stringify(n.text)})" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Enviar para o Diário</button>
-            <button onclick="deleteQuickNote('${n.id}')" class="text-slate-400 hover:text-rose-600">&times;</button>
-          </div>
-        </div>`).join('') : '<p class="text-xs text-slate-400 italic sm:col-span-2 py-3 text-center">Nenhum card de ideia capturado ainda.</p>';
     }
 
     // =========================================================================
@@ -3090,17 +3320,8 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     // =========================================================================
     function onGlobalSearchInput(val) {
       state.searchQuery = val || '';
-      const clearBtn = document.getElementById('clear-global-search-btn');
-      if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery && !state.selectedTags.length);
-      renderActiveSearchBar();
-      if (state.activeTab === 'diary') renderDiary();
-      if (state.activeTab === 'articles') renderArticles();
-    }
-
-    function toggleTagFilter(tag) {
-      const idx = state.selectedTags.indexOf(tag);
-      if (idx >= 0) state.selectedTags.splice(idx, 1);
-      else state.selectedTags.push(tag);
+      const clr = document.getElementById('clear-global-search-btn');
+      if (clr) clr.classList.toggle('hidden', !state.searchQuery.trim());
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
@@ -3111,8 +3332,16 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       state.selectedTags = [];
       const inp = document.getElementById('global-search-input');
       if (inp) inp.value = '';
-      const clearBtn = document.getElementById('clear-global-search-btn');
-      if (clearBtn) clearBtn.classList.add('hidden');
+      const clr = document.getElementById('clear-global-search-btn');
+      if (clr) clr.classList.add('hidden');
+      renderActiveSearchBar();
+      if (state.activeTab === 'diary') renderDiary();
+      if (state.activeTab === 'articles') renderArticles();
+    }
+
+    function toggleTagFilter(tag) {
+      if (state.selectedTags.includes(tag)) state.selectedTags = state.selectedTags.filter(t => t !== tag);
+      else state.selectedTags.push(tag);
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
@@ -3120,9 +3349,9 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
 
     function renderActiveSearchBar() {
       const bar = document.getElementById('active-search-bar');
-      const summary = document.getElementById('active-search-summary');
+      const sum = document.getElementById('active-search-summary');
       const cloud = document.getElementById('keyword-cloud');
-      if (!bar || !summary || !cloud) return;
+      if (!bar || !sum || !cloud) return;
 
       const active = Boolean(state.searchQuery.trim() || state.selectedTags.length);
       bar.classList.toggle('hidden', !active);
@@ -3131,10 +3360,10 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       const parts = [];
       if (state.searchQuery.trim()) parts.push(`Termo: "${state.searchQuery.trim()}"`);
       if (state.selectedTags.length) parts.push(`Tags: ${state.selectedTags.map(t => '#' + t).join(', ')}`);
-      summary.textContent = parts.join(' • ');
+      sum.textContent = parts.join(' • ');
 
       const counts = {};
-      [...state.entries, ...state.articles].forEach(item => (item.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
+      [...state.entries, ...state.articles].forEach(it => (it.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
       cloud.innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([tag, cnt]) => {
         const sel = state.selectedTags.includes(tag);
         return `<button onclick="toggleTagFilter('${escapeHtml(tag)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${sel ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100'}">#${escapeHtml(tag)} (${cnt})</button>`;
