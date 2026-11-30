@@ -53,8 +53,10 @@
     mark.hl { background: #fef08a; color: #1e293b; padding: 0 2px; border-radius: 3px; font-weight: 600; }
     .dark mark.hl { background: #ca8a04; color: #ffffff; }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0.5rem); }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar { width: 8px; height: 10px; }
+    ::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.1); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.75); }
   </style>
 </head>
 <body class="bg-slate-50/70 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
@@ -655,9 +657,17 @@
               <button onclick="deleteActivePreCourse()" class="px-2.5 py-1.5 rounded-full text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold">Excluir</button>
             </div>
           </div>
-          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <!-- Barra de rolagem horizontal sincronizada no topo -->
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="nudgeTableScroll('precourse-table-scroll', -360)" title="Rolar para a esquerda" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold shrink-0">&larr;</button>
+            <div id="precourse-top-scroll" class="flex-1 overflow-x-auto overflow-y-hidden h-3.5 rounded-full">
+              <div id="precourse-top-scroll-inner" class="h-px"></div>
+            </div>
+            <button type="button" onclick="nudgeTableScroll('precourse-table-scroll', 360)" title="Rolar para a direita" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold shrink-0">&rarr;</button>
+          </div>
+          <div id="precourse-table-scroll" class="overflow-auto max-h-[68vh] rounded-xl border border-slate-200 dark:border-slate-800">
             <table class="w-full text-left text-sm min-w-[1680px]">
-              <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wide text-slate-500">
+              <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 shadow-xs text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th class="px-3 py-3 min-w-[110px]">Semana</th>
                   <th class="px-3 py-3 min-w-[240px]">Tópico</th>
@@ -740,9 +750,17 @@
             </div>
           </div>
           <div id="career-area-filters" class="flex flex-wrap items-center gap-1.5"></div>
-          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <!-- Barra de rolagem horizontal sincronizada no topo -->
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="nudgeTableScroll('career-table-scroll', -360)" title="Rolar para a esquerda" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold shrink-0">&larr;</button>
+            <div id="career-top-scroll" class="flex-1 overflow-x-auto overflow-y-hidden h-3.5 rounded-full">
+              <div id="career-top-scroll-inner" class="h-px"></div>
+            </div>
+            <button type="button" onclick="nudgeTableScroll('career-table-scroll', 360)" title="Rolar para a direita" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold shrink-0">&rarr;</button>
+          </div>
+          <div id="career-table-scroll" class="overflow-auto max-h-[68vh] rounded-xl border border-slate-200 dark:border-slate-800">
             <table class="w-full text-left text-sm min-w-[1520px]">
-              <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs uppercase tracking-wide text-slate-500">
+              <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800 shadow-xs text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th class="px-3 py-3 min-w-[150px]">Área</th>
                   <th class="px-3 py-3 min-w-[240px]">Tópico a Dominar</th>
@@ -4212,6 +4230,42 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       });
     }
 
+    function setupSyncedTableScroll(topId, innerId, bodyId) {
+      const topEl = document.getElementById(topId);
+      const innerEl = document.getElementById(innerId);
+      const bodyEl = document.getElementById(bodyId);
+      if (!topEl || !innerEl || !bodyEl) return;
+
+      const updateWidth = () => {
+        const tbl = bodyEl.querySelector('table');
+        innerEl.style.width = (tbl ? tbl.scrollWidth : bodyEl.scrollWidth) + 'px';
+      };
+      updateWidth();
+
+      if (!topEl.dataset.syncBound) {
+        let locking = false;
+        topEl.addEventListener('scroll', () => {
+          if (locking) return;
+          locking = true;
+          bodyEl.scrollLeft = topEl.scrollLeft;
+          locking = false;
+        });
+        bodyEl.addEventListener('scroll', () => {
+          if (locking) return;
+          locking = true;
+          topEl.scrollLeft = bodyEl.scrollLeft;
+          locking = false;
+        });
+        topEl.dataset.syncBound = '1';
+      }
+    }
+
+    function nudgeTableScroll(bodyId, delta) {
+      const bodyEl = document.getElementById(bodyId);
+      if (!bodyEl) return;
+      bodyEl.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
     function syncDueReviewsToMatrixQ1(silent = true) {
       const today = todayIsoDate();
       const matrix = state.plannerData.matrix || { q1: [], q2: [], q3: [], q4: [] };
@@ -4541,6 +4595,7 @@ Retorne APENAS um JSON válido no formato:
           </tr>`;
       }).join('');
       autoResizeTrackTextareas('precourse-table-body');
+      setupSyncedTableScroll('precourse-top-scroll', 'precourse-top-scroll-inner', 'precourse-table-scroll');
     }
 
     function sendTrackItemToToday(prefix, topic, reading = '') {
@@ -4727,6 +4782,7 @@ Retorne APENAS JSON válido:
           </tr>`;
       }).join('');
       autoResizeTrackTextareas('career-table-body');
+      setupSyncedTableScroll('career-top-scroll', 'career-top-scroll-inner', 'career-table-scroll');
     }
 
     function exportCareerCsv() {
