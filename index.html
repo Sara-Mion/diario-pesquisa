@@ -361,9 +361,16 @@
       <!-- 5 Cartões do Painel -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span><h4 class="text-sm font-bold">1. Artigos dos seus interesses</h4></div>
-            <button onclick="refreshDashboardWithAI('articles')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+            <div class="flex items-center gap-2">
+              <select id="dash-articles-year-filter" onchange="setArticlesYearFilter(this.value)" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
+                <option value="current">Somente 2026</option>
+                <option value="last2">2025–2026</option>
+                <option value="all">Qualquer ano</option>
+              </select>
+              <button onclick="refreshDashboardWithAI('articles')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+            </div>
           </div>
           <div id="dash-block-articles" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
         </div>
@@ -1155,6 +1162,7 @@
         scratchpad: ''
       },
       completedFilter: 'all',
+      articlesYearFilter: 'current',
       googleCalendarEvents: [],
       calendarLoading: false,
       settings: {
@@ -1554,11 +1562,7 @@
       const endObj = cleaned.lastIndexOf('}');
       if (startObj >= 0 && endObj > startObj) {
         return JSON.parse(cleaned.slice(startObj, endObj + 1));
-      }
-      throw new Error('A IA não retornou um JSON válido. Tente novamente.');
-    }
-
-    async function callGeminiAPI({ prompt, parts = [], jsonMode = false, useSearch = false }) {
+    async function callGeminiAPI({ prompt, parts = [], jsonMode = false, useSearch = false, returnMeta = false }) {
       const apiKey = (state.settings.apiKey || '').trim();
       if (!apiKey) {
         openSettingsModal('ai');
@@ -1583,16 +1587,20 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data?.error?.message || `Erro HTTP ${res.status}`);
-        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        const candidate = data?.candidates?.[0];
+        const text = candidate?.content?.parts?.map(p => p.text || '').join('') || '';
         if (!text) throw new Error('Resposta vazia da IA.');
-        return text;
+        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+        const groundingLinks = chunks
+          .map(c => ({ title: c?.web?.title || '', url: c?.web?.uri || '' }))
+          .filter(x => /^https?:\/\//i.test(x.url));
+        return returnMeta ? { text, groundingLinks } : text;
       };
 
       if (useSearch) {
         try {
           return await execute(true);
         } catch (err) {
-          // Fallback automático se o modelo selecionado não suportar google_search
           return await execute(false);
         }
       }
@@ -2622,12 +2630,62 @@
     // =========================================================================
     // 11. PAINEL DE PESQUISA (IA) + DISCIPLINAS & CRONOGRAMA
     // =========================================================================
+    const OFFICIAL_OPPORTUNITY_PORTALS = [
+      { keys: ['fapesp', 'bepe'], url: 'https://fapesp.br/oportunidades/' },
+      { keys: ['capes', 'pdse', 'sanduiche', 'sanduíche'], url: 'https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais' },
+      { keys: ['cnpq'], url: 'https://www.gov.br/cnpq/pt-br/acesso-a-informacao/acoes-e-programas/bolsas-e-auxilios' },
+      { keys: ['euraxess', 'msca', 'marie curie', 'marie sklodowska', 'skłodowska'], url: 'https://marie-sklodowska-curie-actions.ec.europa.eu/calls' },
+      { keys: ['cern'], url: 'https://careers.cern/alljobs' },
+      { keys: ['inspire', 'hep'], url: 'https://inspirehep.net/jobs' },
+      { keys: ['daad'], url: 'https://www.daad.de/en/studying-in-germany/scholarships/' },
+      { keys: ['fulbright'], url: 'https://fulbright.org.br/bolsas-para-brasileiros/' },
+      { keys: ['humboldt'], url: 'https://www.humboldt-foundation.de/en/apply/sponsorship-programmes' },
+      { keys: ['ictp'], url: 'https://www.ictp.it/opportunity' },
+      { keys: ['sbf', 'sociedade brasileira de fisica', 'física'], url: 'https://www.sbfisica.org.br/' },
+      { keys: ['erc', 'european research council'], url: 'https://erc.europa.eu/apply-grant' },
+      { keys: ['nsf'], url: 'https://new.nsf.gov/funding/opportunities' }
+    ];
+
+    function isDirectNonSearchUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      const clean = url.trim();
+      if (!/^https?:\/\//i.test(clean)) return false;
+      if (/google\.com\/search/i.test(clean)) return false;
+      return true;
+    }
+
+    function resolveDirectOpportunityUrl(opp, groundingLinks = []) {
+      if (isDirectNonSearchUrl(opp?.url)) return opp.url.trim();
+      const hay = `${opp?.title || ''} ${opp?.org || ''}`.toLowerCase();
+      // 1. Tenta casar com os links reais retornados pelo Google Search Grounding
+      const tokens = hay.split(/[^a-z0-9áéíóúãõç]+/i).filter(t => t.length >= 4);
+      let bestLink = null;
+      let bestScore = 0;
+      for (const g of (groundingLinks || [])) {
+        if (!isDirectNonSearchUrl(g.url)) continue;
+        const gHay = `${g.title} ${g.url}`.toLowerCase();
+        const score = tokens.reduce((acc, tk) => acc + (gHay.includes(tk) ? 1 : 0), 0);
+        if (score > bestScore) { bestScore = score; bestLink = g.url; }
+      }
+      if (bestLink && bestScore >= 1) return bestLink;
+      // 2. Mapeia para o portal oficial da agência/programa (nunca Google)
+      const portal = OFFICIAL_OPPORTUNITY_PORTALS.find(p => p.keys.some(k => hay.includes(k)));
+      if (portal) return portal.url;
+      return 'https://euraxess.ec.europa.eu/jobs/search';
+    }
+
     function buildSafeExternalUrl(url, fallbackQuery, isArxiv = false) {
-      if (url && /^https?:\/\//i.test(url.trim())) return url.trim();
-      const q = encodeURIComponent(fallbackQuery || '');
-      return isArxiv
-        ? `https://arxiv.org/search/?query=${q}&searchtype=all&order=-announced_date_first`
-        : `https://www.google.com/search?q=${q}`;
+      if (isDirectNonSearchUrl(url)) return url.trim();
+      if (isArxiv) {
+        const q = encodeURIComponent(fallbackQuery || '');
+        return `https://arxiv.org/search/?query=${q}&searchtype=all&order=-announced_date_first`;
+      }
+      return resolveDirectOpportunityUrl({ title: fallbackQuery || '', org: '' });
+    }
+
+    function setArticlesYearFilter(val) {
+      state.articlesYearFilter = val || 'current';
+      refreshDashboardWithAI('articles');
     }
 
     function reconstructOpenAlexAbstract(invIndex) {
@@ -2639,43 +2697,50 @@
       return words.filter(Boolean).join(' ').slice(0, 420);
     }
 
-    async function fetchRealRecentPapers(interestsStr) {
+    async function fetchRealRecentPapers(interestsStr, yearFilter = 'current') {
       const areas = (interestsStr || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
       if (!areas.length) return [];
 
-      // Traduz rapidamente os temas para termos de busca em inglês (melhora muito a precisão no arXiv/OpenAlex)
       let areaQueries = areas.map(a => ({ area: a, query: a }));
       try {
         const rawMap = await callGeminiAPI({
-          prompt: `Converta cada tema de pesquisa abaixo em um termo conciso em inglês (2 a 5 palavras) ideal para buscar artigos recentes no arXiv/OpenAlex. Retorne APENAS JSON: {"items":[{"area":"tema original","query":"english search query"}]}\nTemas: ${JSON.stringify(areas)}`,
+          prompt: `Converta cada tema de pesquisa abaixo em um termo conciso em inglês (2 a 5 palavras) ideal para buscar artigos científicos no OpenAlex/arXiv. Retorne APENAS JSON: {"items":[{"area":"tema original","query":"english search query"}]}\nTemas: ${JSON.stringify(areas)}`,
           jsonMode: true
         });
         const parsedMap = extractJsonFromText(rawMap);
         if (Array.isArray(parsedMap.items) && parsedMap.items.length) areaQueries = parsedMap.items;
       } catch {}
 
-      const cutoffDate = new Date();
-      cutoffDate.setMonth(cutoffDate.getMonth() - 14);
-      const fromDateStr = cutoffDate.toISOString().slice(0, 10);
+      const currentYear = new Date().getFullYear();
+      let dateFilterParam = '';
+      if (yearFilter === 'current') {
+        dateFilterParam = `&filter=publication_year:${currentYear}`;
+      } else if (yearFilter === 'last2') {
+        dateFilterParam = `&filter=from_publication_date:${currentYear - 1}-01-01`;
+      }
 
       const collected = [];
       const seenTitles = new Set();
 
       for (const { area, query } of areaQueries) {
         try {
-          const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=from_publication_date:${fromDateStr}&sort=publication_date:desc&per-page=3`;
+          // Busca os mais relevantes dentro do ano selecionado (evita ruído) e depois ordena por data
+          const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}${dateFilterParam}&sort=relevance_score:desc&per-page=5`;
           const res = await fetch(url);
           if (!res.ok) continue;
           const data = await res.json();
           for (const w of (data.results || [])) {
             const title = (w.title || '').trim();
             if (!title || seenTitles.has(title.toLowerCase())) continue;
+            if (yearFilter === 'current' && Number(w.publication_year) !== currentYear) continue;
             seenTitles.add(title.toLowerCase());
 
-            // Prioriza link direto do arXiv se existir em qualquer localização do trabalho
             const locs = [w.primary_location, ...(w.locations || [])].filter(Boolean);
             const arxivLoc = locs.find(l => (l.landing_page_url || '').includes('arxiv.org') || (l.pdf_url || '').includes('arxiv.org'));
-            const bestUrl = arxivLoc?.landing_page_url || arxivLoc?.pdf_url || w.open_access?.oa_url || w.doi || w.primary_location?.landing_page_url || '';
+            let bestUrl = arxivLoc?.landing_page_url || arxivLoc?.pdf_url || w.doi || w.primary_location?.landing_page_url || w.open_access?.oa_url || w.id || '';
+            if (bestUrl && !/^https?:\/\//i.test(bestUrl) && bestUrl.startsWith('10.')) {
+              bestUrl = 'https://doi.org/' + bestUrl;
+            }
             const authorsArr = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean);
             const authorsStr = authorsArr.join(', ') + ((w.authorships || []).length > 3 ? ' et al.' : '');
             const sourceName = arxivLoc ? 'arXiv' : (w.primary_location?.source?.display_name || 'Periódico / Preprint');
@@ -2683,7 +2748,7 @@
             collected.push({
               title,
               authors: authorsStr || 'Autores diversos',
-              year: w.publication_date || String(w.publication_year || ''),
+              year: w.publication_date || String(w.publication_year || currentYear),
               source: sourceName,
               url: bestUrl,
               interestTag: area,
@@ -2693,7 +2758,6 @@
         } catch {}
       }
 
-      // Ordena do mais recente para o mais antigo e limita a 6 artigos reais
       collected.sort((a, b) => String(b.year).localeCompare(String(a.year)));
       return collected.slice(0, 6);
     }
@@ -2722,19 +2786,24 @@
       try {
         const todayStr = new Date().toLocaleDateString('pt-BR');
         const currentYear = new Date().getFullYear();
+        const yearFilter = state.articlesYearFilter || 'current';
 
-        // 1. Busca artigos REAIS e RECENTES via OpenAlex API quando atualizar artigos
+        // 1. Busca artigos REAIS via OpenAlex API respeitando o filtro de ano (padrão: somente 2026)
         let realPapers = [];
         if ((scope === 'all' || scope === 'articles') && interests) {
-          realPapers = await fetchRealRecentPapers(interests);
+          realPapers = await fetchRealRecentPapers(interests, yearFilter);
         }
 
         if (btn) btn.textContent = 'Analisando com IA...';
         const useWebSearch = (scope === 'all' || scope === 'opportunities' || (scope === 'articles' && !realPapers.length));
 
+        const yearRuleText = yearFilter === 'current'
+          ? `EXCLUSIVAMENTE artigos publicados em ${currentYear}`
+          : (yearFilter === 'last2' ? `artigos publicados em ${currentYear - 1} ou ${currentYear}` : `artigos relevantes (priorizando ${currentYear})`);
+
         const papersContext = realPapers.length
-          ? `ARTIGOS REAIS E RECENTES JÁ COLETADOS DO OPENALEX/ARXIV (use EXATAMENTE estes títulos, autores, datas, urls e interestTag; apenas escreva um resumo claro em português de 2 frases em "summary" para cada um):\n${JSON.stringify(realPapers.map(({ rawAbstract, ...rest }) => ({ ...rest, abstractSnippet: rawAbstract })))}`
-          : `Para "articles": pesquise no arXiv (arxiv.org) 4 artigos REAIS e RECENTES publicados em ${currentYear}, incluindo o link real do arXiv em "url", data real em "year" e a qual área de interesse do perfil ele pertence em "interestTag".`;
+          ? `ARTIGOS REAIS JÁ COLETADOS DO OPENALEX/ARXIV (use EXATAMENTE estes títulos, autores, datas, urls e interestTag; apenas escreva um resumo claro em português de 2 frases em "summary" para cada um):\n${JSON.stringify(realPapers.map(({ rawAbstract, ...rest }) => ({ ...rest, abstractSnippet: rawAbstract })))}`
+          : `Para "articles": pesquise na web ${yearRuleText} no arXiv (arxiv.org) ou periódicos oficiais, incluindo o link DIRETO real do artigo (ex: https://arxiv.org/abs/...) em "url", a data real em "year" e a qual área de interesse do perfil ele pertence em "interestTag".`;
 
         const randomScienceFields = ['Biologia / Evolução', 'Neurociência', 'Astronomia & Astrofísica', 'Química & Materiais', 'Matemática Pura', 'Geologia & Clima', 'História da Ciência', 'Biologia Marinha'];
         const suggestedField = randomScienceFields[Math.floor(Math.random() * randomScienceFields.length)];
@@ -2748,34 +2817,46 @@ Perfil do pesquisador:
 REGRAS OBRIGATÓRIAS:
 1. ${papersContext}
 2. Para "courseTopics": analise qual é a BASE (pré-requisitos matemáticos, físicos ou conceituais) que o estudante precisa dominar ANTES/DURANTE cada disciplina listada, além do tópico-chave e de uma dica prática.
-3. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e inclua o link oficial real clicável em "url" e o prazo/ciclo em "deadline".
+3. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e coloque em "url" o LINK DIRETO DA PÁGINA OFICIAL do programa/edital (NUNCA coloque link de busca do Google). Inclua prazo/ciclo em "deadline".
 4. Para "curiosity": gere uma curiosidade fascinante sobre CIÊNCIA EM GERAL (sugestão de área para variar hoje: ${suggestedField} — NÃO precisa ser da área do pesquisador!). Preencha também "curiosityTopic" com o nome da área científica dessa curiosidade.
 
 Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exato:
 {
-  "articles": [{"title":"...","authors":"...","year":"2026-10-15","source":"arXiv","url":"https://...","interestTag":"Nome da área de interesse","summary":"Resumo curto em português."}],
+  "articles": [{"title":"...","authors":"...","year":"${currentYear}-10-15","source":"arXiv","url":"https://arxiv.org/abs/...","interestTag":"Nome da área de interesse","summary":"Resumo curto em português."}],
   "areaTopics": [{"title":"...","detail":"..."}],
   "courseTopics": [{"course":"...","base":"Pré-requisitos essenciais para revisar antes...","topic":"Tópico central da disciplina","tip":"Como estudar de forma eficiente"}],
-  "opportunities": [{"title":"...","org":"...","deadline":"Prazo / Fluxo contínuo","url":"https://...","detail":"..."}],
+  "opportunities": [{"title":"...","org":"...","deadline":"Prazo / Fluxo contínuo","url":"https://fapesp.br/oportunidades/","detail":"..."}],
   "curiosityTopic": "${suggestedField}",
   "curiosity": "Texto curto e instigante sobre uma curiosidade da ciência em geral."
 }`;
 
-        const raw = await callGeminiAPI({ prompt, jsonMode: !useWebSearch, useSearch: useWebSearch });
+        const aiResp = await callGeminiAPI({ prompt, jsonMode: !useWebSearch, useSearch: useWebSearch, returnMeta: true });
+        const raw = aiResp.text;
+        const groundingLinks = aiResp.groundingLinks || [];
         const parsed = extractJsonFromText(raw);
+
         if (scope === 'all' || scope === 'articles') {
           const aiArts = Array.isArray(parsed.articles) ? parsed.articles : [];
-          // Garante preservação das URLs reais coletadas do OpenAlex caso a IA altere algum link
-          state.dashboardData.articles = aiArts.map((a, idx) => ({
-            ...a,
-            url: realPapers[idx]?.url || a.url || '',
-            year: realPapers[idx]?.year || a.year || '',
-            interestTag: a.interestTag || realPapers[idx]?.interestTag || ''
-          }));
+          if (realPapers.length) {
+            state.dashboardData.articles = realPapers.map((rp, idx) => ({
+              ...rp,
+              summary: aiArts[idx]?.summary || rp.rawAbstract || 'Artigo recente encontrado para sua área de interesse.'
+            }));
+          } else {
+            state.dashboardData.articles = aiArts.filter(a => {
+              if (yearFilter !== 'current') return true;
+              return String(a.year || '').includes(String(currentYear));
+            });
+          }
         }
         if (scope === 'all' || scope === 'areaTopics') state.dashboardData.areaTopics = parsed.areaTopics || [];
         if (scope === 'all' || scope === 'courseTopics') state.dashboardData.courseTopics = parsed.courseTopics || [];
-        if (scope === 'all' || scope === 'opportunities') state.dashboardData.opportunities = parsed.opportunities || [];
+        if (scope === 'all' || scope === 'opportunities') {
+          state.dashboardData.opportunities = (parsed.opportunities || []).map(o => ({
+            ...o,
+            url: resolveDirectOpportunityUrl(o, groundingLinks)
+          }));
+        }
         if (scope === 'all' || scope === 'curiosity') {
           state.dashboardData.curiosity = parsed.curiosity || '';
           state.dashboardData.curiosityTopic = parsed.curiosityTopic || 'Ciência em Geral';
@@ -2822,6 +2903,8 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
       document.getElementById('profile-interests').value = state.researchProfile.interests || '';
       document.getElementById('profile-courses').value = state.researchProfile.courses || '';
       document.getElementById('profile-groups').value = state.researchProfile.groups || '';
+      const yfSel = document.getElementById('dash-articles-year-filter');
+      if (yfSel) yfSel.value = state.articlesYearFilter || 'current';
       const d = state.dashboardData;
       const total = (d.articles?.length || 0) + (d.areaTopics?.length || 0) + (d.courseTopics?.length || 0) + (d.opportunities?.length || 0) + (d.curiosity ? 1 : 0);
       document.getElementById('dashboard-count-badge').textContent = total;
@@ -2869,7 +2952,7 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
 
       document.getElementById('dash-block-opportunities').innerHTML = (d.opportunities || []).length
         ? d.opportunities.map((o, idx) => {
-          const oppHref = buildSafeExternalUrl(o.url, `${o.title || ''} ${o.org || ''}`, false);
+          const oppHref = resolveDirectOpportunityUrl(o);
           return `
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 space-y-1.5">
             <div class="flex items-start justify-between gap-2">
@@ -2881,7 +2964,7 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
             </div>
             <div class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">${escapeHtml(o.org || '')}</div>
             <p class="text-slate-600 dark:text-slate-300">${escapeHtml(o.detail || '')}</p>
-            <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline pt-0.5">Acessar Edital / Site Oficial &nearr;</a>
+            <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline pt-0.5">Acessar Página Oficial &nearr;</a>
           </div>`;
         }).join('')
         : emptyMsg;
