@@ -326,11 +326,580 @@
       <div id="articles-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- ==================== ABA HOJE & PRIORIDADES ==================== -->
+    <section id="view-today" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Agenda de Hoje -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Agenda de Hoje</h3>
+                <p id="today-date-label" class="text-[11px] text-slate-500 dark:text-slate-400 capitalize"></p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-connect-gcal" onclick="connectGoogleDrive()" class="px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold">Conectar Google Agenda</button>
+                <button id="btn-refresh-gcal" onclick="fetchGoogleCalendarToday()" class="hidden px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[11px] font-semibold">Atualizar</button>
+              </div>
+            </div>
+            <div id="today-agenda-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+          <form onsubmit="addManualEvent(event)" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Adicionar Compromisso Local</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="manual-event-start" type="time" required class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]" />
+              <input id="manual-event-end" type="time" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]" />
+              <input id="manual-event-location" type="text" placeholder="Local / Link" class="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="manual-event-title" type="text" required placeholder="Título do compromisso..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">+ Add</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tasks for Today -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Tasks for Today</h3>
+              <span id="tasks-today-counter" class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">0/0</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div id="tasks-today-progress" class="h-full bg-indigo-600 transition-all" style="width:0%"></div>
+            </div>
+            <div id="tasks-today-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+          <form onsubmit="addDayTask(event, 'today')" class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <input id="tasks-today-input" type="text" placeholder="Nova tarefa para hoje..." class="flex-1 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <button type="submit" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
+          </form>
+        </div>
+
+        <!-- Tasks for Tomorrow -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Tasks for Tomorrow</h3>
+              <span id="tasks-tomorrow-counter" class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[11px] font-bold">0</span>
+            </div>
+            <div id="tasks-tomorrow-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+          <form onsubmit="addDayTask(event, 'tomorrow')" class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <input id="tasks-tomorrow-input" type="text" placeholder="Planejar para amanhã..." class="flex-1 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <button type="submit" class="w-8 h-8 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Matriz de Prioridade (Eisenhower) -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div>
+          <h3 class="text-sm font-bold">Matriz de Prioridade (Eisenhower)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Organize suas demandas de pesquisa por urgência e importância. Pressione Enter para adicionar.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="p-3.5 rounded-2xl bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-900/60 space-y-2.5">
+            <div class="flex items-center justify-between text-xs"><span class="font-bold text-rose-700 dark:text-rose-300">Q1 • Fazer Agora</span><span class="text-[11px] text-rose-500">Urgente &amp; Importante</span></div>
+            <div id="matrix-list-q1" class="space-y-1.5"></div>
+            <form onsubmit="addMatrixItem(event, 'q1')" class="flex items-center gap-1.5">
+              <input id="matrix-input-q1" type="text" placeholder="Adicionar em Q1 + Enter..." class="flex-1 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900 text-xs" />
+              <button type="submit" class="w-7 h-7 rounded-full bg-rose-600 text-white font-bold text-xs flex items-center justify-center">+</button>
+            </form>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-200/80 dark:border-indigo-900/60 space-y-2.5">
+            <div class="flex items-center justify-between text-xs"><span class="font-bold text-indigo-700 dark:text-indigo-300">Q2 • Agendar</span><span class="text-[11px] text-indigo-500">Importante &amp; Não Urgente</span></div>
+            <div id="matrix-list-q2" class="space-y-1.5"></div>
+            <form onsubmit="addMatrixItem(event, 'q2')" class="flex items-center gap-1.5">
+              <input id="matrix-input-q2" type="text" placeholder="Adicionar em Q2 + Enter..." class="flex-1 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900 text-xs" />
+              <button type="submit" class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">+</button>
+            </form>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/60 space-y-2.5">
+            <div class="flex items-center justify-between text-xs"><span class="font-bold text-amber-800 dark:text-amber-300">Q3 • Delegar / Rápido</span><span class="text-[11px] text-amber-600">Urgente &amp; Não Importante</span></div>
+            <div id="matrix-list-q3" class="space-y-1.5"></div>
+            <form onsubmit="addMatrixItem(event, 'q3')" class="flex items-center gap-1.5">
+              <input id="matrix-input-q3" type="text" placeholder="Adicionar em Q3 + Enter..." class="flex-1 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900 text-xs" />
+              <button type="submit" class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-xs flex items-center justify-center">+</button>
+            </form>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+            <div class="flex items-center justify-between text-xs"><span class="font-bold text-slate-700 dark:text-slate-300">Q4 • Eliminar / Depois</span><span class="text-[11px] text-slate-500">Nem Urgente nem Importante</span></div>
+            <div id="matrix-list-q4" class="space-y-1.5"></div>
+            <form onsubmit="addMatrixItem(event, 'q4')" class="flex items-center gap-1.5">
+              <input id="matrix-input-q4" type="text" placeholder="Adicionar em Q4 + Enter..." class="flex-1 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="w-7 h-7 rounded-full bg-slate-600 text-white font-bold text-xs flex items-center justify-center">+</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Histórico de Concluídos -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold">Histórico de Concluídos</h3>
+            <span id="completed-total-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">0</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="cf-all" onclick="setCompletedFilter('all')" class="px-3 py-1 rounded-full text-[11px] font-semibold">Todos</button>
+            <button id="cf-today" onclick="setCompletedFilter('today')" class="px-3 py-1 rounded-full text-[11px] font-semibold">Today</button>
+            <button id="cf-tomorrow" onclick="setCompletedFilter('tomorrow')" class="px-3 py-1 rounded-full text-[11px] font-semibold">Tomorrow</button>
+            <button id="cf-q1" onclick="setCompletedFilter('q1')" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q1</button>
+            <button id="cf-q2" onclick="setCompletedFilter('q2')" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q2</button>
+            <button id="cf-q3" onclick="setCompletedFilter('q3')" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q3</button>
+            <button id="cf-q4" onclick="setCompletedFilter('q4')" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q4</button>
+          </div>
+        </div>
+        <div id="completed-history-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Notes & Ideas -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold">Notes &amp; Ideas</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Rascunho livre e cards de ideias soltas — promova qualquer ideia para o Diário de Pesquisa com 1 clique.</p>
+          </div>
+          <button onclick="sendIdeaToDiary(document.getElementById('planner-scratchpad').value)" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Enviar rascunho para o Diário</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <textarea id="planner-scratchpad" rows="5" oninput="saveScratchpad(this.value)" placeholder="Rascunho rápido de equações, ideias de análise, reuniões..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          <div class="space-y-2.5">
+            <form onsubmit="addQuickNote(event)" class="flex items-center gap-1.5">
+              <input id="quick-note-input" type="text" placeholder="Adicionar card de ideia rápida..." class="flex-1 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">+ Ideia</button>
+            </form>
+            <div id="quick-notes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== ABA 3: PAINEL DE PESQUISA (IA) ==================== -->
     <section id="view-dashboard" class="hidden space-y-5">
+      <!-- Perfil de Pesquisa -->
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
+            <h3 class="text-sm sm:text-base font-bold">Perfil de Pesquisa</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Defina seus temas, disciplinas e grupos para a IA alimentar os 5 blocos do seu painel.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="saveResearchProfile()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Salvar Perfil</button>
+            <button id="refresh-all-dashboard-btn" onclick="refreshDashboardWithAI('all')" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Atualizar Painel com IA</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Temas de Interesse</label>
+            <textarea id="profile-interests" rows="2" placeholder="Ex: Interferometria de Intensidade, QGP, Femtoscopia..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Disciplinas que está cursando</label>
+            <textarea id="profile-courses" rows="2" placeholder="Ex: Teoria Quântica de Campos, Mecânica Estatística..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Grupos de Pesquisa</label>
+            <textarea id="profile-groups" rows="2" placeholder="Ex: ALICE / CERN, HadrEx, VERITAS..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <span id="dashboard-last-updated">Última atualização: ainda não gerado</span>
+          <span>Salvo automaticamente neste dispositivo</span>
+        </div>
+      </div>
+
+      <!-- Bloco 1: Artigos dos seus interesses (arXiv Diário) -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>1. Artigos dos seus interesses (arXiv)</h3>
+            <span id="dash-arxiv-daily-status" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="dash-arxiv-auto-toggle" type="checkbox" checked onchange="toggleAutoDailyArxiv(this.checked)" class="rounded text-indigo-600" />
+              <span>Diário</span>
+            </label>
+            <select id="dash-articles-year-filter" onchange="setArticlesYearFilter(this.value)" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+              <option value="current">Somente 2026</option>
+              <option value="last2">2025–2026</option>
+              <option value="all">Qualquer ano</option>
+            </select>
+            <button id="dash-refresh-articles-btn" onclick="refreshDailyArxivArticles(false)" class="px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">Buscar no arXiv agora</button>
+          </div>
+        </div>
+        <div id="dash-block-articles" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Blocos 2 e 3 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>2. Assuntos importantes para a sua área</h3>
+            <button onclick="refreshDashboardWithAI('areaTopics')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+          </div>
+          <div id="dash-block-areaTopics" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span>3. Base &amp; O que Estudar nas Disciplinas</h3>
+            <div class="flex items-center gap-2">
+              <button onclick="openCourseModal()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ Bibliografia &amp; Datas</button>
+              <button onclick="refreshDashboardWithAI('courseTopics')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+            </div>
+          </div>
+          <div id="dash-block-courseTopics" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Blocos 4 e 5 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-500"></span>4. Pós-doc, Doutorado Sanduíche &amp; Prêmios</h3>
+            <button onclick="refreshDashboardWithAI('opportunities')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <a href="https://fapesp.br/oportunidades/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold hover:underline">FAPESP &nearr;</a>
+            <a href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold hover:underline">CAPES / PDSE &nearr;</a>
+            <a href="https://www.gov.br/cnpq/pt-br/acesso-a-informacao/acoes-e-programas/bolsas-e-auxilios" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold hover:underline">CNPq &nearr;</a>
+            <a href="https://euraxess.ec.europa.eu/jobs/search" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold hover:underline">EURAXESS / MSCA &nearr;</a>
+            <a href="https://inspirehep.net/jobs" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold hover:underline">INSPIRE-HEP Jobs &nearr;</a>
+            <a href="https://careers.cern/alljobs" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold hover:underline">CERN Careers &nearr;</a>
+          </div>
+          <div id="dash-block-opportunities" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-950/40 dark:to-indigo-950/40 border border-violet-200 dark:border-violet-800/60 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>5. Curiosidade do dia</h3>
+            <button onclick="refreshDashboardWithAI('curiosity')" class="text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline">Nova</button>
+          </div>
+          <div id="dash-block-curiosity" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- Módulo: Minhas Disciplinas (Provas, Listas, Bibliografia & Cronograma IA) -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">Minhas Disciplinas: Provas, Listas, Bibliografia &amp; Cronograma IA</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Cadastre suas disciplinas com datas de provas/listas e bibliografia para a IA gerar a base necessária e o cronograma de estudos.</p>
+          </div>
+          <button onclick="openCourseModal()" class="px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">+ Cadastrar Disciplina</button>
+        </div>
+        <div id="courses-plan-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: PRÉ-DISCIPLINA & META DE PROFISSÃO ==================== -->
+    <section id="view-tracks" class="hidden space-y-5">
+      <div class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <button id="tracks-sub-precourse" onclick="switchTracksSubtab('precourse')" class="px-4 py-2 rounded-lg text-xs font-semibold">Pré-disciplina (Preparação Semanal)</button>
+        <button id="tracks-sub-career" onclick="switchTracksSubtab('career')" class="px-4 py-2 rounded-lg text-xs font-semibold">Meta de Profissão (Roadmap de Domínio)</button>
+      </div>
+
+      <!-- SUBABA A: PRÉ-DISCIPLINA -->
+      <div id="tracks-panel-precourse" class="space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold">Gerador de Planilha Pré-disciplina</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Informe a disciplina que vai cursar e quando começam as aulas para a IA montar o plano semanal de revisão.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="createBlankPreCourse()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">+ Tabela em branco</button>
+              <button id="btn-gen-precourse-ai" onclick="generatePreCourseWithAI()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Gerar Tabela Pré-disciplina (IA)</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Disciplina Alvo</label>
+              <input id="precourse-name-input" type="text" placeholder="Ex: TQC (Teoria Quântica de Campos)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Início das Aulas</label>
+              <input id="precourse-start-input" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Livros / Contexto Atual (opcional)</label>
+              <input id="precourse-context-input" type="text" placeholder="Ex: Sakurai, Goldstein, Boas, Thomson..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+          <div id="precourse-tabs-bar" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 id="precourse-active-title" class="text-sm font-bold">Nenhum plano de Pré-disciplina criado</h4>
+              <p id="precourse-progress-label" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <div id="precourse-active-actions" class="hidden flex flex-wrap items-center gap-2">
+              <select id="precourse-filter-status" onchange="renderPreCourseTable()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                <option value="all">Todos os status</option>
+                <option value="Não iniciado">Não iniciado</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluído">Concluído</option>
+                <option value="Revisar">Revisar</option>
+              </select>
+              <select id="precourse-filter-type" onchange="renderPreCourseTable()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                <option value="all">Todos os tipos</option>
+              </select>
+              <button onclick="addPreCourseRow()" class="px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">+ Linha</button>
+              <button onclick="exportPreCourseCsv()" class="px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">Exportar CSV</button>
+              <button onclick="deleteActivePreCourse()" class="px-2.5 py-1.5 rounded-full text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold">Excluir</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left text-xs min-w-[1100px]">
+              <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th class="px-2.5 py-2.5 w-24">Semana</th>
+                  <th class="px-2.5 py-2.5 w-52">Tópico</th>
+                  <th class="px-2.5 py-2.5 w-36">Tipo</th>
+                  <th class="px-2.5 py-2.5 w-48">Leitura</th>
+                  <th class="px-2.5 py-2.5 w-32">Status</th>
+                  <th class="px-2.5 py-2.5 w-28">Domínio</th>
+                  <th class="px-2.5 py-2.5 w-32">Última sessão</th>
+                  <th class="px-2.5 py-2.5 w-32">Revisar em</th>
+                  <th class="px-2.5 py-2.5 w-48">Por que agora</th>
+                  <th class="px-2.5 py-2.5 w-44">Dúvidas e notas</th>
+                  <th class="px-2.5 py-2.5 w-20 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="precourse-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBABA B: META DE PROFISSÃO -->
+      <div id="tracks-panel-career" class="hidden space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold">Meta de Profissão (Roadmap de Domínio)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Defina o profissional e o grau que deseja atingir para a IA mapear o que você precisa dominar e a importância de cada tópico.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="saveCareerProfileOnly()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Salvar Meta</button>
+              <button id="btn-gen-career-ai" onclick="generateCareerRoadmapWithAI()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Gerar Roadmap da Profissão (IA)</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tipo de Profissional</label>
+              <input id="career-role-input" type="text" placeholder="Ex: Física de Partículas Experimental + ML/IA" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Grau / Nível Desejado</label>
+              <select id="career-level-select" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="Iniciação Científica / Graduação">Iniciação Científica / Graduação</option>
+                <option value="Mestrado de Excelência">Mestrado de Excelência</option>
+                <option value="Doutorado / Doutorado Sanduíche">Doutorado / Doutorado Sanduíche</option>
+                <option value="Pós-Doc Internacional (CERN / Exterior)">Pós-Doc Internacional (CERN / Exterior)</option>
+                <option value="Pesquisador Sênior / Docente Universitário">Pesquisador Sênior / Docente Universitário</option>
+                <option value="Cientista / Engenheiro Sênior na Indústria (Big Tech / P&D)">Cientista / Engenheiro Sênior na Indústria</option>
+                <option value="Referência Mundial na Área">Referência Mundial na Área</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Contexto / Foco Atual</label>
+              <input id="career-context-input" type="text" placeholder="Ex: Estatística, Machine Learning, ALICE, análise de dados..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold">Matriz de Competências &amp; Importância</h4>
+              <p id="career-progress-label" class="text-xs text-slate-500 dark:text-slate-400">0/0 dominados</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="career-filter-priority" onchange="renderCareerTable()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                <option value="all">Todas prioridades</option>
+                <option value="Alta">Alta</option>
+                <option value="Média">Média</option>
+                <option value="Baixa">Baixa</option>
+              </select>
+              <select id="career-filter-status" onchange="renderCareerTable()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                <option value="all">Todos os status</option>
+                <option value="Não iniciado">Não iniciado</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluído">Concluído</option>
+                <option value="Revisar">Revisar</option>
+              </select>
+              <button onclick="addCareerRow()" class="px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">+ Tópico</button>
+              <button onclick="exportCareerCsv()" class="px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">Exportar CSV</button>
+            </div>
+          </div>
+          <div id="career-area-filters" class="flex flex-wrap items-center gap-1.5"></div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left text-xs min-w-[1050px]">
+              <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] uppercase text-slate-500">
+                <tr>
+                  <th class="px-2.5 py-2.5 w-32">Área</th>
+                  <th class="px-2.5 py-2.5 w-52">Tópico a Dominar</th>
+                  <th class="px-2.5 py-2.5 w-32">Status</th>
+                  <th class="px-2.5 py-2.5 w-32">Última sessão</th>
+                  <th class="px-2.5 py-2.5 w-32">Revisar em</th>
+                  <th class="px-2.5 py-2.5 w-24">Prioridade</th>
+                  <th class="px-2.5 py-2.5 w-56">Importância (Por que dominar)</th>
+                  <th class="px-2.5 py-2.5 w-44">Notas da última sessão</th>
+                  <th class="px-2.5 py-2.5 w-20 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="career-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 5: REFERÊNCIAS .TEX / BIBTEX ==================== -->
+    <section id="view-latex" class="hidden space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">Exportação LaTeX / BibTeX (Overleaf)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Gera automaticamente as referências dos artigos cadastrados no projeto ativo.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="latex-fmt-bib" onclick="setLatexFormat('bib')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold">BibTeX (.bib)</button>
+            <button id="latex-fmt-bibitem" onclick="setLatexFormat('bibitem')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold">\bibitem</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <input id="latex-include-fichamento" type="checkbox" checked class="rounded text-indigo-600" />
+            <span>Incluir fichamentos estruturados no arquivo <code>.tex</code></span>
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="copyLatexPreview()" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Copiar Código</button>
+            <button onclick="downloadBibFile()" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Baixar .bib</button>
+            <button onclick="downloadTexFile()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Baixar .tex</button>
+          </div>
+        </div>
+        <pre id="latex-preview-code" class="p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-[55vh] whitespace-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BARRA INFERIOR MOBILE ==================== -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 pb-safe">
+    <button id="mob-tab-diary" onclick="switchTab('diary')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Diário</button>
+    <button id="mob-tab-today" onclick="switchTab('today')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Hoje</button>
+    <button id="mob-tab-articles" onclick="switchTab('articles')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Artigos</button>
+    <button id="mob-tab-dashboard" onclick="switchTab('dashboard')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Painel</button>
+    <button id="mob-tab-tracks" onclick="switchTab('tracks')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Trilhas</button>
+    <button id="mob-tab-latex" onclick="switchTab('latex')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">.tex</button>
+  </nav>
+
+  <!-- ==================== MODAL: PROJETO ==================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="project-modal-title" class="text-base font-bold">Novo Projeto de Pesquisa</h3>
+        <button onclick="closeModal('project-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
+      </div>
+      <form onsubmit="saveProject(event)" class="p-5 space-y-4">
+        <input type="hidden" id="project-id-input" />
+        <input type="hidden" id="project-color-input" value="#4f46e5" />
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome do Projeto</label>
+          <input id="project-name-input" required type="text" placeholder="Ex: Dissertação — Femtoscopia ALICE" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Descrição</label>
+          <textarea id="project-desc-input" rows="2" placeholder="Objetivo principal deste projeto..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">ID do Database no Notion (opcional)</label>
+          <input id="project-notion-db-input" type="text" placeholder="1a2b3c4d5e6f7890..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1.5">Cor do Projeto</label>
+          <div id="project-colors-picker" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="delete-project-btn" onclick="deleteCurrentProject()" class="hidden px-3 py-2 rounded-full text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Excluir</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('project-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DISCIPLINA ==================== -->
+  <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="course-modal-title" class="text-base font-bold">Cadastrar Disciplina</h3>
+        <button onclick="closeModal('course-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
+      </div>
+      <form onsubmit="saveCourse(event)" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        <input type="hidden" id="course-id-input" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome da Disciplina</label>
+            <input id="course-name-input" required type="text" placeholder="Ex: Teoria Quântica de Campos I" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Horas/semana</label>
+            <input id="course-hours-input" type="text" placeholder="6h/sem" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Datas de Provas e Listas</label>
+          <textarea id="course-dates-input" rows="3" placeholder="Ex: Lista 1: 15/03; P1: 10/04; Lista 2: 02/05; P2: 20/06..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Bibliografia</label>
+          <textarea id="course-bib-input" rows="2" placeholder="Ex: Peskin & Schroeder; Sakurai; Tong Lecture Notes..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Ementa / Tópicos (opcional)</label>
+          <textarea id="course-syllabus-input" rows="2" placeholder="Cole os tópicos da ementa..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('course-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white">Salvar Disciplina</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOVA ENTRADA NO DIÁRIO ==================== -->
+  <div id="entry-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="entry-modal-title" class="text-base font-bold">Nova Entrada no Diário</h3>
+        <button onclick="closeModal('entry-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
+      </div>
+      <form onsubmit="saveEntry(event)" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <input type="hidden" id="entry-id-input" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Projeto</label>
+            <select id="entry-project-select" required class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tags (separadas por vírgula)</label>
+            <input id="entry-tags-input" type="text" placeholder="femtoscopia, ALICE, HBT" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Título</label>
+          <input id="entry-title-input" required type="text" placeholder="Ex: Notas iniciais: Baseline de hadronização" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
           <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nota em Markdown + LaTeX (<code>$E=mc^2$</code> ou <code>$$...$$</code>) <span class="normal-case font-normal text-indigo-500 dark:text-indigo-400">• aceita Ctrl+V de prints/imagens</span></label>
           <textarea id="entry-content-input" rows="5" placeholder="Escreva suas observações, equações e próximos passos... (pode dar Ctrl+V de uma imagem/print aqui!)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono"></textarea>
         </div>
@@ -340,7 +909,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="text-xs font-bold text-indigo-900 dark:text-indigo-200">Prints &amp; Imagens (Ctrl + V)</span>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Cole prints de erros, gráficos ou resultados com <strong>Ctrl+V</strong> em qualquer lugar desta janela.</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Cole prints de erros, gráficos ou resultados com <strong>Ctrl+V</strong> em qualquer lugar desta janela (100% local, sem enviar à IA).</p>
             </div>
             <label class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer shrink-0">
               <span>+ Anexar Print</span>
@@ -675,6 +1244,15 @@
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Instalar no Celular / Tablet</h3>
         <button onclick="closeModal('pwa-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-600 dark:text-slate-300">
+        <p><strong>Android (Chrome):</strong> toque nos 3 pontinhos (&#8942;) no canto superior direito e escolha <strong>Instalar aplicativo</strong>.</p>
+        <p><strong>iPhone / iPad (Safari):</strong> toque no ícone de <strong>Compartilhar</strong> e selecione <strong>Adicionar à Tela de Início</strong>.</p>
+        <p><strong>PC (Chrome / Edge):</strong> clique no ícone de instalação no canto direito da barra de endereço.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: LIGHTBOX DE IMAGEM ==================== -->
   <div id="image-lightbox-modal" onclick="closeModal('image-lightbox-modal')" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm cursor-zoom-out">
     <div onclick="event.stopPropagation()" class="relative max-w-5xl max-h-[90vh] flex flex-col items-center gap-3">
@@ -1775,6 +2353,8 @@
     }
 
     async function handleEntryPasteEvent(e) {
+      const modal = document.getElementById('entry-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
       const items = e.clipboardData?.items;
       if (!items) return;
       const imageFiles = [];
@@ -4248,8 +4828,8 @@ Retorne APENAS um JSON válido em português no formato exato:
       setLatexFormat('bib');
       clearGlobalSearch();
       switchTab('diary');
-      // Suporte a Ctrl+V de prints/imagens dentro do modal de Nova Entrada
-      document.getElementById('entry-modal')?.addEventListener('paste', handleEntryPasteEvent);
+      // Suporte a Ctrl+V de prints/imagens enquanto o modal de Nova Entrada estiver aberto
+      document.addEventListener('paste', handleEntryPasteEvent);
       // Verificação diária automática de novos artigos no arXiv (1x por dia)
       setTimeout(checkDailyArxivUpdate, 1500);
     });
