@@ -4240,22 +4240,38 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
         const tbl = bodyEl.querySelector('table');
         innerEl.style.width = (tbl ? tbl.scrollWidth : bodyEl.scrollWidth) + 'px';
       };
-      updateWidth();
+      requestAnimationFrame(updateWidth);
 
       if (!topEl.dataset.syncBound) {
-        let locking = false;
+        let activeSource = null;
+        let releaseTimer = null;
+
+        const lockSource = (src) => {
+          activeSource = src;
+          clearTimeout(releaseTimer);
+          releaseTimer = setTimeout(() => { activeSource = null; }, 120);
+        };
+
         topEl.addEventListener('scroll', () => {
-          if (locking) return;
-          locking = true;
-          bodyEl.scrollLeft = topEl.scrollLeft;
-          locking = false;
-        });
+          if (activeSource === 'body') return;
+          lockSource('top');
+          const topMax = topEl.scrollWidth - topEl.clientWidth;
+          const bodyMax = bodyEl.scrollWidth - bodyEl.clientWidth;
+          if (topMax > 0 && bodyMax > 0) {
+            bodyEl.scrollLeft = Math.round((topEl.scrollLeft / topMax) * bodyMax);
+          }
+        }, { passive: true });
+
         bodyEl.addEventListener('scroll', () => {
-          if (locking) return;
-          locking = true;
-          topEl.scrollLeft = bodyEl.scrollLeft;
-          locking = false;
-        });
+          if (activeSource === 'top') return;
+          lockSource('body');
+          const topMax = topEl.scrollWidth - topEl.clientWidth;
+          const bodyMax = bodyEl.scrollWidth - bodyEl.clientWidth;
+          if (topMax > 0 && bodyMax > 0) {
+            topEl.scrollLeft = Math.round((bodyEl.scrollLeft / bodyMax) * topMax);
+          }
+        }, { passive: true });
+
         topEl.dataset.syncBound = '1';
       }
     }
@@ -4263,7 +4279,9 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     function nudgeTableScroll(bodyId, delta) {
       const bodyEl = document.getElementById(bodyId);
       if (!bodyEl) return;
-      bodyEl.scrollBy({ left: delta, behavior: 'smooth' });
+      const maxScroll = Math.max(0, bodyEl.scrollWidth - bodyEl.clientWidth);
+      const target = Math.max(0, Math.min(maxScroll, bodyEl.scrollLeft + delta));
+      bodyEl.scrollTo({ left: target, behavior: 'smooth' });
     }
 
     function syncDueReviewsToMatrixQ1(silent = true) {
