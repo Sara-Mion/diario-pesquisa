@@ -331,661 +331,23 @@
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Perfil de Pesquisa</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Defina seus temas, disciplinas e grupos para a IA alimentar os 5 blocos do seu painel.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="saveResearchProfile()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">Salvar Perfil</button>
-            <button id="refresh-all-dashboard-btn" onclick="refreshDashboardWithAI('all')" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5">
-              <span>Atualizar Painel com IA</span>
-            </button>
-          </div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nota em Markdown + LaTeX (<code>$E=mc^2$</code> ou <code>$$...$$</code>) <span class="normal-case font-normal text-indigo-500 dark:text-indigo-400">• aceita Ctrl+V de prints/imagens</span></label>
+          <textarea id="entry-content-input" rows="5" placeholder="Escreva suas observações, equações e próximos passos... (pode dar Ctrl+V de uma imagem/print aqui!)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono"></textarea>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Temas de Interesse</label>
-            <textarea id="profile-interests" rows="2" placeholder="Ex: Femtoscopia, Heavy-Flavour, QGP, SII..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Disciplinas (cursando ou que irá cursar)</label>
-            <textarea id="profile-courses" rows="2" placeholder="Ex: TQC, Mecânica Quântica, Estatística..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Grupos de Pesquisa</label>
-            <textarea id="profile-groups" rows="2" placeholder="Ex: ALICE / CERN, HadrEx, VERITAS..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
-          <span id="dashboard-last-updated">Última atualização: ainda não gerado</span>
-          <span>Salvo automaticamente neste dispositivo</span>
-        </div>
-      </div>
-
-      <!-- 5 Cartões do Painel -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span><h4 class="text-sm font-bold">1. Artigos dos seus interesses</h4></div>
-            <div class="flex items-center gap-2">
-              <select id="dash-articles-year-filter" onchange="setArticlesYearFilter(this.value)" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
-                <option value="current">Somente 2026</option>
-                <option value="last2">2025–2026</option>
-                <option value="all">Qualquer ano</option>
-              </select>
-              <button onclick="refreshDashboardWithAI('articles')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
-            </div>
-          </div>
-          <div id="dash-block-articles" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-        </div>
-
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><h4 class="text-sm font-bold">2. Assuntos importantes para a sua área</h4></div>
-            <button onclick="refreshDashboardWithAI('areaTopics')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
-          </div>
-          <div id="dash-block-areaTopics" class="space-y-2 text-xs"></div>
-        </div>
-
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><h4 class="text-sm font-bold">3. Base &amp; O que Estudar nas Disciplinas</h4></div>
-            <div class="flex items-center gap-2.5">
-              <button onclick="openCourseModal()" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline">+ Bibliografia &amp; Datas</button>
-              <button onclick="refreshDashboardWithAI('courseTopics')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
-            </div>
-          </div>
-          <div id="dash-block-courseTopics" class="space-y-2 text-xs"></div>
-        </div>
-
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span><h4 class="text-sm font-bold">4. Pós-doc, Doutorado Sanduíche &amp; Prêmios</h4></div>
-            <button onclick="refreshDashboardWithAI('opportunities')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
-          </div>
-          <!-- Índice Rápido Clicável de Portais Oficiais -->
-          <div class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-slate-100 dark:border-slate-800">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Portais:</span>
-            <a href="https://fapesp.br/oportunidades/" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">FAPESP &nearr;</a>
-            <a href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-de-doutorado-sanduiche-no-exterior-pdse" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">CAPES/PDSE &nearr;</a>
-            <a href="https://www.gov.br/cnpq/pt-br/acesso-a-informacao/acoes-e-programas/bolsas-e-auxilios" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">CNPq &nearr;</a>
-            <a href="https://euraxess.ec.europa.eu/jobs/search" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">EURAXESS / MSCA &nearr;</a>
-            <a href="https://inspirehep.net/jobs" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">INSPIRE-HEP Jobs &nearr;</a>
-            <a href="https://careers.cern/" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 text-[10px] font-semibold hover:underline">CERN Careers &nearr;</a>
-          </div>
-          <div id="dash-block-opportunities" class="space-y-2 text-xs"></div>
-        </div>
-
-        <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-indigo-950/40 dark:to-violet-950/30 border border-indigo-200/80 dark:border-indigo-800/60 p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span><h4 class="text-sm font-bold text-indigo-950 dark:text-indigo-100">5. Curiosidade do Dia (Ciência em Geral)</h4></div>
-            <button onclick="refreshDashboardWithAI('curiosity')" class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:underline">Atualizar bloco</button>
-          </div>
-          <div id="dash-block-curiosity" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
-        </div>
-      </div>
-
-      <!-- PLANO DE ESTUDOS POR DISCIPLINA (PROVAS, LISTAS, BIBLIOGRAFIA & CRONOGRAMA IA) -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Minhas Disciplinas: Provas, Listas, Bibliografia &amp; Cronograma IA</h3>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cadastre cada disciplina com ementa, bibliografia e datas de provas/listas para a IA montar o que estudar, a base necessária e quando revisar.</p>
-          </div>
-          <button onclick="openCourseModal()" class="px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs">+ Cadastrar Disciplina</button>
-        </div>
-        <div id="courses-plan-list" class="space-y-4"></div>
-      </div>
-    </section>
-
-    <!-- ==================== ABA 4: REFERÊNCIAS .TEX / BIBTEX ==================== -->
-    <section id="view-latex" class="hidden space-y-4">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-base font-bold">Exportação LaTeX / Overleaf</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Gere <code>referencias.bib</code> ou documento <code>.tex</code> filtrado pelo projeto atual.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="setLatexFormat('bib')" id="latex-fmt-bib" class="px-3.5 py-1.5 rounded-full text-xs font-semibold">BibTeX (.bib)</button>
-            <button onclick="setLatexFormat('bibitem')" id="latex-fmt-bibitem" class="px-3.5 py-1.5 rounded-full text-xs font-semibold">\bibitem (.tex)</button>
-          </div>
-        </div>
-
-        <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-          <input id="latex-include-fichamento" type="checkbox" checked onchange="renderLatexView()" class="rounded text-indigo-600" />
-          <span>Incluir fichamentos completos no download <code>referencias_e_fichamentos.tex</code></span>
-        </label>
-
-        <pre id="latex-preview-code" class="p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-96 whitespace-pre"></pre>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="copyLatexPreview()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Copiar Código</button>
-          <button onclick="downloadBibFile()" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Baixar referencias.bib</button>
-          <button onclick="downloadTexFile()" class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Baixar referencias_e_fichamentos.tex</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== ABA 5: HOJE & PRIORIDADES ==================== -->
-    <section id="view-today" class="hidden space-y-5">
-      <!-- Topo: Agenda de Hoje + Tasks (Today & Tomorrow) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-        <!-- 2. AGENDA DE HOJE (GOOGLE AGENDA + COMPROMISSOS MANUAIS) -->
-        <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4">
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Agenda de Hoje</h3>
-                </div>
-                <p id="today-date-label" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 capitalize"></p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button id="btn-connect-gcal" onclick="connectGoogleDrive()" class="px-3 py-1.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold transition-colors">Conectar Google Agenda</button>
-                <button id="btn-refresh-gcal" onclick="fetchGoogleCalendarToday()" class="hidden px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[11px] font-semibold transition-colors">Atualizar Agenda</button>
-              </div>
-            </div>
-
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-[11px] text-slate-500 dark:text-slate-400">
-              Reutiliza o mesmo <strong>Google OAuth Client ID</strong> das Configurações. Ative a <strong>Google Calendar API</strong> no mesmo projeto do Google Cloud.
-            </div>
-
-            <!-- Lista Cronológica de Eventos -->
-            <div id="today-agenda-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-          </div>
-
-          <!-- Adicionar Compromisso Manual Local -->
-          <form onsubmit="addManualEvent(event)" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Adicionar compromisso local</div>
-            <div class="grid grid-cols-3 gap-2">
-              <input id="manual-event-start" type="time" required class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
-              <input id="manual-event-end" type="time" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
-              <input id="manual-event-location" type="text" placeholder="Local / Link" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
-            </div>
-            <div class="flex items-center gap-2">
-              <input id="manual-event-title" type="text" required placeholder="Título do compromisso..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500" />
-              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90">+ Add</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- 3 & 4. TASKS FOR TODAY + TASKS FOR TOMORROW -->
-        <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-5">
-
-          <!-- 3. TASKS FOR TODAY -->
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Tasks for Today</h3>
-                </div>
-                <span id="tasks-today-counter" class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">0/0</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div id="tasks-today-progress" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width:0%"></div>
-              </div>
-              <div id="tasks-today-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-            </div>
-
-            <form onsubmit="addDayTask(event, 'today')" class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <input id="tasks-today-input" type="text" required placeholder="Nova tarefa para hoje..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+</button>
-            </form>
-          </div>
-
-          <!-- 4. TASKS FOR TOMORROW -->
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
-                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Tasks for Tomorrow</h3>
-                </div>
-                <span id="tasks-tomorrow-counter" class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-[11px] font-bold">0</span>
-              </div>
-              <div id="tasks-tomorrow-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-            </div>
-
-            <form onsubmit="addDayTask(event, 'tomorrow')" class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <input id="tasks-tomorrow-input" type="text" required placeholder="Planejar para amanhã..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-violet-500" />
-              <button type="submit" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">+</button>
-            </form>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- 1. MATRIZ DE PRIORIDADE (EISENHOWER) -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Matriz de Prioridade (Eisenhower)</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Organize suas demandas de pesquisa por urgência e importância. Pressione Enter para adicionar.</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Q1 -->
-          <div class="rounded-2xl bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200/80 dark:border-rose-900/60 p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-200 text-[11px] font-bold">Q1 • Fazer Agora</span>
-                <span class="text-[11px] font-medium text-rose-600/80 dark:text-rose-300/80">Urgente &amp; Importante</span>
-              </div>
-              <div id="matrix-list-q1" class="space-y-1.5"></div>
-            </div>
-            <form onsubmit="addMatrixItem(event, 'q1')" class="flex items-center gap-1.5">
-              <input id="matrix-input-q1" type="text" required placeholder="Adicionar em Q1 + Enter..." class="flex-1 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-rose-200 dark:border-rose-900/60 text-xs focus:outline-none focus:border-rose-500" />
-              <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">+</button>
-            </form>
-          </div>
-
-          <!-- Q2 -->
-          <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200/80 dark:border-indigo-900/60 p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 text-[11px] font-bold">Q2 • Agendar</span>
-                <span class="text-[11px] font-medium text-indigo-600/80 dark:text-indigo-300/80">Importante &amp; Não Urgente</span>
-              </div>
-              <div id="matrix-list-q2" class="space-y-1.5"></div>
-            </div>
-            <form onsubmit="addMatrixItem(event, 'q2')" class="flex items-center gap-1.5">
-              <input id="matrix-input-q2" type="text" required placeholder="Adicionar em Q2 + Enter..." class="flex-1 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-indigo-200 dark:border-indigo-900/60 text-xs focus:outline-none focus:border-indigo-500" />
-              <button type="submit" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+</button>
-            </form>
-          </div>
-
-          <!-- Q3 -->
-          <div class="rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/60 p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 text-[11px] font-bold">Q3 • Delegar / Rápido</span>
-                <span class="text-[11px] font-medium text-amber-700/80 dark:text-amber-300/80">Urgente &amp; Não Importante</span>
-              </div>
-              <div id="matrix-list-q3" class="space-y-1.5"></div>
-            </div>
-            <form onsubmit="addMatrixItem(event, 'q3')" class="flex items-center gap-1.5">
-              <input id="matrix-input-q3" type="text" required placeholder="Adicionar em Q3 + Enter..." class="flex-1 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-amber-200 dark:border-amber-900/60 text-xs focus:outline-none focus:border-amber-500" />
-              <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">+</button>
-            </form>
-          </div>
-
-          <!-- Q4 -->
-          <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/80 p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold">Q4 • Eliminar / Depois</span>
-                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Nem Urgente nem Importante</span>
-              </div>
-              <div id="matrix-list-q4" class="space-y-1.5"></div>
-            </div>
-            <form onsubmit="addMatrixItem(event, 'q4')" class="flex items-center gap-1.5">
-              <input id="matrix-input-q4" type="text" required placeholder="Adicionar em Q4 + Enter..." class="flex-1 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-slate-500" />
-              <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold">+</button>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <!-- HISTÓRICO DE CONCLUÍDOS POR TIPO E DATA -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Histórico de Concluídos</h3>
-              <span id="completed-total-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">0</span>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Acompanhe tudo o que você marcou como concluído em cada lista e quadrante, com data e hora.</p>
-          </div>
-        </div>
-        <div id="completed-filter-bar" class="flex flex-wrap items-center gap-1.5">
-          <button onclick="setCompletedFilter('all')" id="cf-all" class="px-3 py-1 rounded-full text-[11px] font-semibold">Todos</button>
-          <button onclick="setCompletedFilter('today')" id="cf-today" class="px-3 py-1 rounded-full text-[11px] font-semibold">Tasks Today</button>
-          <button onclick="setCompletedFilter('tomorrow')" id="cf-tomorrow" class="px-3 py-1 rounded-full text-[11px] font-semibold">Tasks Tomorrow</button>
-          <button onclick="setCompletedFilter('q1')" id="cf-q1" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q1 Fazer Agora</button>
-          <button onclick="setCompletedFilter('q2')" id="cf-q2" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q2 Agendar</button>
-          <button onclick="setCompletedFilter('q3')" id="cf-q3" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q3 Delegar</button>
-          <button onclick="setCompletedFilter('q4')" id="cf-q4" class="px-3 py-1 rounded-full text-[11px] font-semibold">Q4 Eliminar</button>
-        </div>
-        <div id="completed-history-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- 5. NOTES & IDEAS -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Notes &amp; Ideas</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Rascunho livre e cards de ideias soltas — promova qualquer ideia para o Diário de Pesquisa com 1 clique.</p>
-          </div>
-          <button onclick="sendIdeaToDiary(document.getElementById('planner-scratchpad').value)" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">Enviar rascunho para o Diário</button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <!-- Rascunho Livre Auto-salvo -->
-          <div class="lg:col-span-5 space-y-1.5">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Rascunho Rápido (salvo automaticamente)</label>
-            <textarea id="planner-scratchpad" oninput="saveScratchpad(this.value)" rows="6" placeholder="Anote pensamentos rápidos, fórmulas soltas, lembretes de reunião..." class="w-full p-3.5 rounded-xl bg-amber-50/50 dark:bg-slate-800/80 border border-amber-200/70 dark:border-slate-700 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-indigo-500 resize-y"></textarea>
-          </div>
-
-          <!-- Cards / Post-its de Ideias -->
-          <div class="lg:col-span-7 space-y-3">
-            <form onsubmit="addQuickNote(event)" class="flex items-center gap-2">
-              <input id="quick-note-input" type="text" required placeholder="Capturar uma ideia rápida em card..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">+ Card</button>
-            </form>
-            <div id="quick-notes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== ABA 6: PRÉ-DISCIPLINA & META DE PROFISSÃO ==================== -->
-    <section id="view-tracks" class="hidden space-y-5">
-      <!-- Sub-navegação interna -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <button onclick="switchTracksSubtab('precourse')" id="tracks-sub-precourse" class="px-4 py-2 rounded-lg text-xs font-semibold transition-all">1. Pré-disciplina (Preparação Semanal)</button>
-          <button onclick="switchTracksSubtab('career')" id="tracks-sub-career" class="px-4 py-2 rounded-lg text-xs font-semibold transition-all">2. Meta de Profissão (Roadmap)</button>
-        </div>
-        <span class="text-[11px] text-slate-500 dark:text-slate-400">Edite qualquer célula diretamente — salvo automaticamente e sincronizado com o Drive.</span>
-      </div>
-
-      <!-- ===== SUB-ABA 1: PRÉ-DISCIPLINA ===== -->
-      <div id="tracks-panel-precourse" class="space-y-4">
-        <!-- Card criador / gerador IA -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <!-- Prints & Imagens (Ctrl+V) -->
+        <div id="entry-images-section" class="p-3.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-dashed border-indigo-300/80 dark:border-indigo-800/70 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Preparação Pré-disciplina (Estilo Planilha)</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Informe a disciplina que vai cursar e quando começam as aulas para a IA montar o plano semanal de revisão e leitura.</p>
+              <span class="text-xs font-bold text-indigo-900 dark:text-indigo-200">Prints &amp; Imagens (Ctrl + V)</span>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Cole prints de erros, gráficos ou resultados com <strong>Ctrl+V</strong> em qualquer lugar desta janela.</p>
             </div>
-            <div id="precourse-tabs-bar" class="flex flex-wrap items-center gap-1.5"></div>
+            <label class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer shrink-0">
+              <span>+ Anexar Print</span>
+              <input id="entry-images-input" type="file" accept="image/*" multiple onchange="handleEntryImagePicker(event)" class="hidden" />
+            </label>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div class="md:col-span-5">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Disciplina alvo</label>
-              <input id="precourse-name-input" type="text" placeholder="Ex: Teoria Quântica de Campos (TQC)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Início das aulas</label>
-              <input id="precourse-start-input" type="date" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
-            </div>
-            <div class="md:col-span-4">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Livros / Nível atual (opcional)</label>
-              <input id="precourse-context-input" type="text" placeholder="Ex: Sakurai, Goldstein, Thomson; base de graduação" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-gen-precourse-ai" onclick="generatePreCourseWithAI()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs">Gerar Tabela Pré-disciplina (IA)</button>
-              <button onclick="createBlankPreCourse()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">+ Criar Tabela Vazia</button>
-            </div>
-            <div id="precourse-active-actions" class="hidden flex flex-wrap items-center gap-2">
-              <button onclick="addPreCourseRow()" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Linha</button>
-              <button onclick="exportPreCourseCsv()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">Exportar CSV</button>
-              <button onclick="deleteActivePreCourse()" class="px-3 py-1.5 rounded-full text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] font-semibold">Excluir Plano</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tabela Interativa Pré-disciplina -->
-        <div id="precourse-table-wrapper" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-          <div id="precourse-table-header" class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
-            <div>
-              <h4 id="precourse-active-title" class="text-sm font-bold text-slate-900 dark:text-white">Nenhum plano selecionado</h4>
-              <p id="precourse-progress-label" class="text-[11px] text-slate-500 dark:text-slate-400">Crie ou gere um plano acima para começar.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="precourse-filter-status" onchange="renderPreCourseTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
-                <option value="all">Todos os status</option>
-                <option value="Não iniciado">Não iniciado</option>
-                <option value="Em andamento">Em andamento</option>
-                <option value="Concluído">Concluído</option>
-                <option value="Revisar">Revisar</option>
-              </select>
-              <select id="precourse-filter-type" onchange="renderPreCourseTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
-                <option value="all">Todos os tipos</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1100px] text-xs">
-              <thead>
-                <tr class="bg-slate-100/90 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
-                  <th class="px-3 py-2.5 w-28">Semana</th>
-                  <th class="px-3 py-2.5 min-w-[200px]">Tópico</th>
-                  <th class="px-3 py-2.5 w-36">Tipo</th>
-                  <th class="px-3 py-2.5 min-w-[180px]">Leitura</th>
-                  <th class="px-3 py-2.5 w-32">Status</th>
-                  <th class="px-3 py-2.5 w-32">Domínio</th>
-                  <th class="px-3 py-2.5 w-32">Última sessão</th>
-                  <th class="px-3 py-2.5 w-32">Revisar em</th>
-                  <th class="px-3 py-2.5 min-w-[180px]">Por que agora</th>
-                  <th class="px-3 py-2.5 min-w-[160px]">Dúvidas e notas</th>
-                  <th class="px-3 py-2.5 w-20 text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="precourse-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===== SUB-ABA 2: META DE PROFISSÃO ===== -->
-      <div id="tracks-panel-career" class="hidden space-y-4">
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Meta de Profissão — Matriz de Domínio</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Defina qual profissional você quer se tornar e o grau desejado para a IA mapear tudo o que você precisa dominar, a prioridade e a importância de cada tópico.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="addCareerRow()" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Tópico</button>
-              <button onclick="exportCareerCsv()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">Exportar CSV</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div class="md:col-span-5">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Tipo de Profissional que quero ser</label>
-              <input id="career-role-input" type="text" placeholder="Ex: Físico Experimental de Altas Energias &amp; ML / Cientista de Dados" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Grau / Nível desejado</label>
-              <select id="career-level-select" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500">
-                <option value="Iniciação Científica / Graduação Avançada">Iniciação Científica / Graduação</option>
-                <option value="Mestrado de Alto Nível">Mestrado de Alto Nível</option>
-                <option value="Doutorado / Pesquisador Júnior">Doutorado / Pesquisador Júnior</option>
-                <option value="Pós-Doc Internacional (CERN / Exterior)" selected>Pós-Doc Internacional (CERN / Exterior)</option>
-                <option value="Pesquisador Sênior / Professor Universitário">Pesquisador Sênior / Professor</option>
-                <option value="Especialista / Sênior na Indústria (Tech / P&amp;D)">Especialista / Sênior na Indústria</option>
-                <option value="Referência Mundial / Staff / Principal">Referência Mundial / Staff</option>
-              </select>
-            </div>
-            <div class="md:col-span-4">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Foco / Áreas específicas (opcional)</label>
-              <input id="career-context-input" type="text" placeholder="Ex: ALICE/CERN, Estatística, ML, GNNs, SBI, Python/C++" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-gen-career-ai" onclick="generateCareerRoadmapWithAI()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs">Gerar Roadmap da Profissão (IA)</button>
-              <button onclick="saveCareerProfileOnly()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Salvar Meta</button>
-            </div>
-            <span id="career-progress-label" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">0 tópicos mapeados</span>
-          </div>
-        </div>
-
-        <!-- Tabela Interativa Meta de Profissão -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
-          <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
-            <div id="career-area-filters" class="flex flex-wrap items-center gap-1.5"></div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="career-filter-priority" onchange="renderCareerTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
-                <option value="all">Todas prioridades</option>
-                <option value="Alta">Prioridade Alta</option>
-                <option value="Média">Prioridade Média</option>
-                <option value="Baixa">Prioridade Baixa</option>
-              </select>
-              <select id="career-filter-status" onchange="renderCareerTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
-                <option value="all">Todos os status</option>
-                <option value="Não iniciado">Não iniciado</option>
-                <option value="Em andamento">Em andamento</option>
-                <option value="Concluído">Concluído</option>
-                <option value="Revisar">Revisar</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1050px] text-xs">
-              <thead>
-                <tr class="bg-slate-100/90 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
-                  <th class="px-3 py-2.5 w-36">Área</th>
-                  <th class="px-3 py-2.5 min-w-[200px]">Tópico a Dominar</th>
-                  <th class="px-3 py-2.5 w-32">Status</th>
-                  <th class="px-3 py-2.5 w-32">Última sessão</th>
-                  <th class="px-3 py-2.5 w-32">Revisar em</th>
-                  <th class="px-3 py-2.5 w-28">Prioridade</th>
-                  <th class="px-3 py-2.5 min-w-[220px]">Importância (Por que dominar)</th>
-                  <th class="px-3 py-2.5 min-w-[170px]">Notas da última sessão</th>
-                  <th class="px-3 py-2.5 w-20 text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="career-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== BARRA INFERIOR MOBILE (PWA) ==================== -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 pb-safe">
-    <button onclick="switchTab('diary')" id="mob-tab-diary" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Diário</span></button>
-    <button onclick="switchTab('today')" id="mob-tab-today" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Hoje</span></button>
-    <button onclick="switchTab('articles')" id="mob-tab-articles" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Artigos</span></button>
-    <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Painel</span></button>
-    <button onclick="switchTab('tracks')" id="mob-tab-tracks" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Trilhas</span></button>
-    <button onclick="switchTab('latex')" id="mob-tab-latex" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>.tex</span></button>
-  </nav>
-
-  <!-- ==================== MODAL: PROJETO ==================== -->
-  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="project-modal-title" class="text-base font-bold">Novo Projeto de Pesquisa</h3>
-        <button onclick="closeModal('project-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
-      </div>
-      <form onsubmit="saveProject(event)" class="p-5 space-y-4">
-        <input type="hidden" id="project-id-input" />
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome do Projeto</label>
-          <input id="project-name-input" required type="text" placeholder="Ex: Femtoscopia &amp; Correlações de Intensidade" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Descrição Curta</label>
-          <textarea id="project-desc-input" rows="2" placeholder="Objetivo principal ou linha de pesquisa..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">ID do Database no Notion <span class="font-normal normal-case text-slate-400">(opcional)</span></label>
-          <input id="project-notion-db-input" type="text" placeholder="Ex: 1a2b3c4d5e6f7890abcdef1234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1.5">Cor do Marcador</label>
-          <input type="hidden" id="project-color-input" value="#4f46e5" />
-          <div id="project-colors-picker" class="flex items-center gap-2 flex-wrap"></div>
-        </div>
-        <div class="flex items-center justify-between pt-2">
-          <button id="delete-project-btn" type="button" onclick="deleteCurrentProject()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Excluir Projeto</button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeModal('project-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Salvar</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: DISCIPLINA & CRONOGRAMA ==================== -->
-  <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <h3 id="course-modal-title" class="text-base font-bold">Cadastrar Disciplina</h3>
-        <button onclick="closeModal('course-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
-      </div>
-      <form onsubmit="saveCourse(event)" class="flex-1 overflow-y-auto p-5 space-y-3.5">
-        <input type="hidden" id="course-id-input" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome da Disciplina</label>
-            <input id="course-name-input" required type="text" placeholder="Ex: Teoria Quântica de Campos I (TQC)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Horas / Semana</label>
-            <input id="course-hours-input" type="text" placeholder="Ex: 6h/sem" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Datas de Provas e Entregas de Listas</label>
-          <textarea id="course-dates-input" rows="3" placeholder="Ex:&#10;- Lista 1: 12/03&#10;- Prova 1 (P1): 26/03&#10;- Lista 2: 20/04&#10;- Prova 2 (P2): 15/05" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Bibliografia (Livros, Capítulos e Notas)</label>
-          <textarea id="course-bib-input" rows="2" placeholder="Ex: Peskin &amp; Schroeder (cap. 1–5), Tong (QFT notes), Sakurai (cap. 1–3)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500"></textarea>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Ementa / Tópicos Cobrados</label>
-          <textarea id="course-syllabus-input" rows="3" placeholder="Ex: Quantização canônica, campo de Klein-Gordon, Dirac, teoria de perturbação, diagramas de Feynman..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500"></textarea>
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('course-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white">Salvar Disciplina</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: ENTRADA DO DIÁRIO ==================== -->
-  <div id="entry-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <h3 id="entry-modal-title" class="text-base font-bold">Nova Entrada no Diário</h3>
-        <button onclick="closeModal('entry-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
-      </div>
-      <form onsubmit="saveEntry(event)" class="flex-1 overflow-y-auto p-5 space-y-4">
-        <input type="hidden" id="entry-id-input" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Projeto</label>
-            <select id="entry-project-select" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tags (separadas por vírgula)</label>
-            <input id="entry-tags-input" type="text" placeholder="femtoscopia, ALICE, HBT" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Título</label>
-          <input id="entry-title-input" required type="text" placeholder="Ex: Notas iniciais: Baseline de hadronização" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nota em Markdown + LaTeX (<code>$E=mc^2$</code> ou <code>$$...$$</code>)</label>
-          <textarea id="entry-content-input" rows="5" placeholder="Escreva suas observações, equações e próximos passos..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono"></textarea>
+          <div id="entry-images-preview" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- Gravação de Voz + Transcrição IA -->
@@ -1313,12 +675,12 @@
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <h3 class="text-base font-bold">Instalar no Celular / Tablet</h3>
         <button onclick="closeModal('pwa-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
-      </div>
-      <div class="p-5 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        <p><strong>Android (Chrome / Samsung Internet):</strong> toque no menu (&vellip;) e selecione <em>Instalar aplicativo</em>.</p>
-        <p><strong>iPhone / iPad (Safari):</strong> toque em <em>Compartilhar</em> e depois em <em>Adicionar à Tela de Início</em>.</p>
-        <p class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"><strong>Dica:</strong> renomeie este arquivo para <code>index.html</code> e hospede gratuitamente no <strong>Netlify Drop</strong> ou <strong>GitHub Pages</strong> para ativar HTTPS, microfone, Google Drive e instalação PWA.</p>
-      </div>
+  <!-- ==================== MODAL: LIGHTBOX DE IMAGEM ==================== -->
+  <div id="image-lightbox-modal" onclick="closeModal('image-lightbox-modal')" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm cursor-zoom-out">
+    <div onclick="event.stopPropagation()" class="relative max-w-5xl max-h-[90vh] flex flex-col items-center gap-3">
+      <button onclick="closeModal('image-lightbox-modal')" class="self-end px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">Fechar &times;</button>
+      <img id="lightbox-img" src="" alt="Visualização ampliada" class="max-w-full max-h-[78vh] rounded-xl shadow-2xl object-contain border border-white/15 bg-slate-900" />
+      <p id="lightbox-caption" class="text-xs sm:text-sm text-slate-200 text-center max-w-2xl"></p>
     </div>
   </div>
 
@@ -1364,7 +726,18 @@
       tracksSubtab: 'precourse',
       careerAreaFilter: 'all',
       researchProfile: { interests: '', courses: '', groups: '' },
-      dashboardData: { updatedAt: null, articles: [], areaTopics: [], courseTopics: [], opportunities: [], curiosity: '', curiosityTopic: '' },
+      dashboardData: {
+        updatedAt: null,
+        lastDailyArxivDate: null,
+        autoDailyArxiv: true,
+        seenArticleUrls: [],
+        articles: [],
+        areaTopics: [],
+        courseTopics: [],
+        opportunities: [],
+        curiosity: '',
+        curiosityTopic: ''
+      },
       plannerData: {
         matrix: { q1: [], q2: [], q3: [], q4: [] },
         manualEvents: [],
@@ -1398,6 +771,7 @@
       isRecording: false,
       tempVoiceBlobUrl: null,
       tempEntryFileMeta: null,
+      tempEntryImages: [],
       tempArticleDrivePdf: null,
       sessionAudioUrls: {},
       deferredPwaPrompt: null,
@@ -2358,6 +1732,137 @@
     // =========================================================================
     // 9. DIÁRIO DE PESQUISA (TEXTO, VOZ E PDF/IMAGEM)
     // =========================================================================
+    function compressImageToDataUrl(fileOrBlob, maxDim = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Falha ao ler imagem.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagem inválida.'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(fileOrBlob);
+      });
+    }
+
+    async function addImageBlobToEntry(blob, defaultCaption = '') {
+      try {
+        const dataUrl = await compressImageToDataUrl(blob);
+        state.tempEntryImages.push({
+          id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          dataUrl,
+          caption: defaultCaption
+        });
+        renderEntryModalImages();
+        showToast('Imagem adicionada à entrada!', 'success');
+      } catch (err) {
+        showToast('Não foi possível processar a imagem: ' + err.message, 'error');
+      }
+    }
+
+    async function handleEntryPasteEvent(e) {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const imageFiles = [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) imageFiles.push(file);
+        }
+      }
+      if (!imageFiles.length) return;
+      e.preventDefault();
+      for (const file of imageFiles) {
+        await addImageBlobToEntry(file, '');
+      }
+    }
+
+    async function handleEntryImagePicker(e) {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        if (file.type && file.type.startsWith('image/')) {
+          await addImageBlobToEntry(file, file.name.replace(/\.[^.]+$/, ''));
+        }
+      }
+      e.target.value = '';
+    }
+
+    function updateTempEntryImageCaption(idx, val) {
+      if (state.tempEntryImages[idx]) {
+        state.tempEntryImages[idx].caption = val;
+      }
+    }
+
+    function removeTempEntryImage(idx) {
+      state.tempEntryImages.splice(idx, 1);
+      renderEntryModalImages();
+    }
+
+    async function analyzeTempEntryImageWithAI(idx) {
+      const item = state.tempEntryImages[idx];
+      if (!item?.dataUrl) return;
+      showToast('Analisando imagem com IA...', 'info');
+      try {
+        const base64 = item.dataUrl.split(',')[1];
+        const explanation = await callGeminiAPI({
+          prompt: 'Analise este print/imagem de um diário de pesquisa científica (pode ser um erro de código, gráfico, equação ou resultado). Explique de forma objetiva em português o que aparece na imagem e, se houver erro ou anomalia, aponte a provável causa e sugestão de correção.',
+          parts: [{ inlineData: { mimeType: 'image/jpeg', data: base64 } }]
+        });
+        const contentBox = document.getElementById('entry-content-input');
+        const prefix = item.caption ? `**Análise IA (${item.caption}):**\n` : '**Análise IA do print:**\n';
+        contentBox.value = (contentBox.value.trim() ? contentBox.value.trim() + '\n\n' : '') + prefix + explanation.trim();
+        showToast('Análise adicionada à nota!', 'success');
+      } catch (err) {
+        showToast('Erro ao analisar imagem: ' + err.message, 'error');
+      }
+    }
+
+    function renderEntryModalImages() {
+      const box = document.getElementById('entry-images-preview');
+      if (!box) return;
+      if (!state.tempEntryImages.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = state.tempEntryImages.map((img, idx) => `
+        <div class="rounded-xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 p-2 space-y-2 shadow-xs">
+          <div class="relative group">
+            <img src="${img.dataUrl}" alt="${escapeHtml(img.caption || 'Print colado')}" onclick="openImageLightbox(this.src, '${escapeHtml(img.caption || '').replace(/'/g, "\\'")}')" class="w-full h-36 object-cover rounded-lg cursor-zoom-in bg-slate-100 dark:bg-slate-800" />
+            <button type="button" onclick="removeTempEntryImage(${idx})" title="Remover imagem" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center">&times;</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" value="${escapeHtml(img.caption || '')}" oninput="updateTempEntryImageCaption(${idx}, this.value)" placeholder="Legenda (ex: Erro no ajuste / Resultado OK)" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] focus:outline-none focus:border-indigo-500" />
+            <button type="button" onclick="analyzeTempEntryImageWithAI(${idx})" title="Pedir à IA para explicar este print" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold shrink-0">IA</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openImageLightbox(src, caption = '') {
+      const img = document.getElementById('lightbox-img');
+      const cap = document.getElementById('lightbox-caption');
+      if (img) img.src = src;
+      if (cap) {
+        cap.textContent = caption || '';
+        cap.classList.toggle('hidden', !caption);
+      }
+      openModal('image-lightbox-modal');
+    }
+
     function setDiaryTypeFilter(type) {
       state.diaryTypeFilter = type;
       ['all', 'text', 'voice', 'file'].forEach(t => {
@@ -2383,7 +1888,9 @@
       document.getElementById('entry-voice-transcript').value = entry?.voiceTranscript || '';
       document.getElementById('entry-file-extract').value = entry?.fileExtract || '';
       state.tempEntryFileMeta = entry?.fileMeta || null;
+      state.tempEntryImages = Array.isArray(entry?.images) ? entry.images.map(img => ({ ...img })) : [];
       state.tempVoiceBlobUrl = entry ? (state.sessionAudioUrls[entry.id] || null) : null;
+      renderEntryModalImages();
 
       const player = document.getElementById('entry-voice-player');
       if (state.tempVoiceBlobUrl) { player.src = state.tempVoiceBlobUrl; player.classList.remove('hidden'); }
@@ -2493,9 +2000,9 @@
       const voiceTranscript = document.getElementById('entry-voice-transcript').value.trim();
       const fileExtract = document.getElementById('entry-file-extract').value.trim();
       const types = [];
-      if (content || (!voiceTranscript && !fileExtract)) types.push('text');
+      if (content || (!voiceTranscript && !fileExtract && !state.tempEntryImages.length)) types.push('text');
       if (voiceTranscript || state.tempVoiceBlobUrl) types.push('voice');
-      if (fileExtract || state.tempEntryFileMeta) types.push('file');
+      if (fileExtract || state.tempEntryFileMeta || state.tempEntryImages.length) types.push('file');
 
       const entry = {
         id,
@@ -2504,6 +2011,7 @@
         tags: parseTags(document.getElementById('entry-tags-input').value),
         types,
         content,
+        images: state.tempEntryImages.map(img => ({ ...img })),
         voiceTranscript,
         fileExtract,
         fileMeta: state.tempEntryFileMeta,
@@ -2576,6 +2084,16 @@
             </div>
             <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${highlightText(e.title, state.searchQuery)}</h3>
             ${renderedMd ? `<div class="prose-custom text-xs sm:text-sm text-slate-700 dark:text-slate-300">${renderedMd}</div>` : ''}
+            ${(e.images || []).length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                ${e.images.map(img => `
+                  <figure class="rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/60">
+                    <img src="${img.dataUrl}" alt="${escapeHtml(img.caption || 'Imagem da nota')}" onclick="openImageLightbox(this.src, '${escapeHtml(img.caption || '').replace(/'/g, "\\'")}')" class="w-full max-h-56 object-cover cursor-zoom-in hover:opacity-95 transition-opacity" />
+                    ${img.caption ? `<figcaption class="px-3 py-1.5 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/60 dark:border-slate-700/60">${highlightText(img.caption, state.searchQuery)}</figcaption>` : ''}
+                  </figure>
+                `).join('')}
+              </div>
+            ` : ''}
             ${audioUrl ? `<audio controls src="${audioUrl}" class="w-full h-9"></audio>` : ''}
             ${e.voiceTranscript ? `<div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50 text-xs"><strong class="text-rose-700 dark:text-rose-300">Transcrição de Voz:</strong><p class="mt-1 whitespace-pre-line">${highlightText(e.voiceTranscript, state.searchQuery)}</p></div>` : ''}
             ${e.fileExtract || e.fileMeta?.driveUrl ? `<div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-emerald-700 dark:text-emerald-300">Arquivo (${escapeHtml(e.fileMeta?.name || 'Documento')})</strong>${e.fileMeta?.driveUrl ? `<a href="${escapeHtml(e.fileMeta.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Abrir PDF/Doc no Drive &nearr;</a>` : ''}</div>${e.fileExtract ? `<p class="whitespace-pre-line">${highlightText(e.fileExtract, state.searchQuery)}</p>` : ''}</div>` : ''}
@@ -3049,7 +2567,15 @@
 
     function setArticlesYearFilter(val) {
       state.articlesYearFilter = val || 'current';
-      refreshDashboardWithAI('articles');
+      renderDashboard();
+      refreshDailyArxivArticles(false);
+    }
+
+    function toggleAutoDailyArxiv(enabled) {
+      state.dashboardData.autoDailyArxiv = Boolean(enabled);
+      persistAllData(false);
+      renderDashboard();
+      showToast(enabled ? 'Busca diária automática no arXiv ativada!' : 'Busca diária automática pausada.', 'info');
     }
 
     function reconstructOpenAlexAbstract(invIndex) {
@@ -3061,19 +2587,76 @@
       return words.filter(Boolean).join(' ').slice(0, 420);
     }
 
+    function matchesYearFilter(dateOrYearStr, yearFilter) {
+      const currentYear = new Date().getFullYear();
+      const m = String(dateOrYearStr || '').match(/(19|20)\d{2}/);
+      const yr = m ? Number(m[0]) : 0;
+      if (!yr) return yearFilter === 'all';
+      if (yearFilter === 'current') return yr === currentYear;
+      if (yearFilter === 'last2') return yr >= currentYear - 1;
+      return true;
+    }
+
+    // Busca direta na API oficial do arXiv (Atom XML), ordenada pelos mais recentes
+    async function fetchDirectArxivForQuery(query, area, yearFilter = 'current') {
+      const results = [];
+      const cleanQ = String(query || '').replace(/[^\w\s-]/g, ' ').trim();
+      if (!cleanQ) return results;
+
+      const words = cleanQ.split(/\s+/).filter(Boolean);
+      const arxivQuery = words.length > 1
+        ? `(${words.map(w => `all:${w}`).join('+AND+')})`
+        : `all:${words[0]}`;
+
+      const url = `https://export.arxiv.org/api/query?search_query=${arxivQuery}&start=0&max_results=8&sortBy=submittedDate&sortOrder=descending`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('arXiv HTTP ' + res.status);
+      const xmlText = await res.text();
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      const entries = Array.from(doc.querySelectorAll('entry'));
+
+      for (const entry of entries) {
+        const title = (entry.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim();
+        const publishedRaw = (entry.querySelector('published')?.textContent || '').trim();
+        const publishedDate = publishedRaw ? publishedRaw.slice(0, 10) : '';
+        if (!title || !matchesYearFilter(publishedDate, yearFilter)) continue;
+
+        const rawId = (entry.querySelector('id')?.textContent || '').trim();
+        const arxivUrl = rawId.replace(/^http:\/\//i, 'https://');
+        const authors = Array.from(entry.querySelectorAll('author > name')).slice(0, 3).map(n => n.textContent.trim()).filter(Boolean);
+        const totalAuthors = entry.querySelectorAll('author > name').length;
+        const authorsStr = authors.join(', ') + (totalAuthors > 3 ? ' et al.' : '');
+        const summary = (entry.querySelector('summary')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+        const primaryCat = entry.querySelector('primary_category')?.getAttribute('term') || '';
+
+        results.push({
+          title,
+          authors: authorsStr || 'Autores arXiv',
+          year: publishedDate,
+          source: primaryCat ? `arXiv (${primaryCat})` : 'arXiv',
+          url: arxivUrl,
+          interestTag: area,
+          rawAbstract: summary
+        });
+      }
+      return results;
+    }
+
     async function fetchRealRecentPapers(interestsStr, yearFilter = 'current') {
       const areas = (interestsStr || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
       if (!areas.length) return [];
 
       let areaQueries = areas.map(a => ({ area: a, query: a }));
-      try {
-        const rawMap = await callGeminiAPI({
-          prompt: `Converta cada tema de pesquisa abaixo em um termo conciso em inglês (2 a 5 palavras) ideal para buscar artigos científicos no OpenAlex/arXiv. Retorne APENAS JSON: {"items":[{"area":"tema original","query":"english search query"}]}\nTemas: ${JSON.stringify(areas)}`,
-          jsonMode: true
-        });
-        const parsedMap = extractJsonFromText(rawMap);
-        if (Array.isArray(parsedMap.items) && parsedMap.items.length) areaQueries = parsedMap.items;
-      } catch {}
+      if ((state.settings.apiKey || '').trim()) {
+        try {
+          const rawMap = await callGeminiAPI({
+            prompt: `Converta cada tema de pesquisa abaixo em um termo conciso em inglês (2 a 4 palavras) ideal para buscar preprints recentes no arXiv. Retorne APENAS JSON: {"items":[{"area":"tema original","query":"english search query"}]}\nTemas: ${JSON.stringify(areas)}`,
+            jsonMode: true
+          });
+          const parsedMap = extractJsonFromText(rawMap);
+          if (Array.isArray(parsedMap.items) && parsedMap.items.length) areaQueries = parsedMap.items;
+        } catch {}
+      }
 
       const currentYear = new Date().getFullYear();
       let dateFilterParam = '';
@@ -3086,44 +2669,136 @@
       const collected = [];
       const seenTitles = new Set();
 
+      const pushUnique = (item) => {
+        const key = (item.title || '').toLowerCase().trim();
+        if (!key || seenTitles.has(key)) return;
+        if (!matchesYearFilter(item.year, yearFilter)) return;
+        seenTitles.add(key);
+        collected.push(item);
+      };
+
+      // 1. Tenta buscar diretamente na API oficial do arXiv (mais novos primeiro)
       for (const { area, query } of areaQueries) {
         try {
-          // Busca os mais relevantes dentro do ano selecionado (evita ruído) e depois ordena por data
-          const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}${dateFilterParam}&sort=relevance_score:desc&per-page=5`;
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const data = await res.json();
-          for (const w of (data.results || [])) {
-            const title = (w.title || '').trim();
-            if (!title || seenTitles.has(title.toLowerCase())) continue;
-            if (yearFilter === 'current' && Number(w.publication_year) !== currentYear) continue;
-            seenTitles.add(title.toLowerCase());
-
-            const locs = [w.primary_location, ...(w.locations || [])].filter(Boolean);
-            const arxivLoc = locs.find(l => (l.landing_page_url || '').includes('arxiv.org') || (l.pdf_url || '').includes('arxiv.org'));
-            let bestUrl = arxivLoc?.landing_page_url || arxivLoc?.pdf_url || w.doi || w.primary_location?.landing_page_url || w.open_access?.oa_url || w.id || '';
-            if (bestUrl && !/^https?:\/\//i.test(bestUrl) && bestUrl.startsWith('10.')) {
-              bestUrl = 'https://doi.org/' + bestUrl;
-            }
-            const authorsArr = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean);
-            const authorsStr = authorsArr.join(', ') + ((w.authorships || []).length > 3 ? ' et al.' : '');
-            const sourceName = arxivLoc ? 'arXiv' : (w.primary_location?.source?.display_name || 'Periódico / Preprint');
-
-            collected.push({
-              title,
-              authors: authorsStr || 'Autores diversos',
-              year: w.publication_date || String(w.publication_year || currentYear),
-              source: sourceName,
-              url: bestUrl,
-              interestTag: area,
-              rawAbstract: reconstructOpenAlexAbstract(w.abstract_inverted_index)
-            });
-          }
+          const arxivItems = await fetchDirectArxivForQuery(query, area, yearFilter);
+          arxivItems.slice(0, 3).forEach(pushUnique);
         } catch {}
+      }
+
+      // 2. Complementa / fallback via OpenAlex (suporta CORS garantido e filtro exato por ano)
+      if (collected.length < 4) {
+        for (const { area, query } of areaQueries) {
+          try {
+            const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}${dateFilterParam}&sort=publication_date:desc&per-page=5`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            for (const w of (data.results || [])) {
+              const title = (w.title || '').trim();
+              const pubDate = w.publication_date || String(w.publication_year || '');
+              if (!title || !matchesYearFilter(pubDate, yearFilter)) continue;
+
+              const locs = [w.primary_location, ...(w.locations || [])].filter(Boolean);
+              const arxivLoc = locs.find(l => (l.landing_page_url || '').includes('arxiv.org') || (l.pdf_url || '').includes('arxiv.org'));
+              let bestUrl = arxivLoc?.landing_page_url || arxivLoc?.pdf_url || w.doi || w.primary_location?.landing_page_url || w.open_access?.oa_url || w.id || '';
+              if (bestUrl && !/^https?:\/\//i.test(bestUrl) && bestUrl.startsWith('10.')) {
+                bestUrl = 'https://doi.org/' + bestUrl;
+              }
+              const authorsArr = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean);
+              const authorsStr = authorsArr.join(', ') + ((w.authorships || []).length > 3 ? ' et al.' : '');
+              const sourceName = arxivLoc ? 'arXiv' : (w.primary_location?.source?.display_name || 'Preprint / Periódico');
+
+              pushUnique({
+                title,
+                authors: authorsStr || 'Autores diversos',
+                year: pubDate,
+                source: sourceName,
+                url: bestUrl,
+                interestTag: area,
+                rawAbstract: reconstructOpenAlexAbstract(w.abstract_inverted_index)
+              });
+            }
+          } catch {}
+        }
       }
 
       collected.sort((a, b) => String(b.year).localeCompare(String(a.year)));
       return collected.slice(0, 6);
+    }
+
+    // Busca diária dedicada no arXiv (roda automaticamente 1x/dia e ao clicar em "Buscar no arXiv agora")
+    async function refreshDailyArxivArticles(silent = false) {
+      const interests = (document.getElementById('profile-interests')?.value || state.researchProfile.interests || '').trim();
+      if (!interests) {
+        if (!silent) showToast('Preencha seus "Temas de Interesse" no Perfil de Pesquisa primeiro.', 'info');
+        return;
+      }
+      if (!silent) saveResearchProfile();
+
+      const btn = document.getElementById('dash-refresh-articles-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Buscando no arXiv...'; }
+
+      try {
+        const yearFilter = state.articlesYearFilter || 'current';
+        const realPapers = await fetchRealRecentPapers(interests, yearFilter);
+
+        const prevSeen = new Set([
+          ...(state.dashboardData.seenArticleUrls || []),
+          ...(state.dashboardData.articles || []).map(a => a.url).filter(Boolean)
+        ]);
+
+        let finalPapers = realPapers.map(rp => ({
+          ...rp,
+          summary: rp.rawAbstract || 'Preprint recente encontrado no arXiv para sua área de interesse.',
+          isNew: prevSeen.size > 0 && !prevSeen.has(rp.url)
+        }));
+
+        // Se o usuário tiver chave Gemini configurada, traduz/resume os abstracts reais em português
+        if (finalPapers.length && (state.settings.apiKey || '').trim()) {
+          try {
+            const raw = await callGeminiAPI({
+              prompt: `Escreva um resumo claro e objetivo em português (máximo 2 frases) para cada um dos artigos científicos reais abaixo, mantendo a ordem exata. Retorne APENAS JSON: {"summaries":["resumo 1","resumo 2",...]}\n\nArtigos:\n${JSON.stringify(finalPapers.map(p => ({ title: p.title, abstract: p.rawAbstract })))}`,
+              jsonMode: true
+            });
+            const parsed = extractJsonFromText(raw);
+            if (Array.isArray(parsed.summaries)) {
+              finalPapers = finalPapers.map((p, idx) => ({
+                ...p,
+                summary: parsed.summaries[idx] || p.summary
+              }));
+            }
+          } catch {}
+        }
+
+        state.dashboardData.articles = finalPapers.map(({ rawAbstract, ...clean }) => clean);
+        state.dashboardData.lastDailyArxivDate = todayIsoDate();
+        state.dashboardData.updatedAt = Date.now();
+        state.dashboardData.seenArticleUrls = [...new Set([...prevSeen, ...finalPapers.map(p => p.url).filter(Boolean)])].slice(-120);
+        persistAllData();
+        renderDashboard();
+
+        const newCount = finalPapers.filter(p => p.isNew).length;
+        if (!silent) {
+          if (!finalPapers.length) {
+            showToast(`Nenhum artigo encontrado para o filtro selecionado. Tente termos mais amplos ou "2025–2026".`, 'info');
+          } else {
+            showToast(`${finalPapers.length} artigos reais encontrados no arXiv${newCount ? ` (${newCount} novos!)` : ''}!`, 'success');
+          }
+        } else if (newCount > 0) {
+          showToast(`arXiv Diário: ${newCount} novo(s) artigo(s) de ${new Date().getFullYear()} no Painel!`, 'success');
+        }
+      } catch (e) {
+        if (!silent) showToast('Erro ao consultar arXiv: ' + e.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Buscar no arXiv agora'; }
+      }
+    }
+
+    function checkDailyArxivUpdate() {
+      if (state.dashboardData.autoDailyArxiv === false) return;
+      if (!(state.researchProfile.interests || '').trim()) return;
+      if (state.dashboardData.lastDailyArxivDate === todayIsoDate()) return;
+      refreshDailyArxivArticles(true);
     }
 
     function saveResearchProfile() {
@@ -3137,6 +2812,9 @@
     }
 
     async function refreshDashboardWithAI(scope = 'all') {
+      if (scope === 'articles') {
+        return refreshDailyArxivArticles(false);
+      }
       saveResearchProfile();
       const { interests, courses, groups } = state.researchProfile;
       const registeredCoursesText = (state.courses || []).map(c => c.name).join(', ');
@@ -3146,28 +2824,18 @@
         return;
       }
       const btn = document.getElementById('refresh-all-dashboard-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Buscando artigos reais...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Buscando no arXiv...'; }
       try {
         const todayStr = new Date().toLocaleDateString('pt-BR');
         const currentYear = new Date().getFullYear();
-        const yearFilter = state.articlesYearFilter || 'current';
 
-        // 1. Busca artigos REAIS via OpenAlex API respeitando o filtro de ano (padrão: somente 2026)
-        let realPapers = [];
-        if ((scope === 'all' || scope === 'articles') && interests) {
-          realPapers = await fetchRealRecentPapers(interests, yearFilter);
+        // 1. Atualiza o bloco 1 com artigos REAIS do arXiv/OpenAlex (sem alucinação)
+        if (scope === 'all' && interests) {
+          await refreshDailyArxivArticles(true);
         }
 
         if (btn) btn.textContent = 'Analisando com IA...';
-        const useWebSearch = (scope === 'all' || scope === 'opportunities' || (scope === 'articles' && !realPapers.length));
-
-        const yearRuleText = yearFilter === 'current'
-          ? `EXCLUSIVAMENTE artigos publicados em ${currentYear}`
-          : (yearFilter === 'last2' ? `artigos publicados em ${currentYear - 1} ou ${currentYear}` : `artigos relevantes (priorizando ${currentYear})`);
-
-        const papersContext = realPapers.length
-          ? `ARTIGOS REAIS JÁ COLETADOS DO OPENALEX/ARXIV (use EXATAMENTE estes títulos, autores, datas, urls e interestTag; apenas escreva um resumo claro em português de 2 frases em "summary" para cada um):\n${JSON.stringify(realPapers.map(({ rawAbstract, ...rest }) => ({ ...rest, abstractSnippet: rawAbstract })))}`
-          : `Para "articles": pesquise na web ${yearRuleText} no arXiv (arxiv.org) ou periódicos oficiais, incluindo o link DIRETO real do artigo (ex: https://arxiv.org/abs/...) em "url", a data real em "year" e a qual área de interesse do perfil ele pertence em "interestTag".`;
+        const useWebSearch = (scope === 'all' || scope === 'opportunities');
 
         const randomScienceFields = ['Biologia / Evolução', 'Neurociência', 'Astronomia & Astrofísica', 'Química & Materiais', 'Matemática Pura', 'Geologia & Clima', 'História da Ciência', 'Biologia Marinha'];
         const suggestedField = randomScienceFields[Math.floor(Math.random() * randomScienceFields.length)];
@@ -3179,14 +2847,12 @@ Perfil do pesquisador:
 - Grupos de pesquisa: ${groups || 'Não informado'}
 
 REGRAS OBRIGATÓRIAS:
-1. ${papersContext}
-2. Para "courseTopics": analise qual é a BASE (pré-requisitos matemáticos, físicos ou conceituais) que o estudante precisa dominar ANTES/DURANTE cada disciplina listada, além do tópico-chave e de uma dica prática.
-3. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e coloque em "url" o LINK DIRETO DA PÁGINA OFICIAL do programa/edital (NUNCA coloque link de busca do Google). Inclua prazo/ciclo em "deadline".
-4. Para "curiosity": gere uma curiosidade fascinante sobre CIÊNCIA EM GERAL (sugestão de área para variar hoje: ${suggestedField} — NÃO precisa ser da área do pesquisador!). Preencha também "curiosityTopic" com o nome da área científica dessa curiosidade.
+1. Para "courseTopics": analise qual é a BASE (pré-requisitos matemáticos, físicos ou conceituais) que o estudante precisa dominar ANTES/DURANTE cada disciplina listada, além do tópico-chave e de uma dica prática.
+2. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e coloque em "url" o LINK DIRETO DA PÁGINA OFICIAL do programa/edital (NUNCA coloque link de busca do Google). Inclua prazo/ciclo em "deadline".
+3. Para "curiosity": gere uma curiosidade fascinante sobre CIÊNCIA EM GERAL (sugestão de área para variar hoje: ${suggestedField} — NÃO precisa ser da área do pesquisador!). Preencha também "curiosityTopic" com o nome da área científica dessa curiosidade.
 
 Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exato:
 {
-  "articles": [{"title":"...","authors":"...","year":"${currentYear}-10-15","source":"arXiv","url":"https://arxiv.org/abs/...","interestTag":"Nome da área de interesse","summary":"Resumo curto em português."}],
   "areaTopics": [{"title":"...","detail":"..."}],
   "courseTopics": [{"course":"...","base":"Pré-requisitos essenciais para revisar antes...","topic":"Tópico central da disciplina","tip":"Como estudar de forma eficiente"}],
   "opportunities": [{"title":"...","org":"...","deadline":"Prazo / Fluxo contínuo","url":"https://fapesp.br/oportunidades/","detail":"..."}],
@@ -3199,20 +2865,6 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
         const groundingLinks = aiResp.groundingLinks || [];
         const parsed = extractJsonFromText(raw);
 
-        if (scope === 'all' || scope === 'articles') {
-          const aiArts = Array.isArray(parsed.articles) ? parsed.articles : [];
-          if (realPapers.length) {
-            state.dashboardData.articles = realPapers.map((rp, idx) => ({
-              ...rp,
-              summary: aiArts[idx]?.summary || rp.rawAbstract || 'Artigo recente encontrado para sua área de interesse.'
-            }));
-          } else {
-            state.dashboardData.articles = aiArts.filter(a => {
-              if (yearFilter !== 'current') return true;
-              return String(a.year || '').includes(String(currentYear));
-            });
-          }
-        }
         if (scope === 'all' || scope === 'areaTopics') state.dashboardData.areaTopics = parsed.areaTopics || [];
         if (scope === 'all' || scope === 'courseTopics') state.dashboardData.courseTopics = parsed.courseTopics || [];
         if (scope === 'all' || scope === 'opportunities') {
@@ -3269,14 +2921,35 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
       document.getElementById('profile-groups').value = state.researchProfile.groups || '';
       const yfSel = document.getElementById('dash-articles-year-filter');
       if (yfSel) yfSel.value = state.articlesYearFilter || 'current';
+      const autoChk = document.getElementById('dash-arxiv-auto-toggle');
+      if (autoChk) autoChk.checked = state.dashboardData.autoDailyArxiv !== false;
+      const dailyStatus = document.getElementById('dash-arxiv-daily-status');
+      if (dailyStatus) {
+        const lastD = state.dashboardData.lastDailyArxivDate;
+        const lastFmt = lastD ? new Date(lastD + 'T12:00:00').toLocaleDateString('pt-BR') : 'pendente';
+        dailyStatus.textContent = state.dashboardData.autoDailyArxiv !== false
+          ? `Busca diária ativa • Última: ${lastFmt}`
+          : 'Busca diária pausada';
+      }
+
       const d = state.dashboardData;
-      const total = (d.articles?.length || 0) + (d.areaTopics?.length || 0) + (d.courseTopics?.length || 0) + (d.opportunities?.length || 0) + (d.curiosity ? 1 : 0);
+      const yearFilter = state.articlesYearFilter || 'current';
+      const visibleArticles = (d.articles || [])
+        .map((a, origIdx) => ({ ...a, _origIdx: origIdx }))
+        .filter(a => matchesYearFilter(a.year, yearFilter));
+
+      const total = visibleArticles.length + (d.areaTopics?.length || 0) + (d.courseTopics?.length || 0) + (d.opportunities?.length || 0) + (d.curiosity ? 1 : 0);
       document.getElementById('dashboard-count-badge').textContent = total;
       document.getElementById('dashboard-last-updated').textContent = d.updatedAt ? 'Última atualização: ' + formatDateTime(d.updatedAt) : 'Última atualização: ainda não gerado';
 
       const emptyMsg = '<p class="text-slate-400 italic">Preencha seu perfil acima e clique em "Atualizar Painel com IA".</p>';
-      document.getElementById('dash-block-articles').innerHTML = (d.articles || []).length
-        ? d.articles.map((a, i) => {
+      const emptyArticlesMsg = `<div class="md:col-span-2 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+        <p class="text-slate-500 dark:text-slate-400">Nenhum artigo de <strong>${yearFilter === 'current' ? new Date().getFullYear() : 'período selecionado'}</strong> carregado ainda.</p>
+        <button onclick="refreshDailyArxivArticles(false)" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Buscar artigos de ${new Date().getFullYear()} no arXiv agora</button>
+      </div>`;
+
+      document.getElementById('dash-block-articles').innerHTML = visibleArticles.length
+        ? visibleArticles.map(a => {
           const primaryHref = buildSafeExternalUrl(a.url, a.title, true);
           const isArxivLink = primaryHref.includes('arxiv.org');
           const arxivSearchHref = `https://arxiv.org/search/?query=${encodeURIComponent(a.title || '')}&searchtype=all&order=-announced_date_first`;
@@ -3284,6 +2957,7 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 flex flex-col justify-between gap-2.5">
             <div>
               <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                ${a.isNew ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px]">NOVO</span>' : ''}
                 ${a.interestTag ? `<span class="px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 font-bold text-[10px]">${escapeHtml(a.interestTag)}</span>` : ''}
                 ${a.year ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold text-[10px]">${escapeHtml(a.year)}</span>` : ''}
               </div>
@@ -3294,33 +2968,33 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">${isArxivLink ? 'Abrir no arXiv' : 'Abrir Artigo'} &nearr;</a>
               ${!isArxivLink ? `<a href="${escapeHtml(arxivSearchHref)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-[11px] font-semibold">arXiv &nearr;</a>` : ''}
-              <button onclick="saveSuggestedArticle(${i})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>
+              <button onclick="saveSuggestedArticle(${a._origIdx})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>
             </div>
           </div>`;
         }).join('')
+        : emptyArticlesMsg;
+
+      document.getElementById('dash-block-areaTopics').innerHTML = d.areaTopics?.length
+        ? d.areaTopics.map(t => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60"><div class="font-bold text-slate-900 dark:text-white">${escapeHtml(t.title || '')}</div><p class="text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(t.detail || '')}</p></div>`).join('')
         : emptyMsg;
 
-      document.getElementById('dash-block-areaTopics').innerHTML = (d.areaTopics || []).length
-        ? d.areaTopics.map(t => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70"><strong>${escapeHtml(t.title)}</strong><p class="text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(t.detail || '')}</p></div>`).join('')
-        : emptyMsg;
-
-      document.getElementById('dash-block-courseTopics').innerHTML = (d.courseTopics || []).length
+      document.getElementById('dash-block-courseTopics').innerHTML = d.courseTopics?.length
         ? d.courseTopics.map(c => `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 space-y-1">
-            <span class="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">${escapeHtml(c.course || '')}</span>
-            ${c.base ? `<div class="text-slate-700 dark:text-slate-200"><strong class="text-indigo-600 dark:text-indigo-400">Base necessária:</strong> ${escapeHtml(c.base)}</div>` : ''}
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">${escapeHtml(c.course || 'Disciplina')}</div>
             <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(c.topic || '')}</div>
+            ${c.base ? `<p class="text-[11px] text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/40 px-2.5 py-1.5 rounded-lg"><strong>Base necessária:</strong> ${escapeHtml(c.base)}</p>` : ''}
             <p class="text-slate-600 dark:text-slate-300">${escapeHtml(c.tip || '')}</p>
           </div>`).join('')
         : emptyMsg;
 
-      document.getElementById('dash-block-opportunities').innerHTML = (d.opportunities || []).length
+      document.getElementById('dash-block-opportunities').innerHTML = d.opportunities?.length
         ? d.opportunities.map((o, idx) => {
           const oppHref = resolveDirectOpportunityUrl(o);
           return `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 space-y-1.5">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 space-y-1">
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
                 <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold shrink-0">#${idx + 1}</a>
                 <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 hover:underline leading-snug">${escapeHtml(o.title || '')} &nearr;</a>
               </div>
@@ -4574,6 +4248,10 @@ Retorne APENAS um JSON válido em português no formato exato:
       setLatexFormat('bib');
       clearGlobalSearch();
       switchTab('diary');
+      // Suporte a Ctrl+V de prints/imagens dentro do modal de Nova Entrada
+      document.getElementById('entry-modal')?.addEventListener('paste', handleEntryPasteEvent);
+      // Verificação diária automática de novos artigos no arXiv (1x por dia)
+      setTimeout(checkDailyArxivUpdate, 1500);
     });
   </script>
 </body>
