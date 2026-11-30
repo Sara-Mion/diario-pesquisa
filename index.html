@@ -223,6 +223,11 @@
           <span id="dashboard-count-badge" class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">0</span>
         </button>
 
+        <button onclick="switchTab('tracks')" id="tab-btn-tracks" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z"/></svg>
+          <span>Pré-disciplina &amp; Carreira</span>
+        </button>
+
         <button onclick="switchTab('latex')" id="tab-btn-latex" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"/></svg>
           <span>Referências .tex</span>
@@ -683,14 +688,199 @@
       </div>
     </section>
 
+    <!-- ==================== ABA 6: PRÉ-DISCIPLINA & META DE PROFISSÃO ==================== -->
+    <section id="view-tracks" class="hidden space-y-5">
+      <!-- Sub-navegação interna -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <button onclick="switchTracksSubtab('precourse')" id="tracks-sub-precourse" class="px-4 py-2 rounded-lg text-xs font-semibold transition-all">1. Pré-disciplina (Preparação Semanal)</button>
+          <button onclick="switchTracksSubtab('career')" id="tracks-sub-career" class="px-4 py-2 rounded-lg text-xs font-semibold transition-all">2. Meta de Profissão (Roadmap)</button>
+        </div>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Edite qualquer célula diretamente — salvo automaticamente e sincronizado com o Drive.</span>
+      </div>
+
+      <!-- ===== SUB-ABA 1: PRÉ-DISCIPLINA ===== -->
+      <div id="tracks-panel-precourse" class="space-y-4">
+        <!-- Card criador / gerador IA -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Preparação Pré-disciplina (Estilo Planilha)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Informe a disciplina que vai cursar e quando começam as aulas para a IA montar o plano semanal de revisão e leitura.</p>
+            </div>
+            <div id="precourse-tabs-bar" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Disciplina alvo</label>
+              <input id="precourse-name-input" type="text" placeholder="Ex: Teoria Quântica de Campos (TQC)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Início das aulas</label>
+              <input id="precourse-start-input" type="date" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Livros / Nível atual (opcional)</label>
+              <input id="precourse-context-input" type="text" placeholder="Ex: Sakurai, Goldstein, Thomson; base de graduação" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-gen-precourse-ai" onclick="generatePreCourseWithAI()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs">Gerar Tabela Pré-disciplina (IA)</button>
+              <button onclick="createBlankPreCourse()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">+ Criar Tabela Vazia</button>
+            </div>
+            <div id="precourse-active-actions" class="hidden flex flex-wrap items-center gap-2">
+              <button onclick="addPreCourseRow()" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Linha</button>
+              <button onclick="exportPreCourseCsv()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">Exportar CSV</button>
+              <button onclick="deleteActivePreCourse()" class="px-3 py-1.5 rounded-full text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] font-semibold">Excluir Plano</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela Interativa Pré-disciplina -->
+        <div id="precourse-table-wrapper" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div id="precourse-table-header" class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
+            <div>
+              <h4 id="precourse-active-title" class="text-sm font-bold text-slate-900 dark:text-white">Nenhum plano selecionado</h4>
+              <p id="precourse-progress-label" class="text-[11px] text-slate-500 dark:text-slate-400">Crie ou gere um plano acima para começar.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="precourse-filter-status" onchange="renderPreCourseTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+                <option value="all">Todos os status</option>
+                <option value="Não iniciado">Não iniciado</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluído">Concluído</option>
+                <option value="Revisar">Revisar</option>
+              </select>
+              <select id="precourse-filter-type" onchange="renderPreCourseTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+                <option value="all">Todos os tipos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1100px] text-xs">
+              <thead>
+                <tr class="bg-slate-100/90 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                  <th class="px-3 py-2.5 w-28">Semana</th>
+                  <th class="px-3 py-2.5 min-w-[200px]">Tópico</th>
+                  <th class="px-3 py-2.5 w-36">Tipo</th>
+                  <th class="px-3 py-2.5 min-w-[180px]">Leitura</th>
+                  <th class="px-3 py-2.5 w-32">Status</th>
+                  <th class="px-3 py-2.5 w-32">Domínio</th>
+                  <th class="px-3 py-2.5 w-32">Última sessão</th>
+                  <th class="px-3 py-2.5 w-32">Revisar em</th>
+                  <th class="px-3 py-2.5 min-w-[180px]">Por que agora</th>
+                  <th class="px-3 py-2.5 min-w-[160px]">Dúvidas e notas</th>
+                  <th class="px-3 py-2.5 w-20 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="precourse-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SUB-ABA 2: META DE PROFISSÃO ===== -->
+      <div id="tracks-panel-career" class="hidden space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Meta de Profissão — Matriz de Domínio</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Defina qual profissional você quer se tornar e o grau desejado para a IA mapear tudo o que você precisa dominar, a prioridade e a importância de cada tópico.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="addCareerRow()" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Tópico</button>
+              <button onclick="exportCareerCsv()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-[11px] font-semibold">Exportar CSV</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Tipo de Profissional que quero ser</label>
+              <input id="career-role-input" type="text" placeholder="Ex: Físico Experimental de Altas Energias &amp; ML / Cientista de Dados" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Grau / Nível desejado</label>
+              <select id="career-level-select" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500">
+                <option value="Iniciação Científica / Graduação Avançada">Iniciação Científica / Graduação</option>
+                <option value="Mestrado de Alto Nível">Mestrado de Alto Nível</option>
+                <option value="Doutorado / Pesquisador Júnior">Doutorado / Pesquisador Júnior</option>
+                <option value="Pós-Doc Internacional (CERN / Exterior)" selected>Pós-Doc Internacional (CERN / Exterior)</option>
+                <option value="Pesquisador Sênior / Professor Universitário">Pesquisador Sênior / Professor</option>
+                <option value="Especialista / Sênior na Indústria (Tech / P&amp;D)">Especialista / Sênior na Indústria</option>
+                <option value="Referência Mundial / Staff / Principal">Referência Mundial / Staff</option>
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Foco / Áreas específicas (opcional)</label>
+              <input id="career-context-input" type="text" placeholder="Ex: ALICE/CERN, Estatística, ML, GNNs, SBI, Python/C++" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-gen-career-ai" onclick="generateCareerRoadmapWithAI()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs">Gerar Roadmap da Profissão (IA)</button>
+              <button onclick="saveCareerProfileOnly()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Salvar Meta</button>
+            </div>
+            <span id="career-progress-label" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">0 tópicos mapeados</span>
+          </div>
+        </div>
+
+        <!-- Tabela Interativa Meta de Profissão -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+          <div class="px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-800/40">
+            <div id="career-area-filters" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="career-filter-priority" onchange="renderCareerTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+                <option value="all">Todas prioridades</option>
+                <option value="Alta">Prioridade Alta</option>
+                <option value="Média">Prioridade Média</option>
+                <option value="Baixa">Prioridade Baixa</option>
+              </select>
+              <select id="career-filter-status" onchange="renderCareerTable()" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+                <option value="all">Todos os status</option>
+                <option value="Não iniciado">Não iniciado</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluído">Concluído</option>
+                <option value="Revisar">Revisar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1050px] text-xs">
+              <thead>
+                <tr class="bg-slate-100/90 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                  <th class="px-3 py-2.5 w-36">Área</th>
+                  <th class="px-3 py-2.5 min-w-[200px]">Tópico a Dominar</th>
+                  <th class="px-3 py-2.5 w-32">Status</th>
+                  <th class="px-3 py-2.5 w-32">Última sessão</th>
+                  <th class="px-3 py-2.5 w-32">Revisar em</th>
+                  <th class="px-3 py-2.5 w-28">Prioridade</th>
+                  <th class="px-3 py-2.5 min-w-[220px]">Importância (Por que dominar)</th>
+                  <th class="px-3 py-2.5 min-w-[170px]">Notas da última sessão</th>
+                  <th class="px-3 py-2.5 w-20 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="career-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== BARRA INFERIOR MOBILE (PWA) ==================== -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 pb-safe">
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 pb-safe">
     <button onclick="switchTab('diary')" id="mob-tab-diary" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Diário</span></button>
     <button onclick="switchTab('today')" id="mob-tab-today" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Hoje</span></button>
     <button onclick="switchTab('articles')" id="mob-tab-articles" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Artigos</span></button>
     <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Painel</span></button>
+    <button onclick="switchTab('tracks')" id="mob-tab-tracks" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>Trilhas</span></button>
     <button onclick="switchTab('latex')" id="mob-tab-latex" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold"><span>.tex</span></button>
   </nav>
 
@@ -842,12 +1032,23 @@
         <div class="p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800/60 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-indigo-900 dark:text-indigo-200">Auto-fichar com IA (PDF ou Resumo colado)</span>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <label class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
-                <span>Enviar PDF</span>
+                <span>Enviar PDF (IA + Drive)</span>
                 <input type="file" accept=".pdf" onchange="autoFicharFromPdf(event)" class="hidden" />
               </label>
+              <label class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                <span>Só salvar PDF no Drive</span>
+                <input type="file" accept=".pdf" onchange="uploadArticlePdfOnly(event)" class="hidden" />
+              </label>
               <button type="button" onclick="autoFicharFromAbstract()" class="px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">Fichar Resumo</button>
+            </div>
+          </div>
+          <div id="article-drive-pdf-bar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs">
+            <span id="article-drive-pdf-name" class="font-semibold text-emerald-800 dark:text-emerald-200 truncate"></span>
+            <div class="flex items-center gap-2 shrink-0">
+              <a id="article-drive-pdf-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Abrir PDF no Drive &nearr;</a>
+              <button type="button" onclick="clearTempArticleDrivePdf()" class="text-slate-400 hover:text-rose-600 font-bold px-1">&times;</button>
             </div>
           </div>
           <textarea id="article-abstract-paste" rows="2" placeholder="Ou cole aqui o abstract/resumo do artigo e clique em 'Fichar Resumo'..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs"></textarea>
@@ -1151,6 +1352,17 @@
       entries: [],
       articles: [],
       courses: [],
+      preCourses: [],
+      activePreCourseId: null,
+      careerGoal: {
+        role: '',
+        level: 'Pós-Doc Internacional (CERN / Exterior)',
+        context: '',
+        updatedAt: null,
+        items: []
+      },
+      tracksSubtab: 'precourse',
+      careerAreaFilter: 'all',
       researchProfile: { interests: '', courses: '', groups: '' },
       dashboardData: { updatedAt: null, articles: [], areaTopics: [], courseTopics: [], opportunities: [], curiosity: '', curiosityTopic: '' },
       plannerData: {
@@ -1186,11 +1398,13 @@
       isRecording: false,
       tempVoiceBlobUrl: null,
       tempEntryFileMeta: null,
+      tempArticleDrivePdf: null,
       sessionAudioUrls: {},
       deferredPwaPrompt: null,
       driveAccessToken: null,
       driveTokenClient: null,
-      driveFileId: null
+      driveFileId: null,
+      drivePdfFolderId: null
     };
 
     let confirmResolver = null;
@@ -1393,6 +1607,9 @@
           state.entries = Array.isArray(parsed.entries) ? parsed.entries : [];
           state.articles = Array.isArray(parsed.articles) ? parsed.articles : [];
           state.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
+          state.preCourses = Array.isArray(parsed.preCourses) ? parsed.preCourses : [];
+          if (state.preCourses.length && !state.activePreCourseId) state.activePreCourseId = state.preCourses[0].id;
+          if (parsed.careerGoal) state.careerGoal = { ...state.careerGoal, ...parsed.careerGoal, items: Array.isArray(parsed.careerGoal.items) ? parsed.careerGoal.items : [] };
           if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
           if (parsed.dashboardData) state.dashboardData = { ...state.dashboardData, ...parsed.dashboardData };
           if (parsed.plannerData) {
@@ -1428,6 +1645,8 @@
         entries: state.entries,
         articles: state.articles,
         courses: state.courses,
+        preCourses: state.preCourses,
+        careerGoal: state.careerGoal,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
         plannerData: state.plannerData,
@@ -1481,7 +1700,7 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      const tabs = ['diary', 'today', 'articles', 'dashboard', 'latex'];
+      const tabs = ['diary', 'today', 'articles', 'dashboard', 'tracks', 'latex'];
       tabs.forEach(t => {
         const view = document.getElementById('view-' + t);
         if (view) view.classList.toggle('hidden', t !== tab);
@@ -1510,6 +1729,7 @@
       if (tab === 'today') renderTodayView();
       if (tab === 'articles') renderArticles();
       if (tab === 'dashboard') renderDashboard();
+      if (tab === 'tracks') renderTracksView();
       if (tab === 'latex') renderLatexView();
     }
 
@@ -1562,6 +1782,10 @@
       const endObj = cleaned.lastIndexOf('}');
       if (startObj >= 0 && endObj > startObj) {
         return JSON.parse(cleaned.slice(startObj, endObj + 1));
+      }
+      throw new Error('A IA não retornou um JSON válido.');
+    }
+
     async function callGeminiAPI({ prompt, parts = [], jsonMode = false, useSearch = false, returnMeta = false }) {
       const apiKey = (state.settings.apiKey || '').trim();
       if (!apiKey) {
@@ -1726,11 +1950,62 @@
       }
       state.driveAccessToken = null;
       state.driveFileId = null;
+      state.drivePdfFolderId = null;
       state.googleCalendarEvents = [];
       updateIntegrationIndicators();
       if (state.activeTab === 'today') renderTodayAgenda();
       showDriveResult('Desconectado do Google Drive.', false);
       showToast('Google Drive desconectado.', 'info');
+    }
+
+    async function ensureDrivePdfFolder() {
+      if (!state.driveAccessToken) return null;
+      if (state.drivePdfFolderId) return state.drivePdfFolderId;
+      const folderName = 'Diário de Pesquisa - PDFs';
+      const q = encodeURIComponent(`name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${state.driveAccessToken}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.files?.[0]?.id) {
+          state.drivePdfFolderId = data.files[0].id;
+          return state.drivePdfFolderId;
+        }
+      }
+      const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${state.driveAccessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: folderName, mimeType: 'application/vnd.google-apps.folder' })
+      });
+      if (!createRes.ok) throw new Error('Não foi possível criar pasta de PDFs no Drive.');
+      const created = await createRes.json();
+      state.drivePdfFolderId = created.id;
+      return state.drivePdfFolderId;
+    }
+
+    async function uploadFileToGoogleDrive(file) {
+      if (!state.driveAccessToken) return null;
+      const folderId = await ensureDrivePdfFolder();
+      const metadata = {
+        name: file.name,
+        mimeType: file.type || 'application/pdf',
+        parents: folderId ? [folderId] : undefined
+      };
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+      form.append('file', file);
+
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${state.driveAccessToken}` },
+        body: form
+      });
+      if (!res.ok) throw new Error('Falha ao enviar arquivo ao Drive (HTTP ' + res.status + ').');
+      return await res.json();
     }
 
     async function findDriveBackupFile() {
@@ -1758,6 +2033,8 @@
           entries: state.entries,
           articles: state.articles,
           courses: state.courses,
+          preCourses: state.preCourses,
+          careerGoal: state.careerGoal,
           researchProfile: state.researchProfile,
           dashboardData: state.dashboardData,
           plannerData: state.plannerData,
@@ -2172,19 +2449,38 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const statusEl = document.getElementById('entry-file-status');
-      statusEl.textContent = `Processando ${file.name} com IA...`;
-      state.tempEntryFileMeta = { name: file.name, type: file.type, size: file.size };
+      statusEl.textContent = `Processando ${file.name}...`;
+      state.tempEntryFileMeta = { name: file.name, type: file.type, size: file.size, driveUrl: '' };
+
+      if (state.driveAccessToken) {
+        try {
+          statusEl.textContent = `Enviando ${file.name} para o Google Drive...`;
+          const uploaded = await uploadFileToGoogleDrive(file);
+          if (uploaded?.webViewLink) {
+            state.tempEntryFileMeta.driveUrl = uploaded.webViewLink;
+            showToast('Arquivo salvo na pasta "Diário de Pesquisa - PDFs" no Drive!', 'success');
+          }
+        } catch (err) {
+          showToast('Aviso: não foi possível subir ao Drive (' + err.message + ').', 'error');
+        }
+      }
+
       try {
+        statusEl.textContent = `Extraindo conteúdo de ${file.name} com IA...`;
         const b64 = await fileToBase64(file);
         const extracted = await callGeminiAPI({
           prompt: 'Extraia os pontos principais, fórmulas (em LaTeX com $...$) e faça um resumo estruturado em português deste documento ou imagem acadêmica.',
           parts: [{ inlineData: { mimeType: file.type || 'application/pdf', data: b64 } }]
         });
         document.getElementById('entry-file-extract').value = extracted.trim();
-        statusEl.textContent = `Anexado e analisado: ${file.name}`;
+        statusEl.textContent = state.tempEntryFileMeta.driveUrl
+          ? `Salvo no Drive e analisado: ${file.name}`
+          : `Anexado e analisado: ${file.name}`;
         showToast('Arquivo analisado pela IA!', 'success');
       } catch (err) {
-        statusEl.textContent = `Anexado (${file.name}), mas falha na extração IA.`;
+        statusEl.textContent = state.tempEntryFileMeta.driveUrl
+          ? `Salvo no Drive (${file.name}), mas falha na extração IA.`
+          : `Anexado (${file.name}), mas falha na extração IA.`;
         showToast('Erro ao analisar arquivo: ' + err.message, 'error');
       }
     }
@@ -2282,7 +2578,7 @@
             ${renderedMd ? `<div class="prose-custom text-xs sm:text-sm text-slate-700 dark:text-slate-300">${renderedMd}</div>` : ''}
             ${audioUrl ? `<audio controls src="${audioUrl}" class="w-full h-9"></audio>` : ''}
             ${e.voiceTranscript ? `<div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50 text-xs"><strong class="text-rose-700 dark:text-rose-300">Transcrição de Voz:</strong><p class="mt-1 whitespace-pre-line">${highlightText(e.voiceTranscript, state.searchQuery)}</p></div>` : ''}
-            ${e.fileExtract ? `<div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs"><strong class="text-emerald-700 dark:text-emerald-300">Extração (${escapeHtml(e.fileMeta?.name || 'Arquivo')}):</strong><p class="mt-1 whitespace-pre-line">${highlightText(e.fileExtract, state.searchQuery)}</p></div>` : ''}
+            ${e.fileExtract || e.fileMeta?.driveUrl ? `<div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-emerald-700 dark:text-emerald-300">Arquivo (${escapeHtml(e.fileMeta?.name || 'Documento')})</strong>${e.fileMeta?.driveUrl ? `<a href="${escapeHtml(e.fileMeta.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Abrir PDF/Doc no Drive &nearr;</a>` : ''}</div>${e.fileExtract ? `<p class="whitespace-pre-line">${highlightText(e.fileExtract, state.searchQuery)}</p>` : ''}</div>` : ''}
             ${(e.tags || []).length ? `<div class="flex flex-wrap gap-1.5 pt-1">${e.tags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 text-[11px] font-medium">#${escapeHtml(t)}</button>`).join('')}</div>` : ''}
           </article>`;
       }).join('');
@@ -2389,10 +2685,12 @@
       const art = state.articles.find(a => a.id === artId);
       if (!art) return;
       const list = normalizeQuotesList(art.fichamento);
-      const q = list[quoteIdx];
-      if (!q) return;
-      const refParts = [art.authors ? art.authors.split(',')[0].trim() : '', art.year, q.page].filter(Boolean);
-      copyToClipboard(`"${q.text}"${refParts.length ? ` (${refParts.join(', ')})` : ''}`, 'Citação copiada!');
+      const item = list[quoteIdx];
+      if (!item || !item.text) return;
+      const firstAuthor = (art.authors || '').split(',')[0].trim();
+      const refParts = [firstAuthor, art.year || '', item.page || ''].filter(Boolean);
+      const formatted = `"${item.text}"${refParts.length ? ` (${refParts.join(', ')})` : ''}`;
+      copyToClipboard(formatted, 'Citação copiada!');
     }
 
     function setArticleStatusFilter(status) {
@@ -2403,9 +2701,47 @@
         const active = st === status;
         btn.className = active
           ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300';
       });
       renderArticles();
+    }
+
+    function applyAutoFichamentoJson(data) {
+      if (!data || typeof data !== 'object') return;
+      if (data.title) document.getElementById('article-title-input').value = data.title;
+      if (data.authors) document.getElementById('article-authors-input').value = Array.isArray(data.authors) ? data.authors.join(', ') : data.authors;
+      if (data.year) document.getElementById('article-year-input').value = String(data.year);
+      if (data.source) document.getElementById('article-source-input').value = data.source;
+      if (data.doi) document.getElementById('article-doi-input').value = data.doi;
+      if (Array.isArray(data.tags) && data.tags.length) {
+        document.getElementById('article-tags-input').value = data.tags.join(', ');
+      }
+      if (data.objective) document.getElementById('fich-objective-input').value = data.objective;
+      if (data.methodology) document.getElementById('fich-methodology-input').value = data.methodology;
+      if (data.results) document.getElementById('fich-results-input').value = data.results;
+      if (data.quotes) {
+        renderQuoteRows(normalizeQuotesList({ quotes: data.quotes }));
+      }
+      if (data.reflections) document.getElementById('fich-reflections-input').value = data.reflections;
+    }
+
+    function updateArticleDrivePdfBar() {
+      const bar = document.getElementById('article-drive-pdf-bar');
+      const nameEl = document.getElementById('article-drive-pdf-name');
+      const linkEl = document.getElementById('article-drive-pdf-link');
+      if (!bar || !nameEl || !linkEl) return;
+      if (state.tempArticleDrivePdf?.url) {
+        bar.classList.remove('hidden');
+        nameEl.textContent = 'PDF no Drive: ' + (state.tempArticleDrivePdf.name || 'artigo.pdf');
+        linkEl.href = state.tempArticleDrivePdf.url;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function clearTempArticleDrivePdf() {
+      state.tempArticleDrivePdf = null;
+      updateArticleDrivePdfBar();
     }
 
     function openArticleModal(id = null, focusFichamento = false) {
@@ -2429,33 +2765,56 @@
       document.getElementById('fich-results-input').value = art?.fichamento?.results || '';
       renderQuoteRows(normalizeQuotesList(art?.fichamento));
       document.getElementById('fich-reflections-input').value = art?.fichamento?.reflections || '';
+      state.tempArticleDrivePdf = art?.drivePdfUrl ? { url: art.drivePdfUrl, name: art.drivePdfName || 'artigo.pdf' } : null;
+      updateArticleDrivePdfBar();
       openModal('article-modal');
       if (focusFichamento) {
         setTimeout(() => document.getElementById('article-fichamento-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
       }
     }
-
-    function applyAutoFichamentoJson(data) {
-      if (data.title) document.getElementById('article-title-input').value = data.title;
-      if (data.authors) document.getElementById('article-authors-input').value = data.authors;
-      if (data.year) document.getElementById('article-year-input').value = String(data.year);
-      if (data.source) document.getElementById('article-source-input').value = data.source;
-      if (data.doi) document.getElementById('article-doi-input').value = data.doi;
-      if (Array.isArray(data.tags)) document.getElementById('article-tags-input').value = data.tags.join(', ');
-      if (data.objective) document.getElementById('fich-objective-input').value = data.objective;
-      if (data.methodology) document.getElementById('fich-methodology-input').value = data.methodology;
-      if (data.results) document.getElementById('fich-results-input').value = data.results;
-      if (data.quotes) {
-        const parsedQuotes = normalizeQuotesList({ quotes: data.quotes });
-        if (parsedQuotes.length) renderQuoteRows(parsedQuotes);
+    async function uploadArticlePdfOnly(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!state.driveAccessToken) {
+        showToast('Conecte o Google Drive no topo primeiro para salvar o PDF lá.', 'info');
+        e.target.value = '';
+        return;
       }
-      if (data.reflections) document.getElementById('fich-reflections-input').value = data.reflections;
+      showToast('Enviando PDF para o Google Drive...', 'info');
+      try {
+        const uploaded = await uploadFileToGoogleDrive(file);
+        if (uploaded?.webViewLink) {
+          state.tempArticleDrivePdf = { url: uploaded.webViewLink, name: uploaded.name || file.name };
+          updateArticleDrivePdfBar();
+          if (!document.getElementById('article-title-input').value.trim()) {
+            document.getElementById('article-title-input').value = file.name.replace(/\.pdf$/i, '');
+          }
+          showToast('PDF salvo em "Diário de Pesquisa - PDFs" no Drive!', 'success');
+        }
+      } catch (err) {
+        showToast('Erro ao enviar PDF ao Drive: ' + err.message, 'error');
+      } finally {
+        e.target.value = '';
+      }
     }
 
     async function autoFicharFromPdf(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      showToast('Lendo PDF e gerando fichamento com IA...', 'info');
+      if (state.driveAccessToken) {
+        showToast('Salvando PDF no Google Drive e gerando fichamento com IA...', 'info');
+        try {
+          const uploaded = await uploadFileToGoogleDrive(file);
+          if (uploaded?.webViewLink) {
+            state.tempArticleDrivePdf = { url: uploaded.webViewLink, name: uploaded.name || file.name };
+            updateArticleDrivePdfBar();
+          }
+        } catch (err) {
+          showToast('Aviso: PDF não foi salvo no Drive (' + err.message + ').', 'error');
+        }
+      } else {
+        showToast('Lendo PDF e gerando fichamento com IA...', 'info');
+      }
       try {
         const b64 = await fileToBase64(file);
         const raw = await callGeminiAPI({
@@ -2506,6 +2865,8 @@
         year,
         source: document.getElementById('article-source-input').value.trim(),
         doi: document.getElementById('article-doi-input').value.trim(),
+        drivePdfUrl: state.tempArticleDrivePdf?.url || '',
+        drivePdfName: state.tempArticleDrivePdf?.name || '',
         interestArea: existing?.interestArea || '',
         status: document.getElementById('article-status-select').value,
         bibType: document.getElementById('article-bibtype-select').value,
@@ -2600,7 +2961,10 @@
                 ${doiHref ? `<a href="${escapeHtml(doiHref)}" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline">${highlightText(a.title, state.searchQuery)} &nearr;</a>` : highlightText(a.title, state.searchQuery)}
               </h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">${highlightText([a.authors, a.source, a.year].filter(Boolean).join(' • '), state.searchQuery)}</p>
-              ${doiHref ? `<a href="${escapeHtml(doiHref)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline truncate max-w-full">${escapeHtml(a.doi)} &nearr;</a>` : ''}
+              <div class="flex flex-wrap items-center gap-2">
+                ${doiHref ? `<a href="${escapeHtml(doiHref)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline truncate max-w-full">${escapeHtml(a.doi)} &nearr;</a>` : ''}
+                ${a.drivePdfUrl ? `<a href="${escapeHtml(a.drivePdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:underline">Abrir PDF no Drive &nearr;</a>` : ''}
+              </div>
               ${hasFichamento ? `
                 <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1.5 text-xs">
                   <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Fichamento</div>
@@ -3530,12 +3894,488 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     }
 
     // =========================================================================
-    // 14. BUSCA GLOBAL + NUVEM DE TAGS
+    // 13B. TRILHAS: PRÉ-DISCIPLINA & META DE PROFISSÃO (ESTILO PLANILHA)
+    // =========================================================================
+    function todayIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getStatusSelectClass(status) {
+      if (status === 'Concluído') return 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800';
+      if (status === 'Em andamento') return 'bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-200 border-sky-300 dark:border-sky-800';
+      if (status === 'Revisar') return 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-800';
+      return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+    }
+
+    function getPrioritySelectClass(priority) {
+      if (priority === 'Alta') return 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-200 border-rose-300 dark:border-rose-800';
+      if (priority === 'Média') return 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-800';
+      return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+    }
+
+    function switchTracksSubtab(sub) {
+      state.tracksSubtab = sub;
+      ['precourse', 'career'].forEach(s => {
+        const panel = document.getElementById('tracks-panel-' + s);
+        const btn = document.getElementById('tracks-sub-' + s);
+        if (panel) panel.classList.toggle('hidden', s !== sub);
+        if (btn) {
+          btn.className = s === sub
+            ? 'px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-xs'
+            : 'px-4 py-2 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+      if (sub === 'precourse') renderPreCourseSection();
+      else renderCareerSection();
+    }
+
+    function renderTracksView() {
+      switchTracksSubtab(state.tracksSubtab || 'precourse');
+    }
+
+    // --- PRÉ-DISCIPLINA ---
+    function getActivePreCourse() {
+      if (!state.preCourses.length) return null;
+      let found = state.preCourses.find(p => p.id === state.activePreCourseId);
+      if (!found) { found = state.preCourses[0]; state.activePreCourseId = found.id; }
+      return found;
+    }
+
+    function selectPreCourse(id) {
+      state.activePreCourseId = id;
+      renderPreCourseSection();
+    }
+
+    function createBlankPreCourse() {
+      const name = document.getElementById('precourse-name-input').value.trim() || 'Nova Pré-disciplina';
+      const startDate = document.getElementById('precourse-start-input').value || '';
+      const context = document.getElementById('precourse-context-input').value.trim();
+      const plan = {
+        id: 'pc_' + Date.now(),
+        name,
+        startDate,
+        context,
+        rows: [{
+          id: 'pcr_' + Date.now(),
+          week: new Date().toLocaleDateString('pt-BR'),
+          topic: 'Revisão inicial de pré-requisitos',
+          type: 'Revisão',
+          reading: '',
+          status: 'Não iniciado',
+          mastery: '',
+          lastSession: '',
+          reviewDate: '',
+          whyNow: 'Base fundamental antes das aulas',
+          notes: ''
+        }]
+      };
+      state.preCourses.unshift(plan);
+      state.activePreCourseId = plan.id;
+      persistAllData();
+      renderPreCourseSection();
+      showToast('Tabela de Pré-disciplina criada!', 'success');
+    }
+
+    async function generatePreCourseWithAI() {
+      const name = document.getElementById('precourse-name-input').value.trim();
+      const startDate = document.getElementById('precourse-start-input').value;
+      const context = document.getElementById('precourse-context-input').value.trim();
+      if (!name) { showToast('Informe o nome da disciplina alvo primeiro.', 'info'); return; }
+
+      const btn = document.getElementById('btn-gen-precourse-ai');
+      if (btn) { btn.disabled = true; btn.textContent = 'Montando tabela semanal...'; }
+      try {
+        const todayStr = new Date().toLocaleDateString('pt-BR');
+        const startFormatted = startDate ? new Date(startDate + 'T12:00:00').toLocaleDateString('pt-BR') : 'próximo semestre (em ~12 semanas)';
+        const prompt = `Você é um mentor acadêmico rigoroso. Data de hoje: ${todayStr}.
+O estudante quer montar uma planilha de PRÉ-DISCIPLINA (preparação semanal antes do início das aulas) para:
+- Disciplina: ${name}
+- Início das aulas: ${startFormatted}
+- Livros/contexto informados: ${context || 'Sugira os livros-texto clássicos com capítulos exatos'}
+
+Crie um plano progressivo em formato de tabela com 12 a 18 linhas cobrindo as semanas de hoje (${todayStr}) até o início das aulas (${startFormatted}), organizando os pré-requisitos na ordem pedagógica ideal (da base matemática/revisão até a ponte direta para a disciplina).
+Retorne APENAS um JSON válido em português no formato exato:
+{
+  "rows": [
+    {
+      "week": "DD/MM/AAAA",
+      "topic": "Nome claro e específico do tópico",
+      "type": "Categoria curta (ex: Revisão – Cálculo, Revisão – Mecânica, Quântica, Partículas, Estatística)",
+      "reading": "Livro e capítulos específicos (ex: Sakurai cap. 1; Boas cap. 7)",
+      "whyNow": "Frase curta e direta explicando por que estudar isso agora antes da disciplina"
+    }
+  ]
+}`;
+        const raw = await callGeminiAPI({ prompt, jsonMode: true });
+        const parsed = extractJsonFromText(raw);
+        const rows = (parsed.rows || []).map((r, i) => ({
+          id: 'pcr_' + Date.now() + '_' + i,
+          week: r.week || '',
+          topic: r.topic || '',
+          type: r.type || 'Revisão',
+          reading: r.reading || '',
+          status: 'Não iniciado',
+          mastery: '',
+          lastSession: '',
+          reviewDate: '',
+          whyNow: r.whyNow || '',
+          notes: ''
+        }));
+        if (!rows.length) throw new Error('A IA não retornou linhas para a tabela.');
+        const plan = { id: 'pc_' + Date.now(), name, startDate, context, rows };
+        state.preCourses.unshift(plan);
+        state.activePreCourseId = plan.id;
+        persistAllData();
+        renderPreCourseSection();
+        showToast(`Tabela Pré-disciplina gerada com ${rows.length} tópicos!`, 'success');
+      } catch (e) {
+        showToast('Erro ao gerar Pré-disciplina: ' + e.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Gerar Tabela Pré-disciplina (IA)'; }
+      }
+    }
+
+    function addPreCourseRow() {
+      const plan = getActivePreCourse();
+      if (!plan) return;
+      plan.rows.push({
+        id: 'pcr_' + Date.now(),
+        week: new Date().toLocaleDateString('pt-BR'),
+        topic: '',
+        type: 'Revisão',
+        reading: '',
+        status: 'Não iniciado',
+        mastery: '',
+        lastSession: '',
+        reviewDate: '',
+        whyNow: '',
+        notes: ''
+      });
+      persistAllData();
+      renderPreCourseTable();
+    }
+
+    function updatePreCourseField(rowId, field, value) {
+      const plan = getActivePreCourse();
+      const row = plan?.rows.find(r => r.id === rowId);
+      if (!row) return;
+      row[field] = value;
+      if (field === 'status' && (value === 'Em andamento' || value === 'Concluído') && !row.lastSession) {
+        row.lastSession = todayIsoDate();
+      }
+      persistAllData(false);
+      if (field === 'status' || field === 'reviewDate' || field === 'type') renderPreCourseTable();
+    }
+
+    function deletePreCourseRow(rowId) {
+      const plan = getActivePreCourse();
+      if (!plan) return;
+      plan.rows = plan.rows.filter(r => r.id !== rowId);
+      persistAllData();
+      renderPreCourseTable();
+    }
+
+    async function deleteActivePreCourse() {
+      const plan = getActivePreCourse();
+      if (!plan) return;
+      const ok = await askConfirm('Excluir Pré-disciplina', `Deseja excluir a tabela "${plan.name}"?`);
+      if (!ok) return;
+      state.preCourses = state.preCourses.filter(p => p.id !== plan.id);
+      state.activePreCourseId = state.preCourses[0]?.id || null;
+      persistAllData();
+      renderPreCourseSection();
+      showToast('Plano de Pré-disciplina excluído.', 'info');
+    }
+
+    function sendTrackItemToToday(prefix, topic, extra = '') {
+      if (!topic) return;
+      state.plannerData.tasksToday.push({
+        id: 'tsk_' + Date.now(),
+        text: `[${prefix}] ${topic}${extra ? ' — ' + extra : ''}`,
+        done: false
+      });
+      persistAllData();
+      showToast('Enviado para "Tasks for Today"!', 'success');
+    }
+
+    function exportPreCourseCsv() {
+      const plan = getActivePreCourse();
+      if (!plan) return;
+      const header = ['Semana', 'Tópico', 'Tipo', 'Leitura', 'Status', 'Domínio', 'Última sessão', 'Revisar em', 'Por que agora', 'Dúvidas e notas'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const lines = [header.map(esc).join(','), ...plan.rows.map(r => [r.week, r.topic, r.type, r.reading, r.status, r.mastery, r.lastSession, r.reviewDate, r.whyNow, r.notes].map(esc).join(','))];
+      downloadFile(`pre-disciplina-${plan.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+      showToast('Planilha CSV exportada!', 'success');
+    }
+
+    function renderPreCourseSection() {
+      const tabsBar = document.getElementById('precourse-tabs-bar');
+      const actions = document.getElementById('precourse-active-actions');
+      const plan = getActivePreCourse();
+
+      if (tabsBar) {
+        tabsBar.innerHTML = state.preCourses.map(p => `
+          <button onclick="selectPreCourse('${p.id}')" class="px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${p.id === plan?.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100'}">${escapeHtml(p.name)}</button>
+        `).join('');
+      }
+      if (actions) actions.classList.toggle('hidden', !plan);
+
+      const typeSel = document.getElementById('precourse-filter-type');
+      if (typeSel && plan) {
+        const currentVal = typeSel.value || 'all';
+        const types = [...new Set(plan.rows.map(r => r.type).filter(Boolean))];
+        typeSel.innerHTML = '<option value="all">Todos os tipos</option>' + types.map(t => `<option value="${escapeHtml(t)}" ${t === currentVal ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+      }
+      renderPreCourseTable();
+    }
+
+    function renderPreCourseTable() {
+      const plan = getActivePreCourse();
+      const titleEl = document.getElementById('precourse-active-title');
+      const progEl = document.getElementById('precourse-progress-label');
+      const tbody = document.getElementById('precourse-table-body');
+      if (!tbody) return;
+
+      if (!plan) {
+        if (titleEl) titleEl.textContent = 'Nenhum plano de Pré-disciplina criado';
+        if (progEl) progEl.textContent = 'Preencha o nome da disciplina e a data de início acima e clique em "Gerar Tabela Pré-disciplina (IA)".';
+        tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-10 text-center text-slate-400 italic">Sua tabela de preparação semanal aparecerá aqui.</td></tr>';
+        return;
+      }
+
+      const startFmt = plan.startDate ? ` — aulas a partir de ${new Date(plan.startDate + 'T12:00:00').toLocaleDateString('pt-BR')}` : '';
+      if (titleEl) titleEl.textContent = `Preparação para ${plan.name}${startFmt}`;
+      const done = plan.rows.filter(r => r.status === 'Concluído').length;
+      const pct = plan.rows.length ? Math.round((done / plan.rows.length) * 100) : 0;
+      if (progEl) progEl.textContent = `${done}/${plan.rows.length} tópicos concluídos (${pct}%)`;
+
+      const fStatus = document.getElementById('precourse-filter-status')?.value || 'all';
+      const fType = document.getElementById('precourse-filter-type')?.value || 'all';
+      const rows = plan.rows.filter(r => (fStatus === 'all' || r.status === fStatus) && (fType === 'all' || r.type === fType));
+      const today = todayIsoDate();
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400 italic">Nenhuma linha corresponde aos filtros selecionados.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const overdue = r.reviewDate && r.reviewDate <= today && r.status !== 'Concluído';
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 align-top">
+            <td class="px-2.5 py-2"><input type="text" value="${escapeHtml(r.week)}" onchange="updatePreCourseField('${r.id}','week',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 font-mono text-[11px]" /></td>
+            <td class="px-2.5 py-2"><textarea rows="2" onchange="updatePreCourseField('${r.id}','topic',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 font-semibold leading-snug resize-none">${escapeHtml(r.topic)}</textarea></td>
+            <td class="px-2.5 py-2"><input type="text" value="${escapeHtml(r.type)}" onchange="updatePreCourseField('${r.id}','type',this.value)" class="w-full px-2 py-1 rounded-lg bg-slate-100/80 dark:bg-slate-800 border border-transparent focus:border-indigo-400 text-[11px] font-medium" /></td>
+            <td class="px-2.5 py-2"><textarea rows="2" onchange="updatePreCourseField('${r.id}','reading',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] leading-snug resize-none">${escapeHtml(r.reading)}</textarea></td>
+            <td class="px-2.5 py-2">
+              <select onchange="updatePreCourseField('${r.id}','status',this.value)" class="w-full px-2 py-1 rounded-lg border text-[11px] font-semibold ${getStatusSelectClass(r.status)}">
+                ${['Não iniciado', 'Em andamento', 'Concluído', 'Revisar'].map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td class="px-2.5 py-2">
+              <select onchange="updatePreCourseField('${r.id}','mastery',this.value)" class="w-full px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]">
+                ${['', '1 • Inicial', '2 • Básico', '3 • Bom', '4 • Dominado'].map(m => `<option value="${m}" ${r.mastery === m ? 'selected' : ''}>${m || '—'}</option>`).join('')}
+              </select>
+            </td>
+            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(r.lastSession || '')}" onchange="updatePreCourseField('${r.id}','lastSession',this.value)" class="w-full px-1.5 py-1 rounded-lg bg-transparent border border-slate-200/70 dark:border-slate-700 text-[11px]" /></td>
+            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(r.reviewDate || '')}" onchange="updatePreCourseField('${r.id}','reviewDate',this.value)" class="w-full px-1.5 py-1 rounded-lg border text-[11px] ${overdue ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-200 font-bold' : 'bg-transparent border-slate-200/70 dark:border-slate-700'}" /></td>
+            <td class="px-2.5 py-2"><textarea rows="2" onchange="updatePreCourseField('${r.id}','whyNow',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] text-slate-600 dark:text-slate-300 leading-snug resize-none">${escapeHtml(r.whyNow)}</textarea></td>
+            <td class="px-2.5 py-2"><textarea rows="2" placeholder="Anotar dúvidas..." onchange="updatePreCourseField('${r.id}','notes',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] leading-snug resize-none">${escapeHtml(r.notes)}</textarea></td>
+            <td class="px-2.5 py-2 text-right whitespace-nowrap">
+              <button onclick="sendTrackItemToToday('${escapeHtml(plan.name).replace(/'/g, "\\'")}','${escapeHtml(r.topic).replace(/'/g, "\\'")}','${escapeHtml(r.reading).replace(/'/g, "\\'")}')" title="Enviar para Tasks for Today" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">+ Hoje</button>
+              <button onclick="deletePreCourseRow('${r.id}')" title="Remover linha" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // --- META DE PROFISSÃO ---
+    function saveCareerProfileOnly() {
+      state.careerGoal.role = document.getElementById('career-role-input').value.trim();
+      state.careerGoal.level = document.getElementById('career-level-select').value;
+      state.careerGoal.context = document.getElementById('career-context-input').value.trim();
+      persistAllData();
+      showToast('Meta de profissão salva!', 'success');
+    }
+
+    async function generateCareerRoadmapWithAI() {
+      saveCareerProfileOnly();
+      const { role, level, context } = state.careerGoal;
+      if (!role) { showToast('Informe o tipo de profissional que você quer ser.', 'info'); return; }
+
+      const btn = document.getElementById('btn-gen-career-ai');
+      if (btn) { btn.disabled = true; btn.textContent = 'Mapeando competências...'; }
+      try {
+        const prompt = `Você é um mentor sênior de carreira científica e técnica.
+O usuário definiu a seguinte META DE PROFISSÃO:
+- Tipo de profissional desejado: ${role}
+- Grau / Nível desejado: ${level}
+- Contexto / Áreas específicas: ${context || 'Sugira os pilares essenciais da profissão'}
+
+Monte uma matriz estruturada (estilo planilha) com 18 a 24 tópicos fundamentais que essa pessoa PRECISA DOMINAR para atingir esse nível de excelência, organizados em 3 a 5 grandes Áreas (ex: Estatística, Machine Learning, IA, Física/Domínio Técnico, Ferramentas/Engenharia — adaptadas exatamente à profissão informada).
+Para cada tópico, defina a Prioridade ("Alta", "Média" ou "Baixa") e escreva uma explicação objetiva e convincente da IMPORTÂNCIA daquele tópico para a profissão e o nível escolhidos.
+
+Retorne APENAS um JSON válido em português no formato exato:
+{
+  "items": [
+    {
+      "area": "Nome da Área",
+      "topic": "Tópico específico a dominar",
+      "priority": "Alta",
+      "importance": "Por que dominar isso é decisivo para atingir esse grau profissional"
+    }
+  ]
+}`;
+        const raw = await callGeminiAPI({ prompt, jsonMode: true });
+        const parsed = extractJsonFromText(raw);
+        const items = (parsed.items || []).map((it, i) => ({
+          id: 'cg_' + Date.now() + '_' + i,
+          area: it.area || 'Geral',
+          topic: it.topic || '',
+          status: 'Não iniciado',
+          lastSession: '',
+          reviewDate: '',
+          priority: ['Alta', 'Média', 'Baixa'].includes(it.priority) ? it.priority : 'Média',
+          importance: it.importance || '',
+          notes: ''
+        }));
+        if (!items.length) throw new Error('A IA não retornou tópicos para o roadmap.');
+        state.careerGoal.items = items;
+        state.careerGoal.updatedAt = Date.now();
+        state.careerAreaFilter = 'all';
+        persistAllData();
+        renderCareerSection();
+        showToast(`Roadmap gerado com ${items.length} competências!`, 'success');
+      } catch (e) {
+        showToast('Erro ao gerar roadmap: ' + e.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Gerar Roadmap da Profissão (IA)'; }
+      }
+    }
+
+    function addCareerRow() {
+      state.careerGoal.items.unshift({
+        id: 'cg_' + Date.now(),
+        area: state.careerAreaFilter !== 'all' ? state.careerAreaFilter : 'Geral',
+        topic: '',
+        status: 'Não iniciado',
+        lastSession: '',
+        reviewDate: '',
+        priority: 'Alta',
+        importance: '',
+        notes: ''
+      });
+      persistAllData();
+      renderCareerSection();
+    }
+
+    function updateCareerField(itemId, field, value) {
+      const it = state.careerGoal.items.find(x => x.id === itemId);
+      if (!it) return;
+      it[field] = value;
+      if (field === 'status' && (value === 'Em andamento' || value === 'Concluído') && !it.lastSession) {
+        it.lastSession = todayIsoDate();
+      }
+      persistAllData(false);
+      if (field === 'status' || field === 'priority' || field === 'area' || field === 'reviewDate') renderCareerSection();
+    }
+
+    function deleteCareerRow(itemId) {
+      state.careerGoal.items = state.careerGoal.items.filter(x => x.id !== itemId);
+      persistAllData();
+      renderCareerSection();
+    }
+
+    function setCareerAreaFilter(area) {
+      state.careerAreaFilter = area;
+      renderCareerSection();
+    }
+
+    function exportCareerCsv() {
+      const items = state.careerGoal.items || [];
+      if (!items.length) { showToast('Nenhum tópico para exportar.', 'info'); return; }
+      const header = ['Área', 'Tópico', 'Status', 'Última sessão', 'Revisar em', 'Prioridade', 'Importância', 'Notas da última sessão'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const lines = [header.map(esc).join(','), ...items.map(it => [it.area, it.topic, it.status, it.lastSession, it.reviewDate, it.priority, it.importance, it.notes].map(esc).join(','))];
+      downloadFile('meta-profissao-roadmap.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+      showToast('Roadmap CSV exportado!', 'success');
+    }
+
+    function renderCareerSection() {
+      document.getElementById('career-role-input').value = state.careerGoal.role || '';
+      document.getElementById('career-level-select').value = state.careerGoal.level || 'Pós-Doc Internacional (CERN / Exterior)';
+      document.getElementById('career-context-input').value = state.careerGoal.context || '';
+
+      const items = state.careerGoal.items || [];
+      const done = items.filter(i => i.status === 'Concluído').length;
+      const highDone = items.filter(i => i.priority === 'Alta' && i.status === 'Concluído').length;
+      const highTotal = items.filter(i => i.priority === 'Alta').length;
+      const prog = document.getElementById('career-progress-label');
+      if (prog) prog.textContent = `${done}/${items.length} dominados • Alta prioridade: ${highDone}/${highTotal}`;
+
+      const areas = [...new Set(items.map(i => i.area).filter(Boolean))];
+      const areaBar = document.getElementById('career-area-filters');
+      if (areaBar) {
+        areaBar.innerHTML = ['all', ...areas].map(a => {
+          const active = state.careerAreaFilter === a;
+          return `<button onclick="setCareerAreaFilter('${escapeHtml(a).replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${active ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${a === 'all' ? 'Todas as áreas' : escapeHtml(a)}</button>`;
+        }).join('');
+      }
+      renderCareerTable();
+    }
+
+    function renderCareerTable() {
+      const tbody = document.getElementById('career-table-body');
+      if (!tbody) return;
+      const fPri = document.getElementById('career-filter-priority')?.value || 'all';
+      const fSt = document.getElementById('career-filter-status')?.value || 'all';
+      const today = todayIsoDate();
+
+      const items = (state.careerGoal.items || []).filter(it =>
+        (state.careerAreaFilter === 'all' || it.area === state.careerAreaFilter) &&
+        (fPri === 'all' || it.priority === fPri) &&
+        (fSt === 'all' || it.status === fSt)
+      );
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400 italic">Defina sua meta profissional acima e clique em <strong>Gerar Roadmap da Profissão (IA)</strong>.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map(it => {
+        const overdue = it.reviewDate && it.reviewDate <= today && it.status !== 'Concluído';
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 align-top">
+            <td class="px-2.5 py-2"><input type="text" value="${escapeHtml(it.area)}" onchange="updateCareerField('${it.id}','area',this.value)" class="w-full px-2 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 font-bold text-[11px] border border-transparent focus:border-indigo-400" /></td>
+            <td class="px-2.5 py-2"><textarea rows="2" onchange="updateCareerField('${it.id}','topic',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 font-semibold leading-snug resize-none">${escapeHtml(it.topic)}</textarea></td>
+            <td class="px-2.5 py-2">
+              <select onchange="updateCareerField('${it.id}','status',this.value)" class="w-full px-2 py-1 rounded-lg border text-[11px] font-semibold ${getStatusSelectClass(it.status)}">
+                ${['Não iniciado', 'Em andamento', 'Concluído', 'Revisar'].map(st => `<option value="${st}" ${it.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(it.lastSession || '')}" onchange="updateCareerField('${it.id}','lastSession',this.value)" class="w-full px-1.5 py-1 rounded-lg bg-transparent border border-slate-200/70 dark:border-slate-700 text-[11px]" /></td>
+            <td class="px-2.5 py-2"><input type="date" value="${escapeHtml(it.reviewDate || '')}" onchange="updateCareerField('${it.id}','reviewDate',this.value)" class="w-full px-1.5 py-1 rounded-lg border text-[11px] ${overdue ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-800 dark:text-amber-200 font-bold' : 'bg-transparent border-slate-200/70 dark:border-slate-700'}" /></td>
+            <td class="px-2.5 py-2">
+              <select onchange="updateCareerField('${it.id}','priority',this.value)" class="w-full px-2 py-1 rounded-lg border text-[11px] font-bold ${getPrioritySelectClass(it.priority)}">
+                ${['Alta', 'Média', 'Baixa'].map(pr => `<option value="${pr}" ${it.priority === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+              </select>
+            </td>
+            <td class="px-2.5 py-2"><textarea rows="2" onchange="updateCareerField('${it.id}','importance',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] text-slate-600 dark:text-slate-300 leading-snug resize-none">${escapeHtml(it.importance)}</textarea></td>
+            <td class="px-2.5 py-2"><textarea rows="2" placeholder="Notas da sessão..." onchange="updateCareerField('${it.id}','notes',this.value)" class="w-full px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-indigo-400 text-[11px] leading-snug resize-none">${escapeHtml(it.notes)}</textarea></td>
+            <td class="px-2.5 py-2 text-right whitespace-nowrap">
+              <button onclick="sendTrackItemToToday('${escapeHtml(it.area).replace(/'/g, "\\'")}','${escapeHtml(it.topic).replace(/'/g, "\\'")}')" title="Enviar para Tasks for Today" class="px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold">+ Hoje</button>
+              <button onclick="deleteCareerRow('${it.id}')" title="Remover tópico" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 14. BUSCA GLOBAL & NUVEM DE TAGS
     // =========================================================================
     function onGlobalSearchInput(val) {
-      state.searchQuery = val || '';
-      const clr = document.getElementById('clear-global-search-btn');
-      if (clr) clr.classList.toggle('hidden', !state.searchQuery.trim());
+      state.searchQuery = String(val || '');
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
@@ -3546,16 +4386,18 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       state.selectedTags = [];
       const inp = document.getElementById('global-search-input');
       if (inp) inp.value = '';
-      const clr = document.getElementById('clear-global-search-btn');
-      if (clr) clr.classList.add('hidden');
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
     }
 
     function toggleTagFilter(tag) {
-      if (state.selectedTags.includes(tag)) state.selectedTags = state.selectedTags.filter(t => t !== tag);
-      else state.selectedTags.push(tag);
+      if (!tag) return;
+      if (state.selectedTags.includes(tag)) {
+        state.selectedTags = state.selectedTags.filter(t => t !== tag);
+      } else {
+        state.selectedTags.push(tag);
+      }
       renderActiveSearchBar();
       if (state.activeTab === 'diary') renderDiary();
       if (state.activeTab === 'articles') renderArticles();
@@ -3563,25 +4405,31 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
 
     function renderActiveSearchBar() {
       const bar = document.getElementById('active-search-bar');
-      const sum = document.getElementById('active-search-summary');
+      const clearBtn = document.getElementById('clear-global-search-btn');
+      const summary = document.getElementById('active-search-summary');
       const cloud = document.getElementById('keyword-cloud');
-      if (!bar || !sum || !cloud) return;
+      const hasFilter = Boolean(state.searchQuery.trim() || state.selectedTags.length);
 
-      const active = Boolean(state.searchQuery.trim() || state.selectedTags.length);
-      bar.classList.toggle('hidden', !active);
-      if (!active) return;
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.searchQuery.trim());
+      if (bar) bar.classList.toggle('hidden', !hasFilter);
+      if (!hasFilter) return;
 
       const parts = [];
       if (state.searchQuery.trim()) parts.push(`Termo: "${state.searchQuery.trim()}"`);
       if (state.selectedTags.length) parts.push(`Tags: ${state.selectedTags.map(t => '#' + t).join(', ')}`);
-      sum.textContent = parts.join(' • ');
+      if (summary) summary.textContent = parts.join(' • ');
 
-      const counts = {};
-      [...state.entries, ...state.articles].forEach(it => (it.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
-      cloud.innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([tag, cnt]) => {
-        const sel = state.selectedTags.includes(tag);
-        return `<button onclick="toggleTagFilter('${escapeHtml(tag)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${sel ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100'}">#${escapeHtml(tag)} (${cnt})</button>`;
-      }).join('');
+      if (cloud) {
+        const tagCounts = {};
+        [...state.entries, ...state.articles].forEach(item => {
+          (item.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+        });
+        const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 20);
+        cloud.innerHTML = sortedTags.map(([tag, count]) => {
+          const active = state.selectedTags.includes(tag);
+          return `<button onclick="toggleTagFilter('${escapeHtml(tag).replace(/'/g, "\\'")}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-950'}">#${escapeHtml(tag)} (${count})</button>`;
+        }).join('');
+      }
     }
 
     // =========================================================================
@@ -3624,6 +4472,8 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
         entries: state.entries,
         articles: state.articles,
         courses: state.courses,
+        preCourses: state.preCourses,
+        careerGoal: state.careerGoal,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
         plannerData: state.plannerData,
@@ -3638,6 +4488,11 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       if (Array.isArray(parsed.entries)) state.entries = parsed.entries;
       if (Array.isArray(parsed.articles)) state.articles = parsed.articles;
       if (Array.isArray(parsed.courses)) state.courses = parsed.courses;
+      if (Array.isArray(parsed.preCourses)) {
+        state.preCourses = parsed.preCourses;
+        state.activePreCourseId = state.preCourses[0]?.id || null;
+      }
+      if (parsed.careerGoal) state.careerGoal = { ...state.careerGoal, ...parsed.careerGoal, items: Array.isArray(parsed.careerGoal.items) ? parsed.careerGoal.items : [] };
       if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
       if (parsed.dashboardData) state.dashboardData = { ...state.dashboardData, ...parsed.dashboardData };
       if (parsed.plannerData) {
