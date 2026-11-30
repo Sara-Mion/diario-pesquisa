@@ -230,6 +230,12 @@
           <span>Pré-disciplina &amp; Carreira</span>
         </button>
 
+        <button onclick="switchTab('disciplines')" id="tab-btn-disciplines" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"/></svg>
+          <span>Disciplinas</span>
+          <span id="disciplines-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[10px] font-bold">0</span>
+        </button>
+
         <button onclick="switchTab('latex')" id="tab-btn-latex" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"/></svg>
           <span>Referências .tex</span>
@@ -506,6 +512,35 @@
             <textarea id="profile-groups" rows="2" placeholder="Ex: ALICE / CERN, HadrEx, VERITAS..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
           </div>
         </div>
+        <!-- Perfil Acadêmico (Instituição) — usado pela aba Disciplinas -->
+        <div id="academic-profile-block" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Perfil Acadêmico (Instituição)</span>
+            <span class="text-[11px] text-slate-400">Usado pela aba <strong>Disciplinas</strong> para buscar código, ementa e professor no site oficial.</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Universidade</label>
+              <input id="profile-university" type="text" placeholder="Ex: USP, Unicamp, UFRJ..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Instituto / Faculdade</label>
+              <input id="profile-institute" type="text" placeholder="Ex: Instituto de Física (IFUSP)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Curso / Programa</label>
+              <input id="profile-program" type="text" placeholder="Ex: Pós em Física (Mestrado)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Período letivo</label>
+              <input id="profile-period" type="text" placeholder="Ex: 2027/1" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Site oficial (opcional)</label>
+              <input id="profile-institute-url" type="url" placeholder="https://portal.if.usp.br" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
           <span id="dashboard-last-updated">Última atualização: ainda não gerado</span>
           <span>Salvo automaticamente neste dispositivo</span>
@@ -780,6 +815,25 @@
       </div>
     </section>
 
+    <!-- ==================== ABA: DISCIPLINAS (CATÁLOGO OFICIAL) ==================== -->
+    <section id="view-disciplines" class="hidden space-y-5">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">Disciplinas (Catálogo Oficial)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Puxa as disciplinas da sua <strong>Pré-disciplina</strong> e busca no site da sua universidade/instituto o código, a ementa e o professor.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openAcademicProfileEditor()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Editar Perfil Acadêmico</button>
+            <button id="btn-fetch-all-disciplines" onclick="fetchAllDisciplines()" class="px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Buscar todas no site (IA)</button>
+          </div>
+        </div>
+        <div id="disciplines-profile-summary" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-900/50">A IA usa a busca do Google para achar a página oficial. Confira sempre pelo link da fonte — o professor costuma mudar a cada semestre e alguns sistemas (ex.: Júpiter, SIGAA) exigem login. Você pode corrigir qualquer campo em <strong>Editar</strong>.</p>
+      </div>
+      <div id="disciplines-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </section>
+
     <!-- ==================== ABA 5: REFERÊNCIAS .TEX / BIBTEX ==================== -->
     <section id="view-latex" class="hidden space-y-4">
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
@@ -810,12 +864,13 @@
   </main>
 
   <!-- ==================== BARRA INFERIOR MOBILE ==================== -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 pb-safe">
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-7 pb-safe">
     <button id="mob-tab-diary" onclick="switchTab('diary')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Diário</button>
     <button id="mob-tab-today" onclick="switchTab('today')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Hoje</button>
     <button id="mob-tab-articles" onclick="switchTab('articles')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Artigos</button>
     <button id="mob-tab-dashboard" onclick="switchTab('dashboard')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Painel</button>
     <button id="mob-tab-tracks" onclick="switchTab('tracks')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Trilhas</button>
+    <button id="mob-tab-disciplines" onclick="switchTab('disciplines')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Discipl.</button>
     <button id="mob-tab-latex" onclick="switchTab('latex')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">.tex</button>
   </nav>
 
@@ -890,6 +945,65 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('course-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
           <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white">Salvar Disciplina</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDITAR DISCIPLINA (CATÁLOGO OFICIAL) ==================== -->
+  <div id="discipline-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="discipline-modal-title" class="text-base font-bold">Editar Disciplina</h3>
+        <button onclick="closeModal('discipline-modal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">&times;</button>
+      </div>
+      <form onsubmit="saveDisciplineEdit(event)" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+        <input type="hidden" id="discipline-key-input" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Código</label>
+            <input id="discipline-code-input" type="text" placeholder="Ex: PGF5005" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nome oficial</label>
+            <input id="discipline-name-input" type="text" placeholder="Ex: Teoria Quântica de Campos I" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Professor(a)</label>
+            <input id="discipline-professor-input" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Créditos / Carga</label>
+            <input id="discipline-credits-input" type="text" placeholder="Ex: 12 créditos / 180h" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Ementa</label>
+          <textarea id="discipline-syllabus-input" rows="4" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Conteúdo programático</label>
+          <textarea id="discipline-program-input" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Bibliografia</label>
+            <textarea id="discipline-bib-input" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pré-requisitos</label>
+            <textarea id="discipline-prereq-input" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Link da página oficial</label>
+          <input id="discipline-url-input" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('discipline-modal')" class="px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white">Salvar</button>
         </div>
       </form>
     </div>
@@ -1312,6 +1426,7 @@
       articles: [],
       courses: [],
       preCourses: [],
+      disciplines: [],
       activePreCourseId: null,
       careerGoal: {
         role: '',
@@ -1322,7 +1437,7 @@
       },
       tracksSubtab: 'precourse',
       careerAreaFilter: 'all',
-      researchProfile: { interests: '', courses: '', groups: '' },
+      researchProfile: { interests: '', courses: '', groups: '', university: '', institute: '', program: '', period: '', instituteUrl: '' },
       dashboardData: {
         updatedAt: null,
         lastDailyArxivDate: null,
@@ -1579,6 +1694,7 @@
           state.articles = Array.isArray(parsed.articles) ? parsed.articles : [];
           state.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
           state.preCourses = Array.isArray(parsed.preCourses) ? parsed.preCourses : [];
+          state.disciplines = Array.isArray(parsed.disciplines) ? parsed.disciplines : [];
           if (state.preCourses.length && !state.activePreCourseId) state.activePreCourseId = state.preCourses[0].id;
           if (parsed.careerGoal) state.careerGoal = { ...state.careerGoal, ...parsed.careerGoal, items: Array.isArray(parsed.careerGoal.items) ? parsed.careerGoal.items : [] };
           if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
@@ -1617,6 +1733,7 @@
         articles: state.articles,
         courses: state.courses,
         preCourses: state.preCourses,
+        disciplines: state.disciplines,
         careerGoal: state.careerGoal,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
@@ -1627,6 +1744,7 @@
         localStorage.setItem(DATA_KEY, JSON.stringify(payload));
         const lbl = document.getElementById('storage-status-label');
         if (lbl) lbl.textContent = 'Salvo às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        if (typeof updateDisciplinesBadge === 'function') updateDisciplinesBadge();
       } catch (e) {
         showToast('Espaço local cheio. Faça backup em .json ou Google Drive.', 'error');
       }
@@ -1671,7 +1789,7 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      const tabs = ['diary', 'today', 'articles', 'dashboard', 'tracks', 'latex'];
+      const tabs = ['diary', 'today', 'articles', 'dashboard', 'tracks', 'disciplines', 'latex'];
       tabs.forEach(t => {
         const view = document.getElementById('view-' + t);
         if (view) view.classList.toggle('hidden', t !== tab);
@@ -1701,6 +1819,7 @@
       if (tab === 'articles') renderArticles();
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'tracks') renderTracksView();
+      if (tab === 'disciplines') renderDisciplinesView();
       if (tab === 'latex') renderLatexView();
     }
 
@@ -2005,6 +2124,7 @@
           articles: state.articles,
           courses: state.courses,
           preCourses: state.preCourses,
+          disciplines: state.disciplines,
           careerGoal: state.careerGoal,
           researchProfile: state.researchProfile,
           dashboardData: state.dashboardData,
@@ -3401,10 +3521,21 @@
     }
 
     function saveResearchProfile() {
+      const val = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : (fallback || '');
+      };
+      const prev = state.researchProfile || {};
       state.researchProfile = {
-        interests: document.getElementById('profile-interests').value.trim(),
-        courses: document.getElementById('profile-courses').value.trim(),
-        groups: document.getElementById('profile-groups').value.trim()
+        ...prev,
+        interests: val('profile-interests', prev.interests),
+        courses: val('profile-courses', prev.courses),
+        groups: val('profile-groups', prev.groups),
+        university: val('profile-university', prev.university),
+        institute: val('profile-institute', prev.institute),
+        program: val('profile-program', prev.program),
+        period: val('profile-period', prev.period),
+        instituteUrl: val('profile-institute-url', prev.instituteUrl)
       };
       persistAllData();
       showToast('Perfil de pesquisa salvo!', 'success');
@@ -3518,6 +3649,10 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
       document.getElementById('profile-interests').value = state.researchProfile.interests || '';
       document.getElementById('profile-courses').value = state.researchProfile.courses || '';
       document.getElementById('profile-groups').value = state.researchProfile.groups || '';
+      [['profile-university', 'university'], ['profile-institute', 'institute'], ['profile-program', 'program'], ['profile-period', 'period'], ['profile-institute-url', 'instituteUrl']].forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = state.researchProfile[key] || '';
+      });
       const yfSel = document.getElementById('dash-articles-year-filter');
       if (yfSel) yfSel.value = state.articlesYearFilter || 'current';
       const autoChk = document.getElementById('dash-arxiv-auto-toggle');
@@ -3630,6 +3765,7 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
       const id = document.getElementById('course-id-input').value || ('crs_' + Date.now());
       const existing = state.courses.find(x => x.id === id);
       const course = {
+        ...(existing || {}),
         id,
         name: document.getElementById('course-name-input').value.trim(),
         weeklyHours: document.getElementById('course-hours-input').value.trim(),
@@ -3740,6 +3876,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
                   ${c.weeklyHours ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">${escapeHtml(c.weeklyHours)}</span>` : ''}
                   ${totalCount ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">${doneCount}/${totalCount} concluídos</span>` : ''}
                 </div>
+                ${c.professor ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"><strong>Professor(a):</strong> ${escapeHtml(c.professor)}</p>` : ''}
                 ${c.bibliography ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"><strong>Bibliografia:</strong> ${escapeHtml(c.bibliography)}</p>` : ''}
                 ${c.dates ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 whitespace-pre-line"><strong>Datas (Provas &amp; Listas):</strong> ${escapeHtml(c.dates)}</p>` : ''}
               </div>
@@ -4536,7 +4673,9 @@ Retorne APENAS um JSON válido no formato:
       if (tabsBar) {
         tabsBar.innerHTML = state.preCourses.map(p => {
           const active = p.id === (getActivePreCourse()?.id);
-          return `<button onclick="selectPreCourse('${p.id}')" class="px-3 py-1 rounded-full text-xs font-semibold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(p.name)}</button>`;
+          const disc = (state.disciplines || []).find(d => d.preCourseId === p.id);
+          const codeTag = disc?.code ? `<span class="font-mono opacity-80">${escapeHtml(disc.code)}</span> · ` : '';
+          return `<button onclick="selectPreCourse('${p.id}')" class="px-3 py-1 rounded-full text-xs font-semibold ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${codeTag}${escapeHtml(p.name)}</button>`;
         }).join('');
       }
       renderPreCourseTable();
@@ -4814,6 +4953,410 @@ Retorne APENAS JSON válido:
     }
 
     // =========================================================================
+    // 13C. DISCIPLINAS — CATÁLOGO OFICIAL (CÓDIGO, EMENTA E PROFESSOR VIA IA + BUSCA)
+    // =========================================================================
+    function discStr(v) {
+      if (Array.isArray(v)) return v.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join('; ');
+      return v == null ? '' : String(v).trim();
+    }
+
+    function safeHttpUrl(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function getAcademicProfile() {
+      const p = state.researchProfile || {};
+      return {
+        university: p.university || '',
+        institute: p.institute || '',
+        program: p.program || '',
+        period: p.period || '',
+        instituteUrl: p.instituteUrl || ''
+      };
+    }
+
+    // Uma linha por Pré-disciplina + disciplinas cuja Pré-disciplina foi removida
+    function getDisciplineRows() {
+      const discs = state.disciplines || [];
+      const rows = (state.preCourses || []).map(pc => ({
+        key: pc.id,
+        preCourse: pc,
+        disc: discs.find(d => d.preCourseId === pc.id) || null
+      }));
+      discs
+        .filter(d => !d.preCourseId || !(state.preCourses || []).some(pc => pc.id === d.preCourseId))
+        .forEach(d => rows.push({ key: d.id, preCourse: null, disc: d }));
+      return rows;
+    }
+
+    function findDisciplineRow(key) {
+      return getDisciplineRows().find(r => r.key === key) || null;
+    }
+
+    function upsertDiscipline(disc) {
+      const idx = state.disciplines.findIndex(d => d.id === disc.id);
+      if (idx >= 0) state.disciplines[idx] = disc;
+      else state.disciplines.push(disc);
+    }
+
+    function updateDisciplinesBadge() {
+      const badge = document.getElementById('disciplines-count-badge');
+      if (badge) badge.textContent = String(getDisciplineRows().length);
+    }
+
+    function openAcademicProfileEditor() {
+      switchTab('dashboard');
+      setTimeout(() => {
+        document.getElementById('academic-profile-block')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('profile-university')?.focus();
+      }, 150);
+    }
+
+    async function fetchDisciplineInfo(key, hintCode = '', silent = false) {
+      const row = findDisciplineRow(key);
+      if (!row) return false;
+      const prof = getAcademicProfile();
+      if (!prof.university && !prof.institute) {
+        showToast('Informe sua Universidade e Instituto no Perfil Acadêmico primeiro.', 'info');
+        openAcademicProfileEditor();
+        return false;
+      }
+      const name = row.preCourse?.name || row.disc?.sourceName || row.disc?.officialName || '';
+      const btn = document.getElementById('disc-fetch-btn-' + key);
+      if (btn) { btn.disabled = true; btn.textContent = 'Buscando no site...'; }
+
+      try {
+        const todayBr = formatIsoToBr(todayIsoDate());
+        const prompt = `Você é um assistente que consulta catálogos OFICIAIS de disciplinas de universidades. Hoje é ${todayBr}.
+Instituição do estudante:
+- Universidade: ${prof.university || 'Não informada'}
+- Instituto / Faculdade: ${prof.institute || 'Não informado'}
+- Curso / Programa: ${prof.program || 'Não informado'}
+- Período letivo de interesse: ${prof.period || 'o próximo semestre'}
+- Site oficial informado: ${prof.instituteUrl || 'Não informado'}
+
+Disciplina informada pelo estudante (pode ser apelido ou sigla): "${name}"${hintCode ? `\nCódigo/nome sugerido para conferir: ${hintCode}` : ''}
+
+TAREFA: use a busca do Google para localizar a página oficial desta disciplina no site da universidade/instituto (ex.: Júpiter Web / Janus da USP, catálogo da DAC Unicamp, SIGA, SIGAA, página do programa de pós-graduação, oferecimento do semestre). Identifique a disciplina correspondente, seu código oficial, a ementa e o(s) docente(s) responsável(is).
+
+REGRAS:
+- NÃO invente nada. Se um campo não aparecer em fonte oficial, deixe "".
+- Reproduza a ementa e a bibliografia como estão na fonte oficial (pode resumir se forem muito longas).
+- Em "professor", prefira o docente do oferecimento do período informado; se só achar o responsável geral, informe-o e explique em "professorSource".
+- Se houver várias candidatas (ex.: I e II, graduação e pós), escolha a mais provável e liste as outras em "alternatives".
+- Em "sourceUrl" coloque o link direto da página oficial da disciplina (nunca um link de busca).
+
+Retorne APENAS um JSON válido (sem texto antes ou depois):
+{"found":true,"code":"","officialName":"","credits":"","workload":"","syllabus":"","program":"","bibliography":"","prerequisites":"","professor":"","professorSource":"","period":"","sourceUrl":"","alternatives":[{"code":"","name":""}],"notes":""}`;
+
+        const resp = await callGeminiAPI({ prompt, useSearch: true, returnMeta: true });
+        const parsed = extractJsonFromText(resp.text);
+        const groundingLinks = (resp.groundingLinks || []).filter(g => safeHttpUrl(g.url));
+        const existing = row.disc;
+
+        const disc = {
+          id: existing?.id || ('disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          preCourseId: row.preCourse?.id || existing?.preCourseId || null,
+          sourceName: name,
+          code: discStr(parsed.code),
+          officialName: discStr(parsed.officialName),
+          credits: discStr(parsed.credits),
+          workload: discStr(parsed.workload),
+          syllabus: discStr(parsed.syllabus),
+          program: discStr(parsed.program),
+          bibliography: discStr(parsed.bibliography),
+          prerequisites: discStr(parsed.prerequisites),
+          professor: discStr(parsed.professor),
+          professorSource: discStr(parsed.professorSource),
+          period: discStr(parsed.period),
+          sourceUrl: safeHttpUrl(parsed.sourceUrl),
+          sources: groundingLinks.slice(0, 6),
+          alternatives: (Array.isArray(parsed.alternatives) ? parsed.alternatives : [])
+            .filter(a => a && (a.code || a.name))
+            .slice(0, 5)
+            .map(a => ({ code: discStr(a.code), name: discStr(a.name) })),
+          notes: discStr(parsed.notes),
+          verifiedBySearch: groundingLinks.length > 0,
+          fetchedAt: Date.now(),
+          editedAt: null
+        };
+        disc.found = parsed.found !== false && Boolean(disc.code || disc.officialName || disc.syllabus);
+
+        upsertDiscipline(disc);
+        persistAllData();
+        if (state.activeTab === 'disciplines') renderDisciplinesView();
+        if (!silent) {
+          showToast(disc.found
+            ? `Encontrada: ${[disc.code, disc.officialName].filter(Boolean).join(' — ') || name}`
+            : `Não encontrei "${name}" no site oficial. Tente uma alternativa ou edite manualmente.`,
+          disc.found ? 'success' : 'info');
+        }
+        return disc.found;
+      } catch (e) {
+        if (!silent) showToast('Erro ao buscar disciplina: ' + e.message, 'error');
+        if (btn) { btn.disabled = false; btn.textContent = 'Buscar no site (IA)'; }
+        return false;
+      }
+    }
+
+    function fetchDisciplineAlternative(key, altIdx) {
+      const alt = findDisciplineRow(key)?.disc?.alternatives?.[altIdx];
+      if (!alt) return;
+      fetchDisciplineInfo(key, [alt.code, alt.name].filter(Boolean).join(' — '));
+    }
+
+    async function fetchAllDisciplines() {
+      const rows = getDisciplineRows();
+      if (!rows.length) {
+        showToast('Nenhuma Pré-disciplina cadastrada ainda. Crie uma na aba Pré-disciplina & Carreira.', 'info');
+        return;
+      }
+      const prof = getAcademicProfile();
+      if (!prof.university && !prof.institute) {
+        showToast('Informe sua Universidade e Instituto no Perfil Acadêmico primeiro.', 'info');
+        openAcademicProfileEditor();
+        return;
+      }
+      const btn = document.getElementById('btn-fetch-all-disciplines');
+      let found = 0;
+      for (let i = 0; i < rows.length; i++) {
+        if (btn) { btn.disabled = true; btn.textContent = `Buscando ${i + 1}/${rows.length}...`; }
+        const ok = await fetchDisciplineInfo(rows[i].key, '', true);
+        if (ok) found++;
+      }
+      if (btn) { btn.disabled = false; btn.textContent = 'Buscar todas no site (IA)'; }
+      renderDisciplinesView();
+      showToast(`${found}/${rows.length} disciplina(s) encontradas no site oficial.`, found ? 'success' : 'info');
+    }
+
+    function openDisciplineModal(key) {
+      const row = findDisciplineRow(key);
+      if (!row) return;
+      const d = row.disc || {};
+      document.getElementById('discipline-modal-title').textContent = 'Editar Disciplina — ' + (row.preCourse?.name || d.sourceName || d.officialName || '');
+      document.getElementById('discipline-key-input').value = key;
+      document.getElementById('discipline-code-input').value = d.code || '';
+      document.getElementById('discipline-name-input').value = d.officialName || '';
+      document.getElementById('discipline-professor-input').value = d.professor || '';
+      document.getElementById('discipline-credits-input').value = [d.credits, d.workload].filter(Boolean).join(' / ');
+      document.getElementById('discipline-syllabus-input').value = d.syllabus || '';
+      document.getElementById('discipline-program-input').value = d.program || '';
+      document.getElementById('discipline-bib-input').value = d.bibliography || '';
+      document.getElementById('discipline-prereq-input').value = d.prerequisites || '';
+      document.getElementById('discipline-url-input').value = d.sourceUrl || '';
+      openModal('discipline-modal');
+    }
+
+    function saveDisciplineEdit(e) {
+      e.preventDefault();
+      const key = document.getElementById('discipline-key-input').value;
+      const row = findDisciplineRow(key);
+      if (!row) return;
+      const prev = row.disc || {};
+      const disc = {
+        ...prev,
+        id: prev.id || ('disc_' + Date.now()),
+        preCourseId: row.preCourse?.id || prev.preCourseId || null,
+        sourceName: prev.sourceName || row.preCourse?.name || '',
+        code: document.getElementById('discipline-code-input').value.trim(),
+        officialName: document.getElementById('discipline-name-input').value.trim(),
+        professor: document.getElementById('discipline-professor-input').value.trim(),
+        credits: document.getElementById('discipline-credits-input').value.trim(),
+        workload: '',
+        syllabus: document.getElementById('discipline-syllabus-input').value.trim(),
+        program: document.getElementById('discipline-program-input').value.trim(),
+        bibliography: document.getElementById('discipline-bib-input').value.trim(),
+        prerequisites: document.getElementById('discipline-prereq-input').value.trim(),
+        sourceUrl: safeHttpUrl(document.getElementById('discipline-url-input').value),
+        editedAt: Date.now()
+      };
+      disc.found = Boolean(disc.code || disc.officialName || disc.syllabus);
+      upsertDiscipline(disc);
+      persistAllData();
+      closeModal('discipline-modal');
+      renderDisciplinesView();
+      showToast('Disciplina atualizada!', 'success');
+    }
+
+    async function clearDisciplineData(key) {
+      const row = findDisciplineRow(key);
+      if (!row?.disc) return;
+      const msg = row.preCourse
+        ? 'Apagar os dados buscados (código, ementa, professor)? A Pré-disciplina continua intacta.'
+        : 'Remover esta disciplina da lista?';
+      const ok = await askConfirm('Limpar Disciplina', msg);
+      if (!ok) return;
+      state.disciplines = state.disciplines.filter(d => d.id !== row.disc.id);
+      persistAllData();
+      renderDisciplinesView();
+    }
+
+    // Leva código, ementa, bibliografia e professor para "Minhas Disciplinas" (Painel) → cronograma IA
+    function sendDisciplineToCourses(key) {
+      const d = findDisciplineRow(key)?.disc;
+      if (!d) { showToast('Busque ou preencha a disciplina primeiro.', 'info'); return; }
+      const displayName = [d.code, d.officialName || d.sourceName].filter(Boolean).join(' — ');
+      const syllabus = [d.syllabus, d.program ? 'Conteúdo programático: ' + d.program : ''].filter(Boolean).join('\n\n');
+      const existing = state.courses.find(c => c.disciplineId === d.id);
+      if (existing) {
+        existing.name = displayName || existing.name;
+        existing.code = d.code;
+        existing.professor = d.professor;
+        if (syllabus) existing.syllabus = syllabus;
+        if (d.bibliography) existing.bibliography = d.bibliography;
+      } else {
+        state.courses.unshift({
+          id: 'crs_' + Date.now(),
+          disciplineId: d.id,
+          name: displayName || 'Disciplina',
+          code: d.code,
+          professor: d.professor,
+          weeklyHours: '6h/sem',
+          dates: '',
+          bibliography: d.bibliography,
+          syllabus,
+          plan: null,
+          createdAt: Date.now()
+        });
+      }
+      persistAllData();
+      showToast(existing ? 'Atualizada em "Minhas Disciplinas" (Painel).' : 'Enviada para "Minhas Disciplinas" no Painel — adicione as datas de provas e gere o cronograma!', 'success');
+    }
+
+    // Preenche o gerador de Pré-disciplina com a ementa oficial
+    function prefillPreCourseFromDiscipline(key) {
+      const row = findDisciplineRow(key);
+      const d = row?.disc;
+      if (!d) return;
+      state.tracksSubtab = 'precourse';
+      if (row.preCourse) state.activePreCourseId = row.preCourse.id;
+      switchTab('tracks');
+      const nameInp = document.getElementById('precourse-name-input');
+      const startInp = document.getElementById('precourse-start-input');
+      const ctxInp = document.getElementById('precourse-context-input');
+      if (nameInp) nameInp.value = [d.code, d.officialName || d.sourceName].filter(Boolean).join(' — ');
+      if (startInp && row.preCourse?.startDate) startInp.value = row.preCourse.startDate;
+      if (ctxInp) {
+        const ctx = [
+          d.syllabus ? `Ementa oficial: ${d.syllabus}` : '',
+          d.prerequisites ? `Pré-requisitos: ${d.prerequisites}` : '',
+          d.bibliography ? `Bibliografia: ${d.bibliography}` : ''
+        ].filter(Boolean).join(' | ');
+        ctxInp.value = ctx.length > 1200 ? ctx.slice(0, 1200) + '…' : ctx;
+      }
+      setTimeout(() => document.getElementById('btn-gen-precourse-ai')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+      showToast('Campos preenchidos com a ementa oficial — clique em "Gerar Tabela Pré-disciplina (IA)".', 'info');
+    }
+
+    function renderDisciplinesView() {
+      updateDisciplinesBadge();
+      const prof = getAcademicProfile();
+      const summary = document.getElementById('disciplines-profile-summary');
+      if (summary) {
+        const chips = [
+          ['Universidade', prof.university],
+          ['Instituto', prof.institute],
+          ['Curso', prof.program],
+          ['Período', prof.period]
+        ].filter(([, v]) => v);
+        summary.innerHTML = chips.length
+          ? chips.map(([k, v]) => `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"><strong class="text-slate-500 dark:text-slate-400 font-semibold">${k}:</strong> ${escapeHtml(v)}</span>`).join('')
+            + (safeHttpUrl(prof.instituteUrl) ? `<a href="${escapeHtml(prof.instituteUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-semibold hover:underline">Site oficial &nearr;</a>` : '')
+          : `<span class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 font-semibold">Perfil acadêmico vazio — informe universidade e instituto em <button onclick="openAcademicProfileEditor()" class="underline">Editar Perfil Acadêmico</button>.</span>`;
+      }
+
+      const list = document.getElementById('disciplines-list');
+      if (!list) return;
+      const rows = getDisciplineRows();
+      if (!rows.length) {
+        list.innerHTML = `<div class="lg:col-span-2 text-center py-14 px-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-3">
+          <h3 class="text-base font-bold">Nenhuma disciplina ainda</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">As disciplinas desta aba vêm da sua <strong>Pré-disciplina</strong>. Crie uma planilha de Pré-disciplina e ela aparecerá aqui automaticamente.</p>
+          <button onclick="state.tracksSubtab='precourse'; switchTab('tracks')" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Ir para Pré-disciplina</button>
+        </div>`;
+        return;
+      }
+
+      const block = (label, text, open = false) => text ? `
+        <details ${open ? 'open' : ''} class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <summary class="px-3 py-2 cursor-pointer text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 select-none">${label}</summary>
+          <div class="px-3 pb-3 text-xs text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed max-h-64 overflow-y-auto">${escapeHtml(text)}</div>
+        </details>` : '';
+
+      list.innerHTML = rows.map(({ key, preCourse, disc: d }) => {
+        let statusChip;
+        if (!d) statusChip = '<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold">Ainda não buscada</span>';
+        else if (!d.found) statusChip = '<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-bold">Não encontrada</span>';
+        else if (d.editedAt) statusChip = '<span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">Editada manualmente</span>';
+        else if (d.verifiedBySearch) statusChip = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">Encontrada no site</span>';
+        else statusChip = '<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-bold">Sem fonte verificada — confira</span>';
+
+        const title = d?.officialName || preCourse?.name || d?.sourceName || 'Disciplina';
+        const officialHref = safeHttpUrl(d?.sourceUrl);
+        const creditsTxt = [d?.credits, d?.workload].filter(Boolean).join(' • ');
+
+        return `
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 shadow-xs flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">${preCourse ? `Da Pré-disciplina: <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(preCourse.name)}</strong>` : '<em>Pré-disciplina removida</em>'}</span>
+              ${statusChip}
+            </div>
+
+            <div class="flex flex-wrap items-start gap-2">
+              ${d?.code ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-mono text-xs font-bold shrink-0">${escapeHtml(d.code)}</span>` : ''}
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                ${officialHref ? `<a href="${escapeHtml(officialHref)}" target="_blank" rel="noopener noreferrer" class="hover:text-amber-600 hover:underline">${escapeHtml(title)} &nearr;</a>` : escapeHtml(title)}
+              </h3>
+            </div>
+
+            ${d ? `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="sm:col-span-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">Professor(a)</div>
+                  <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(d.professor || '—')}</div>
+                  ${d.professorSource ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(d.professorSource)}</div>` : ''}
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">Créditos / Carga</div>
+                  <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(creditsTxt || '—')}</div>
+                  ${d.period ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Período: ${escapeHtml(d.period)}</div>` : ''}
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${block('Ementa', d.syllabus, true)}
+                ${block('Conteúdo programático', d.program)}
+                ${block('Bibliografia', d.bibliography)}
+                ${block('Pré-requisitos', d.prerequisites)}
+              </div>
+              ${d.notes ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 italic">${escapeHtml(d.notes)}</p>` : ''}
+              ${(d.alternatives || []).length ? `
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="font-semibold text-slate-500">Não é essa? Tentar:</span>
+                  ${d.alternatives.map((a, i) => `<button onclick="fetchDisciplineAlternative('${key}', ${i})" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-950 text-slate-700 dark:text-slate-200 font-medium">${escapeHtml([a.code, a.name].filter(Boolean).join(' — '))}</button>`).join('')}
+                </div>` : ''}
+              ${(d.sources || []).length ? `
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="font-semibold text-slate-500">Fontes consultadas:</span>
+                  ${d.sources.map(s => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:underline">${escapeHtml(s.title || 'fonte')} &nearr;</a>`).join('')}
+                </div>` : ''}
+              ${d.fetchedAt ? `<div class="text-[10px] text-slate-400">Buscado em ${formatDateTime(d.fetchedAt)}${d.editedAt ? ' • editado em ' + formatDateTime(d.editedAt) : ''}</div>` : ''}
+            ` : `<p class="text-xs text-slate-500 dark:text-slate-400">Clique em <strong>Buscar no site (IA)</strong> para encontrar a disciplina correspondente${getAcademicProfile().institute ? ` no ${escapeHtml(getAcademicProfile().institute)}` : ''}.</p>`}
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 mt-auto border-t border-slate-100 dark:border-slate-800">
+              <button id="disc-fetch-btn-${key}" onclick="fetchDisciplineInfo('${key}')" class="px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold">${d ? 'Buscar de novo (IA)' : 'Buscar no site (IA)'}</button>
+              <button onclick="openDisciplineModal('${key}')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-semibold">${d ? 'Editar' : 'Preencher manualmente'}</button>
+              ${d ? `
+                <button onclick="sendDisciplineToCourses('${key}')" title="Usar no cronograma de provas/listas do Painel" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">&rarr; Minhas Disciplinas</button>
+                ${d.syllabus ? `<button onclick="prefillPreCourseFromDiscipline('${key}')" title="Gerar a Pré-disciplina a partir da ementa oficial" class="px-3 py-1.5 rounded-full bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 text-[11px] font-semibold">Pré-disciplina com ementa</button>` : ''}
+                <button onclick="clearDisciplineData('${key}')" title="Limpar dados buscados" class="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-rose-600">🗑</button>
+              ` : ''}
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // =========================================================================
     // 14. BUSCA GLOBAL & NUVEM DE TAGS
     // =========================================================================
     function onGlobalSearchInput(val) {
@@ -4917,6 +5460,7 @@ Retorne APENAS JSON válido:
         articles: state.articles,
         courses: state.courses,
         preCourses: state.preCourses,
+        disciplines: state.disciplines,
         careerGoal: state.careerGoal,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
@@ -4934,6 +5478,7 @@ Retorne APENAS JSON válido:
       state.articles = Array.isArray(parsed.articles) ? parsed.articles : [];
       state.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
       state.preCourses = Array.isArray(parsed.preCourses) ? parsed.preCourses : [];
+      state.disciplines = Array.isArray(parsed.disciplines) ? parsed.disciplines : [];
       state.activePreCourseId = state.preCourses[0]?.id || null;
       if (parsed.careerGoal) state.careerGoal = { ...state.careerGoal, ...parsed.careerGoal, items: Array.isArray(parsed.careerGoal.items) ? parsed.careerGoal.items : [] };
       if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
@@ -5015,6 +5560,7 @@ Retorne APENAS JSON válido:
       setupDynamicPwaManifest();
       updateIntegrationIndicators();
       renderProjects();
+      updateDisciplinesBadge();
       setDiaryTypeFilter('all');
       setArticleStatusFilter('all');
       setLatexFormat('bib');
