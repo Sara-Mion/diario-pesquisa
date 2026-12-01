@@ -391,7 +391,14 @@
             <div id="tasks-today-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
           </div>
           <form onsubmit="addDayTask(event, 'today')" class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <input id="tasks-today-input" type="text" placeholder="Nova tarefa para hoje..." class="flex-1 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="tasks-today-input" type="text" placeholder="Nova tarefa para hoje..." class="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <select id="tasks-today-priority" title="Importância na Matriz de Eisenhower" class="px-2 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+              <option value="">Matriz: —</option>
+              <option value="q1">Q1</option>
+              <option value="q2">Q2</option>
+              <option value="q3">Q3</option>
+              <option value="q4">Q4</option>
+            </select>
             <button type="submit" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
           </form>
         </div>
@@ -409,7 +416,14 @@
             <div id="tasks-tomorrow-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
           </div>
           <form onsubmit="addDayTask(event, 'tomorrow')" class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <input id="tasks-tomorrow-input" type="text" placeholder="Planejar para amanhã..." class="flex-1 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="tasks-tomorrow-input" type="text" placeholder="Planejar para amanhã..." class="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <select id="tasks-tomorrow-priority" title="Importância na Matriz de Eisenhower" class="px-2 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
+              <option value="">Matriz: —</option>
+              <option value="q1">Q1</option>
+              <option value="q2">Q2</option>
+              <option value="q3">Q3</option>
+              <option value="q4">Q4</option>
+            </select>
             <button type="submit" class="w-8 h-8 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm flex items-center justify-center shrink-0">+</button>
           </form>
         </div>
@@ -509,7 +523,6 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Defina seus temas, disciplinas e grupos para a IA alimentar os 5 blocos do seu painel.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="saveResearchProfile()" class="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Salvar Perfil</button>
             <button id="refresh-all-dashboard-btn" onclick="refreshDashboardWithAI('all')" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Atualizar Painel com IA</button>
           </div>
         </div>
@@ -556,9 +569,13 @@
             </div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
-          <span id="dashboard-last-updated">Última atualização: ainda não gerado</span>
-          <span>Salvo automaticamente neste dispositivo</span>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-[11px] text-slate-400">
+            <span id="dashboard-last-updated">Última atualização: ainda não gerado</span>
+            <span class="hidden sm:inline">&bull;</span>
+            <span>Salvo automaticamente neste dispositivo</span>
+          </div>
+          <button onclick="saveResearchProfile()" class="px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs font-semibold transition-colors">Salvar Perfil</button>
         </div>
       </div>
 
@@ -862,6 +879,21 @@
             <button id="latex-fmt-bibitem" onclick="setLatexFormat('bibitem')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold">\bibitem</button>
           </div>
         </div>
+        <!-- Seleção de Artigos para Exportação -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Selecionar artigos para incluir</span>
+              <span id="latex-selection-count" class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">0/0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="selectAllLatexArticles(true)" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-[11px] font-semibold">Selecionar todos</button>
+              <button type="button" onclick="selectAllLatexArticles(false)" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-[11px] font-semibold">Limpar seleção</button>
+            </div>
+          </div>
+          <div id="latex-articles-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
             <input id="latex-include-fichamento" type="checkbox" checked class="rounded text-indigo-600" />
@@ -1502,6 +1534,7 @@
       searchQuery: '',
       selectedTags: [],
       latexFormat: 'bib',
+      latexExcludedIds: [],
       mediaRecorder: null,
       audioChunks: [],
       isRecording: false,
@@ -1512,6 +1545,9 @@
       sessionAudioUrls: {},
       deferredPwaPrompt: null,
       driveAccessToken: null,
+      driveTokenExpiresAt: 0,
+      driveRefreshTimer: null,
+      driveSilentRefreshPromise: null,
       driveTokenClient: null,
       driveFileId: null,
       drivePdfFolderId: null
@@ -1730,6 +1766,9 @@
               matrix: { q1: [], q2: [], q3: [], q4: [], ...(parsed.plannerData.matrix || {}) }
             };
           }
+          if (Array.isArray(parsed.latexExcludedIds)) {
+            state.latexExcludedIds = parsed.latexExcludedIds;
+          }
         }
       } catch (e) { console.warn('Erro ao ler dados:', e); }
 
@@ -1762,6 +1801,7 @@
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
         plannerData: state.plannerData,
+        latexExcludedIds: state.latexExcludedIds || [],
         savedAt: Date.now()
       };
       try {
@@ -2049,6 +2089,108 @@
       showToast('Configurações do Google Drive salvas!', 'success');
     }
 
+    const DRIVE_TOKEN_STORAGE_KEY = 'diario_pesquisa_drive_token_v1';
+
+    function saveDriveTokenToStorage(token, expiresInSec = 3600) {
+      const expiresAt = Date.now() + Math.max(60, Number(expiresInSec || 3600)) * 1000;
+      state.driveAccessToken = token;
+      state.driveTokenExpiresAt = expiresAt;
+      try {
+        localStorage.setItem(DRIVE_TOKEN_STORAGE_KEY, JSON.stringify({ token, expiresAt }));
+      } catch {}
+      scheduleDriveTokenRefresh();
+    }
+
+    function clearDriveTokenFromStorage() {
+      state.driveAccessToken = null;
+      state.driveTokenExpiresAt = 0;
+      clearTimeout(state.driveRefreshTimer);
+      state.driveRefreshTimer = null;
+      try { localStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY); } catch {}
+    }
+
+    function scheduleDriveTokenRefresh() {
+      clearTimeout(state.driveRefreshTimer);
+      if (!state.driveAccessToken || !state.driveTokenExpiresAt) return;
+      // Renova automaticamente 5 minutos antes de expirar (sem esperar dar 1 hora)
+      const msUntilRefresh = Math.max(30_000, state.driveTokenExpiresAt - Date.now() - 5 * 60 * 1000);
+      state.driveRefreshTimer = setTimeout(() => {
+        trySilentDriveRefresh().catch(() => {});
+      }, msUntilRefresh);
+    }
+
+    function restoreDriveSessionOnBoot() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(DRIVE_TOKEN_STORAGE_KEY) || 'null'); } catch {}
+      if (saved?.token && Number(saved.expiresAt || 0) > Date.now() + 60_000) {
+        state.driveAccessToken = saved.token;
+        state.driveTokenExpiresAt = Number(saved.expiresAt);
+        scheduleDriveTokenRefresh();
+        updateIntegrationIndicators();
+        syncWithDrive({ reason: 'auto' }).then(() => fetchGoogleCalendarToday());
+        return;
+      }
+      // Se já conectou antes, tenta renovar silenciosamente assim que o SDK do Google carregar
+      if (syncMeta.everConnected) {
+        let attempts = 0;
+        const waitSdk = setInterval(() => {
+          attempts++;
+          if (window.google?.accounts?.oauth2) {
+            clearInterval(waitSdk);
+            trySilentDriveRefresh().then(ok => {
+              if (ok) syncWithDrive({ reason: 'auto' }).then(() => fetchGoogleCalendarToday());
+            }).catch(() => {});
+          } else if (attempts >= 20) {
+            clearInterval(waitSdk);
+          }
+        }, 500);
+      }
+    }
+
+    function trySilentDriveRefresh() {
+      if (state.driveSilentRefreshPromise) return state.driveSilentRefreshPromise;
+      const clientId = (state.settings.driveClientId || DEFAULT_GOOGLE_CLIENT_ID).trim();
+      if (!clientId || !window.google?.accounts?.oauth2) return Promise.resolve(false);
+
+      state.driveSilentRefreshPromise = new Promise((resolve) => {
+        let settled = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          state.driveSilentRefreshPromise = null;
+          resolve(ok);
+        };
+        const safetyTimer = setTimeout(() => finish(false), 12000);
+        try {
+          const client = google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.readonly',
+            callback: (resp) => {
+              clearTimeout(safetyTimer);
+              if (resp && resp.access_token && !resp.error) {
+                saveDriveTokenToStorage(resp.access_token, resp.expires_in || 3600);
+                syncMeta.everConnected = true;
+                saveSyncMeta();
+                updateIntegrationIndicators();
+                finish(true);
+              } else {
+                finish(false);
+              }
+            },
+            error_callback: () => {
+              clearTimeout(safetyTimer);
+              finish(false);
+            }
+          });
+          client.requestAccessToken({ prompt: 'none' });
+        } catch {
+          clearTimeout(safetyTimer);
+          finish(false);
+        }
+      });
+      return state.driveSilentRefreshPromise;
+    }
+
     function connectGoogleDrive() {
       const inp = document.getElementById('settings-drive-clientid-input');
       if (inp && inp.value.trim()) state.settings.driveClientId = inp.value.trim();
@@ -2069,7 +2211,7 @@
             showDriveResult('Erro OAuth: ' + resp.error, false);
             return;
           }
-          state.driveAccessToken = resp.access_token;
+          saveDriveTokenToStorage(resp.access_token, resp.expires_in || 3600);
           syncMeta.everConnected = true;
           saveSyncMeta();
           updateIntegrationIndicators();
@@ -2095,7 +2237,9 @@
       if (state.driveAccessToken && window.google?.accounts?.oauth2) {
         try { google.accounts.oauth2.revoke(state.driveAccessToken); } catch {}
       }
-      state.driveAccessToken = null;
+      clearDriveTokenFromStorage();
+      syncMeta.everConnected = false;
+      saveSyncMeta();
       state.driveFileId = null;
       state.drivePdfFolderId = null;
       state.googleCalendarEvents = [];
@@ -2192,6 +2336,7 @@
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
         plannerData: state.plannerData,
+        latexExcludedIds: state.latexExcludedIds || [],
         editedAt: syncMeta.localEditedAt || Date.now(),
         savedAt: Date.now()
       };
@@ -2204,21 +2349,34 @@
     }
 
     function handleDriveAuthExpired() {
-      state.driveAccessToken = null;
+      clearDriveTokenFromStorage();
       syncState.ready = false;
       clearTimeout(syncState.timer);
       updateIntegrationIndicators();
       setSyncStatus('expired');
-      showToast('A conexão com o Google expirou. Clique em "Conectar Google Drive" para continuar sincronizando.', 'error');
+      showToast('A sessão do Google precisou ser renovada. Clique em "Conectar Google Drive".', 'info');
     }
 
-    async function driveFetch(url, opts = {}) {
+    async function driveFetch(url, opts = {}, _retried = false) {
       if (!state.driveAccessToken) throw new Error('Google Drive não conectado.');
+      // Se faltar menos de 2 minutos para expirar, tenta renovar silenciosamente antes da chamada
+      if (!_retried && state.driveTokenExpiresAt && Date.now() > state.driveTokenExpiresAt - 120_000) {
+        await trySilentDriveRefresh();
+      }
       const res = await fetch(url, {
         ...opts,
         headers: { ...(opts.headers || {}), Authorization: `Bearer ${state.driveAccessToken}` }
       });
-      if (res.status === 401) { handleDriveAuthExpired(); throw new Error('Sessão do Google expirada.'); }
+      if (res.status === 401) {
+        if (!_retried) {
+          const refreshed = await trySilentDriveRefresh();
+          if (refreshed && state.driveAccessToken) {
+            return driveFetch(url, opts, true);
+          }
+        }
+        handleDriveAuthExpired();
+        throw new Error('Sessão do Google expirada.');
+      }
       return res;
     }
 
@@ -3597,24 +3755,44 @@
       return true;
     }
 
-    // Busca direta na API oficial do arXiv (Atom XML), ordenada pelos mais recentes
-    async function fetchDirectArxivForQuery(query, area, yearFilter = 'current') {
-      const results = [];
-      const cleanQ = String(query || '').replace(/[^\w\s-]/g, ' ').trim();
-      if (!cleanQ) return results;
+    // =========================================================================
+    // ALGORITMO APRIMORADO DE BUSCA & CURADORIA DE ARTIGOS (arXiv + OpenAlex + IA)
+    // =========================================================================
+    function buildArxivFieldQuery(phrase, keywords = [], categories = []) {
+      const cleanPhrase = String(phrase || '').replace(/["()]/g, ' ').replace(/\s+/g, ' ').trim();
+      const kwList = (keywords || [])
+        .map(k => String(k || '').replace(/[^\w\s-]/g, ' ').trim())
+        .filter(k => k.length >= 2)
+        .slice(0, 4);
 
-      const words = cleanQ.split(/\s+/).filter(Boolean);
-      const arxivQuery = words.length > 1
-        ? `(${words.map(w => `all:${w}`).join('+AND+')})`
-        : `all:${words[0]}`;
+      const clauses = [];
+      if (cleanPhrase) {
+        if (cleanPhrase.includes(' ')) {
+          clauses.push(`ti:"${cleanPhrase}"`, `abs:"${cleanPhrase}"`);
+        } else {
+          clauses.push(`ti:${cleanPhrase}`, `abs:${cleanPhrase}`);
+        }
+      }
+      if (kwList.length >= 2) {
+        const andExpr = kwList.map(k => (k.includes(' ') ? `(ti:"${k}" OR abs:"${k}")` : `(ti:${k} OR abs:${k})`)).join(' AND ');
+        clauses.push(`(${andExpr})`);
+      } else if (kwList.length === 1 && !cleanPhrase) {
+        clauses.push(`ti:${kwList[0]}`, `abs:${kwList[0]}`);
+      }
+      if (!clauses.length) return '';
 
-      const url = `https://export.arxiv.org/api/query?search_query=${arxivQuery}&start=0&max_results=8&sortBy=submittedDate&sortOrder=descending`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('arXiv HTTP ' + res.status);
-      const xmlText = await res.text();
+      let expr = `(${clauses.join(' OR ')})`;
+      const validCats = (categories || []).filter(c => /^[a-z-]+(\.[A-Za-z-]+)?$/.test(c)).slice(0, 4);
+      if (validCats.length) {
+        expr = `(${expr}) AND (${validCats.map(c => `cat:${c}`).join(' OR ')})`;
+      }
+      return expr;
+    }
+
+    function parseArxivAtomXml(xmlText, area, yearFilter) {
       const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
       const entries = Array.from(doc.querySelectorAll('entry'));
-
+      const results = [];
       for (const entry of entries) {
         const title = (entry.querySelector('title')?.textContent || '').replace(/\s+/g, ' ').trim();
         const publishedRaw = (entry.querySelector('published')?.textContent || '').trim();
@@ -3626,14 +3804,16 @@
         const authors = Array.from(entry.querySelectorAll('author > name')).slice(0, 3).map(n => n.textContent.trim()).filter(Boolean);
         const totalAuthors = entry.querySelectorAll('author > name').length;
         const authorsStr = authors.join(', ') + (totalAuthors > 3 ? ' et al.' : '');
-        const summary = (entry.querySelector('summary')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+        const summary = (entry.querySelector('summary')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 650);
         const primaryCat = entry.querySelector('primary_category')?.getAttribute('term') || '';
+        const allCats = Array.from(entry.querySelectorAll('category')).map(c => c.getAttribute('term')).filter(Boolean);
 
         results.push({
           title,
           authors: authorsStr || 'Autores arXiv',
           year: publishedDate,
           source: primaryCat ? `arXiv (${primaryCat})` : 'arXiv',
+          categories: allCats,
           url: arxivUrl,
           interestTag: area,
           rawAbstract: summary
@@ -3642,54 +3822,145 @@
       return results;
     }
 
+    function scorePaperRelevance(paper, querySpec) {
+      const titleLow = (paper.title || '').toLowerCase();
+      const absLow = (paper.rawAbstract || '').toLowerCase();
+      let score = 0;
+
+      const phrase = (querySpec.phrase || '').toLowerCase().trim();
+      if (phrase) {
+        if (titleLow.includes(phrase)) score += 10;
+        if (absLow.includes(phrase)) score += 5;
+      }
+
+      const keywords = (querySpec.keywords || []).map(k => k.toLowerCase().trim()).filter(k => k.length >= 2);
+      let matchedKeywords = 0;
+      for (const kw of keywords) {
+        const inTitle = titleLow.includes(kw);
+        const inAbs = absLow.includes(kw);
+        if (inTitle) { score += 4; matchedKeywords++; }
+        else if (inAbs) { score += 1.5; matchedKeywords++; }
+      }
+
+      const expectedCats = (querySpec.categories || []).map(c => c.toLowerCase());
+      const paperCats = (paper.categories || []).map(c => c.toLowerCase());
+      if (expectedCats.length && paperCats.length) {
+        const catMatch = paperCats.some(pc => expectedCats.some(ec => pc === ec || pc.startsWith(ec.split('.')[0])));
+        if (catMatch) score += 3;
+        else score -= 3;
+      }
+
+      if (matchedKeywords === 0 && !(phrase && (titleLow.includes(phrase) || absLow.includes(phrase)))) {
+        return 0;
+      }
+      return score;
+    }
+
+    // Busca precisa na API oficial do arXiv usando ti:/abs: e categorias, combinando data + relevância
+    async function fetchDirectArxivForSpec(spec, yearFilter = 'current') {
+      const results = [];
+      const trySearch = async (cats, sortBy) => {
+        const qExpr = buildArxivFieldQuery(spec.phrase, spec.keywords, cats);
+        if (!qExpr) return [];
+        const url = `https://export.arxiv.org/api/query?search_query=${encodeURIComponent(qExpr)}&start=0&max_results=15&sortBy=${sortBy}&sortOrder=descending`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('arXiv HTTP ' + res.status);
+        const xmlText = await res.text();
+        return parseArxivAtomXml(xmlText, spec.area, yearFilter);
+      };
+
+      let items = await trySearch(spec.categories || [], 'submittedDate');
+      results.push(...items);
+
+      if (results.length < 4 && (spec.categories || []).length) {
+        try {
+          const relItems = await trySearch(spec.categories, 'relevance');
+          results.push(...relItems);
+        } catch {}
+      }
+
+      if (results.length < 3 && (spec.categories || []).length) {
+        try {
+          const wideItems = await trySearch([], 'submittedDate');
+          results.push(...wideItems);
+        } catch {}
+      }
+      return results;
+    }
+
     async function fetchRealRecentPapers(interestsStr, yearFilter = 'current') {
-      const areas = (interestsStr || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+      const areas = (interestsStr || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 5);
       if (!areas.length) return [];
 
-      let areaQueries = areas.map(a => ({ area: a, query: a }));
+      const groupsContext = (document.getElementById('profile-groups')?.value || state.researchProfile.groups || '').trim();
+      let areaSpecs = areas.map(a => ({
+        area: a,
+        phrase: a,
+        keywords: a.split(/\s+/).filter(w => w.length >= 3).slice(0, 4),
+        categories: []
+      }));
+
       if ((state.settings.apiKey || '').trim()) {
         try {
           const rawMap = await callGeminiAPI({
-            prompt: `Converta cada tema de pesquisa abaixo em um termo conciso em inglês (2 a 4 palavras) ideal para buscar preprints recentes no arXiv. Retorne APENAS JSON: {"items":[{"area":"tema original","query":"english search query"}]}\nTemas: ${JSON.stringify(areas)}`,
+            prompt: `Você é especialista em buscas acadêmicas no arXiv. Converta cada tema de pesquisa abaixo em uma especificação precisa para busca no arXiv em inglês, levando em conta os grupos de pesquisa do usuário para desambiguar a área.
+Grupos de pesquisa do usuário: ${groupsContext || 'Não informado'}
+Temas de interesse: ${JSON.stringify(areas)}
+
+REGRAS:
+- "phrase": expressão técnica concisa em inglês (2 a 4 palavras) que aparece em títulos/abstracts da área.
+- "keywords": 2 a 4 palavras-chave técnicas específicas em inglês (evite palavras genéricas como "analysis", "study", "model", "data").
+- "categories": 1 a 3 códigos oficiais de categoria do arXiv da área (ex: "hep-ex", "nucl-ex", "hep-ph", "astro-ph.IM", "astro-ph.HE", "quant-ph", "cond-mat", "cs.LG"). Se o tema não for de área do arXiv, deixe [].
+
+Retorne APENAS JSON:
+{"items":[{"area":"tema original","phrase":"exact english phrase","keywords":["kw1","kw2"],"categories":["hep-ex"]}]}`,
             jsonMode: true
           });
           const parsedMap = extractJsonFromText(rawMap);
-          if (Array.isArray(parsedMap.items) && parsedMap.items.length) areaQueries = parsedMap.items;
+          if (Array.isArray(parsedMap.items) && parsedMap.items.length) {
+            areaSpecs = parsedMap.items.map(it => ({
+              area: it.area || '',
+              phrase: it.phrase || it.query || it.area || '',
+              keywords: Array.isArray(it.keywords) && it.keywords.length ? it.keywords : String(it.phrase || '').split(/\s+/).filter(w => w.length >= 3),
+              categories: Array.isArray(it.categories) ? it.categories : []
+            }));
+          }
         } catch {}
       }
 
       const currentYear = new Date().getFullYear();
-      let dateFilterParam = '';
-      if (yearFilter === 'current') {
-        dateFilterParam = `&filter=publication_year:${currentYear}`;
-      } else if (yearFilter === 'last2') {
-        dateFilterParam = `&filter=from_publication_date:${currentYear - 1}-01-01`;
-      }
+      const oaFilters = [];
+      if (yearFilter === 'current') oaFilters.push(`publication_year:${currentYear}`);
+      else if (yearFilter === 'last2') oaFilters.push(`from_publication_date:${currentYear - 1}-01-01`);
 
       const collected = [];
       const seenTitles = new Set();
 
-      const pushUnique = (item) => {
-        const key = (item.title || '').toLowerCase().trim();
+      const pushScored = (item, spec) => {
+        const key = (item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         if (!key || seenTitles.has(key)) return;
         if (!matchesYearFilter(item.year, yearFilter)) return;
+        const score = scorePaperRelevance(item, spec);
+        if (score <= 0) return;
         seenTitles.add(key);
-        collected.push(item);
+        collected.push({ ...item, _score: score });
       };
 
-      // 1. Tenta buscar diretamente na API oficial do arXiv (mais novos primeiro)
-      for (const { area, query } of areaQueries) {
+      for (const spec of areaSpecs) {
         try {
-          const arxivItems = await fetchDirectArxivForQuery(query, area, yearFilter);
-          arxivItems.slice(0, 3).forEach(pushUnique);
+          const arxivItems = await fetchDirectArxivForSpec(spec, yearFilter);
+          arxivItems.forEach(it => pushScored(it, spec));
         } catch {}
       }
 
-      // 2. Complementa / fallback via OpenAlex (suporta CORS garantido e filtro exato por ano)
-      if (collected.length < 4) {
-        for (const { area, query } of areaQueries) {
+      // Fallback / complemento no OpenAlex filtrando ESTRITAMENTE por título+abstract e ordenando por relevância
+      if (collected.length < 6) {
+        for (const spec of areaSpecs) {
           try {
-            const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}${dateFilterParam}&sort=publication_date:desc&per-page=5`;
+            const qText = (spec.phrase || (spec.keywords || []).join(' ')).trim();
+            if (!qText) continue;
+            const filters = [`title_and_abstract.search:${qText}`, ...oaFilters].join(',');
+            const url = `https://api.openalex.org/works?filter=${encodeURIComponent(filters)}&sort=relevance_score:desc&per-page=8`;
             const res = await fetch(url);
             if (!res.ok) continue;
             const data = await res.json();
@@ -3708,27 +3979,29 @@
               const authorsStr = authorsArr.join(', ') + ((w.authorships || []).length > 3 ? ' et al.' : '');
               const sourceName = arxivLoc ? 'arXiv' : (w.primary_location?.source?.display_name || 'Preprint / Periódico');
 
-              pushUnique({
+              pushScored({
                 title,
                 authors: authorsStr || 'Autores diversos',
                 year: pubDate,
                 source: sourceName,
+                categories: [],
                 url: bestUrl,
-                interestTag: area,
+                interestTag: spec.area,
                 rawAbstract: reconstructOpenAlexAbstract(w.abstract_inverted_index)
-              });
+              }, spec);
             }
           } catch {}
         }
       }
 
-      collected.sort((a, b) => String(b.year).localeCompare(String(a.year)));
-      return collected.slice(0, 6);
+      collected.sort((a, b) => (b._score - a._score) || String(b.year).localeCompare(String(a.year)));
+      return collected.slice(0, 18);
     }
 
     // Busca diária dedicada no arXiv (roda automaticamente 1x/dia e ao clicar em "Buscar no arXiv agora")
     async function refreshDailyArxivArticles(silent = false) {
       const interests = (document.getElementById('profile-interests')?.value || state.researchProfile.interests || '').trim();
+      const groups = (document.getElementById('profile-groups')?.value || state.researchProfile.groups || '').trim();
       if (!interests) {
         if (!silent) showToast('Preencha seus "Temas de Interesse" no Perfil de Pesquisa primeiro.', 'info');
         return;
@@ -3736,41 +4009,71 @@
       if (!silent) saveResearchProfile();
 
       const btn = document.getElementById('dash-refresh-articles-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Buscando no arXiv...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Buscando e filtrando no arXiv...'; }
 
       try {
         const yearFilter = state.articlesYearFilter || 'current';
-        const realPapers = await fetchRealRecentPapers(interests, yearFilter);
+        const candidates = await fetchRealRecentPapers(interests, yearFilter);
 
         const prevSeen = new Set([
           ...(state.dashboardData.seenArticleUrls || []),
           ...(state.dashboardData.articles || []).map(a => a.url).filter(Boolean)
         ]);
 
-        let finalPapers = realPapers.map(rp => ({
-          ...rp,
-          summary: rp.rawAbstract || 'Preprint recente encontrado no arXiv para sua área de interesse.',
-          isNew: prevSeen.size > 0 && !prevSeen.has(rp.url)
-        }));
+        let finalPapers = [];
 
-        // Se o usuário tiver chave Gemini configurada, traduz/resume os abstracts reais em português
-        if (finalPapers.length && (state.settings.apiKey || '').trim()) {
+        // Curadoria semântica com IA: filtra falsos positivos e seleciona os até 6 mais relevantes
+        if (candidates.length && (state.settings.apiKey || '').trim()) {
           try {
+            const compactCandidates = candidates.map((p, idx) => ({
+              idx,
+              title: p.title,
+              source: p.source,
+              date: p.year,
+              areaHint: p.interestTag,
+              abstract: (p.rawAbstract || '').slice(0, 380)
+            }));
             const raw = await callGeminiAPI({
-              prompt: `Escreva um resumo claro e objetivo em português (máximo 2 frases) para cada um dos artigos científicos reais abaixo, mantendo a ordem exata. Retorne APENAS JSON: {"summaries":["resumo 1","resumo 2",...]}\n\nArtigos:\n${JSON.stringify(finalPapers.map(p => ({ title: p.title, abstract: p.rawAbstract })))}`,
+              prompt: `Você é um curador científico rigoroso. Analise os artigos reais abaixo e selecione APENAS os que são genuinamente relevantes para o perfil do pesquisador (máximo 6 artigos; se poucos forem relevantes, retorne apenas os realmente relevantes — NUNCA inclua artigos de outras áreas científicas só para preencher lista!).
+
+Perfil do pesquisador:
+- Temas de interesse: ${interests}
+- Grupos de pesquisa: ${groups || 'Não informado'}
+
+Candidatos reais:
+${JSON.stringify(compactCandidates)}
+
+Retorne APENAS JSON válido:
+{"selected":[{"idx":0,"interestTag":"tema específico do perfil","summary":"Resumo claro e técnico em português (máx. 2 frases) explicando o resultado e por que importa para o perfil."}]}`,
               jsonMode: true
             });
             const parsed = extractJsonFromText(raw);
-            if (Array.isArray(parsed.summaries)) {
-              finalPapers = finalPapers.map((p, idx) => ({
-                ...p,
-                summary: parsed.summaries[idx] || p.summary
-              }));
+            if (Array.isArray(parsed.selected) && parsed.selected.length) {
+              const used = new Set();
+              for (const sel of parsed.selected) {
+                const c = candidates[Number(sel.idx)];
+                if (!c || used.has(sel.idx)) continue;
+                used.add(sel.idx);
+                finalPapers.push({
+                  ...c,
+                  interestTag: sel.interestTag || c.interestTag,
+                  summary: sel.summary || c.rawAbstract || 'Preprint recente encontrado no arXiv para sua área de interesse.',
+                  isNew: prevSeen.size > 0 && !prevSeen.has(c.url)
+                });
+              }
             }
           } catch {}
         }
 
-        state.dashboardData.articles = finalPapers.map(({ rawAbstract, ...clean }) => clean);
+        if (!finalPapers.length && candidates.length) {
+          finalPapers = candidates.slice(0, 6).map(rp => ({
+            ...rp,
+            summary: rp.rawAbstract || 'Preprint recente encontrado no arXiv para sua área de interesse.',
+            isNew: prevSeen.size > 0 && !prevSeen.has(rp.url)
+          }));
+        }
+
+        state.dashboardData.articles = finalPapers.map(({ rawAbstract, _score, categories, ...clean }) => clean);
         state.dashboardData.lastDailyArxivDate = todayIsoDate();
         state.dashboardData.updatedAt = Date.now();
         state.dashboardData.seenArticleUrls = [...new Set([...prevSeen, ...finalPapers.map(p => p.url).filter(Boolean)])].slice(-120);
@@ -4223,38 +4526,99 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       renderLatexView();
     }
 
-    function getFilteredArticlesForLatex() {
+    function getProjectArticlesForLatex() {
       return state.selectedProjectId === 'all'
         ? state.articles
         : state.articles.filter(a => a.projectId === state.selectedProjectId);
     }
 
+    function getFilteredArticlesForLatex() {
+      const excluded = new Set(state.latexExcludedIds || []);
+      return getProjectArticlesForLatex().filter(a => !excluded.has(a.id));
+    }
+
+    function toggleLatexArticle(id, checked) {
+      const set = new Set(state.latexExcludedIds || []);
+      if (checked) set.delete(id);
+      else set.add(id);
+      state.latexExcludedIds = [...set];
+      persistAllData(false);
+      renderLatexView();
+    }
+
+    function selectAllLatexArticles(selectAll) {
+      const set = new Set(state.latexExcludedIds || []);
+      const projArts = getProjectArticlesForLatex();
+      projArts.forEach(a => {
+        if (selectAll) set.delete(a.id);
+        else set.add(a.id);
+      });
+      state.latexExcludedIds = [...set];
+      persistAllData(false);
+      renderLatexView();
+    }
+
     function renderLatexView() {
       const pre = document.getElementById('latex-preview-code');
+      const checklist = document.getElementById('latex-articles-checklist');
+      const countEl = document.getElementById('latex-selection-count');
       if (!pre) return;
-      const list = getFilteredArticlesForLatex();
-      if (!list.length) {
+
+      const allInProj = getProjectArticlesForLatex();
+      const excluded = new Set(state.latexExcludedIds || []);
+      const selected = allInProj.filter(a => !excluded.has(a.id));
+
+      if (countEl) countEl.textContent = `${selected.length}/${allInProj.length} selecionado(s)`;
+
+      if (checklist) {
+        if (!allInProj.length) {
+          checklist.innerHTML = '<p class="md:col-span-2 text-xs text-slate-400 italic py-1">Nenhum artigo cadastrado no projeto selecionado.</p>';
+        } else {
+          checklist.innerHTML = allInProj.map(a => {
+            const isChecked = !excluded.has(a.id);
+            const key = a.citeKey || generateCiteKey(a.authors, a.year, a.title);
+            return `
+              <label class="flex items-start gap-2 p-2 rounded-lg bg-white dark:bg-slate-900 border ${isChecked ? 'border-indigo-300 dark:border-indigo-700' : 'border-slate-200 dark:border-slate-700/70 opacity-65'} cursor-pointer text-xs transition-colors">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleLatexArticle('${a.id}', this.checked)" class="mt-0.5 rounded text-indigo-600 shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(a.title || '')}">${escapeHtml(a.title || 'Sem título')}</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml([a.authors, a.year].filter(Boolean).join(' • '))} <span class="font-mono text-indigo-600 dark:text-indigo-400">\\cite{${escapeHtml(key)}}</span></div>
+                </div>
+              </label>`;
+          }).join('');
+        }
+      }
+
+      if (!allInProj.length) {
         pre.textContent = '% Nenhum artigo cadastrado no projeto selecionado.';
         return;
       }
+      if (!selected.length) {
+        pre.textContent = '% Nenhum artigo selecionado. Marque ao menos um artigo acima para gerar as referências.';
+        return;
+      }
       pre.textContent = state.latexFormat === 'bib'
-        ? list.map(formatBibTeXEntry).join('\n\n')
-        : `\\begin{thebibliography}{99}\n\n${list.map(formatBibItemEntry).join('\n\n')}\n\n\\end{thebibliography}`;
+        ? selected.map(formatBibTeXEntry).join('\n\n')
+        : `\\begin{thebibliography}{99}\n\n${selected.map(formatBibItemEntry).join('\n\n')}\n\n\\end{thebibliography}`;
     }
 
     function copyLatexPreview() {
+      const list = getFilteredArticlesForLatex();
+      if (!list.length) { showToast('Selecione ao menos um artigo primeiro.', 'info'); return; }
       const text = document.getElementById('latex-preview-code')?.textContent || '';
       copyToClipboard(text, 'Referências copiadas!');
     }
 
     function downloadBibFile() {
       const list = getFilteredArticlesForLatex();
+      if (!list.length) { showToast('Selecione ao menos um artigo para baixar o .bib.', 'info'); return; }
       downloadFile('referencias.bib', list.map(formatBibTeXEntry).join('\n\n'));
-      showToast('referencias.bib baixado!', 'success');
+      showToast(`referencias.bib baixado com ${list.length} artigo(s)!`, 'success');
     }
 
     function downloadTexFile() {
       const list = getFilteredArticlesForLatex();
+      if (!list.length) { showToast('Selecione ao menos um artigo para baixar o .tex.', 'info'); return; }
       const incFich = document.getElementById('latex-include-fichamento')?.checked;
       let tex = `\\documentclass[12pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[brazil]{babel}\n\\usepackage{hyperref}\n\\begin{document}\n\\section*{Referências e Fichamentos}\n\n`;
       if (incFich) {
@@ -4289,6 +4653,14 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       }
       if (pd.tasksDate >= today) return 0;
       const moved = (pd.tasksTomorrow || []).map(t => ({ ...t, carriedFrom: pd.tasksDate }));
+      const movedIds = new Set(moved.map(t => t.id));
+      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        (pd.matrix?.[q] || []).forEach(it => {
+          if (it.linkedTaskId && movedIds.has(it.linkedTaskId)) {
+            it.linkedSource = 'today';
+          }
+        });
+      });
       pd.tasksToday = [...(pd.tasksToday || []), ...moved];
       pd.tasksTomorrow = [];
       pd.tasksDate = today;
@@ -4377,6 +4749,80 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       renderTodayAgenda();
     }
 
+    function getMatrixQuadSelectClass(q) {
+      if (q === 'q1') return 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+      if (q === 'q2') return 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+      if (q === 'q3') return 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+      if (q === 'q4') return 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600';
+      return 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+    }
+
+    function findLinkedMatrixEntry(taskId, matrixId) {
+      const matrix = state.plannerData.matrix || { q1: [], q2: [], q3: [], q4: [] };
+      for (const q of ['q1', 'q2', 'q3', 'q4']) {
+        const arr = matrix[q] || [];
+        const idx = arr.findIndex(it => (matrixId && it.id === matrixId) || (taskId && it.linkedTaskId === taskId));
+        if (idx >= 0) return { quad: q, idx, item: arr[idx] };
+      }
+      return null;
+    }
+
+    function findLinkedDayTask(taskId, matrixId) {
+      for (const which of ['today', 'tomorrow']) {
+        const arr = which === 'today' ? (state.plannerData.tasksToday || []) : (state.plannerData.tasksTomorrow || []);
+        const item = arr.find(t => (taskId && t.id === taskId) || (matrixId && t.matrixId === matrixId));
+        if (item) return { which, item };
+      }
+      return null;
+    }
+
+    function syncDayTaskToMatrix(which, task, quad) {
+      const matrix = state.plannerData.matrix || (state.plannerData.matrix = { q1: [], q2: [], q3: [], q4: [] });
+      const existing = findLinkedMatrixEntry(task.id, task.matrixId);
+
+      if (!quad || !['q1', 'q2', 'q3', 'q4'].includes(quad)) {
+        if (existing) matrix[existing.quad].splice(existing.idx, 1);
+        task.priority = '';
+        task.matrixId = null;
+        return;
+      }
+
+      if (existing) {
+        const [mxItem] = matrix[existing.quad].splice(existing.idx, 1);
+        mxItem.text = task.text;
+        mxItem.done = Boolean(task.done);
+        mxItem.completedAt = task.completedAt || null;
+        mxItem.linkedTaskId = task.id;
+        mxItem.linkedSource = which;
+        matrix[quad].push(mxItem);
+        task.priority = quad;
+        task.matrixId = mxItem.id;
+      } else {
+        const mxId = 'mx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+        matrix[quad].push({
+          id: mxId,
+          text: task.text,
+          done: Boolean(task.done),
+          completedAt: task.completedAt || null,
+          linkedTaskId: task.id,
+          linkedSource: which
+        });
+        task.priority = quad;
+        task.matrixId = mxId;
+      }
+    }
+
+    function setDayTaskPriority(which, id, quad) {
+      const arr = which === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
+      const task = arr.find(t => t.id === id);
+      if (!task) return;
+      syncDayTaskToMatrix(which, task, quad);
+      persistAllData();
+      renderDayTasks();
+      renderMatrix();
+      renderCompletedHistory();
+    }
+
     function renderDayTasks() {
       const todayList = state.plannerData.tasksToday || [];
       const tomorrowList = state.plannerData.tasksTomorrow || [];
@@ -4396,18 +4842,24 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           box.innerHTML = '<p class="text-xs text-slate-400 italic py-2">Nenhuma tarefa cadastrada.</p>';
           return;
         }
-        box.innerHTML = items.map(t => `
+        box.innerHTML = items.map(t => {
+          const prio = t.priority || '';
+          return `
           <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 text-xs">
             <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
               <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDayTask('${which}','${t.id}')" class="mt-0.5 rounded text-indigo-600 shrink-0" />
               <span class="${t.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(t.text)}${which === 'today' && t.carriedFrom ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[9px] font-bold align-middle">planejada em ${escapeHtml(formatIsoToBr(t.carriedFrom))}</span>` : ''}</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
+              <select onchange="setDayTaskPriority('${which}','${t.id}',this.value)" title="Quadrante na Matriz de Prioridade" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${getMatrixQuadSelectClass(prio)}">
+                <option value="" ${!prio ? 'selected' : ''}>—</option>
+                ${['q1', 'q2', 'q3', 'q4'].map(q => `<option value="${q}" ${prio === q ? 'selected' : ''}>${q.toUpperCase()}</option>`).join('')}
+              </select>
               <button onclick="moveDayTask('${which}','${t.id}')" title="${which === 'today' ? 'Mover para Amanhã' : 'Mover para Hoje'}" class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-[10px] font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-950">${which === 'today' ? '&rarr;' : '&larr;'}</button>
               <button onclick="deleteDayTask('${which}','${t.id}')" title="Remover" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
       };
 
       renderList('tasks-today-list', todayList, 'today');
@@ -4417,13 +4869,19 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
     function addDayTask(e, which) {
       e.preventDefault();
       const inp = document.getElementById(which === 'today' ? 'tasks-today-input' : 'tasks-tomorrow-input');
+      const prioSel = document.getElementById(which === 'today' ? 'tasks-today-priority' : 'tasks-tomorrow-priority');
       const text = (inp?.value || '').trim();
+      const priority = (prioSel?.value || '').trim();
       if (!text) return;
       const arr = which === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
-      arr.push({ id: 'tsk_' + Date.now(), text, done: false, completedAt: null });
+      const task = { id: 'tsk_' + Date.now(), text, done: false, completedAt: null, priority: '', matrixId: null };
+      arr.push(task);
+      if (priority) syncDayTaskToMatrix(which, task, priority);
       inp.value = '';
+      if (prioSel) prioSel.value = '';
       persistAllData();
       renderDayTasks();
+      if (priority) renderMatrix();
     }
 
     function toggleDayTask(which, id) {
@@ -4432,28 +4890,50 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       if (!item) return;
       item.done = !item.done;
       item.completedAt = item.done ? Date.now() : null;
+
+      // Sincroniza conclusão com o item vinculado na Matriz de Eisenhower
+      const linked = findLinkedMatrixEntry(item.id, item.matrixId);
+      if (linked) {
+        linked.item.done = item.done;
+        linked.item.completedAt = item.completedAt;
+      }
+
       persistAllData();
       renderDayTasks();
+      renderMatrix();
       renderCompletedHistory();
     }
 
     function moveDayTask(from, id) {
       const src = from === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
       const dst = from === 'today' ? state.plannerData.tasksTomorrow : state.plannerData.tasksToday;
+      const toWhich = from === 'today' ? 'tomorrow' : 'today';
       const idx = src.findIndex(t => t.id === id);
       if (idx < 0) return;
       const [item] = src.splice(idx, 1);
       delete item.carriedFrom;
       dst.push(item);
+
+      const linked = findLinkedMatrixEntry(item.id, item.matrixId);
+      if (linked) linked.item.linkedSource = toWhich;
+
       persistAllData();
       renderDayTasks();
+      renderMatrix();
     }
 
     function deleteDayTask(which, id) {
+      const arr = which === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
+      const target = arr.find(t => t.id === id);
+      if (target) {
+        const linked = findLinkedMatrixEntry(target.id, target.matrixId);
+        if (linked) state.plannerData.matrix[linked.quad].splice(linked.idx, 1);
+      }
       if (which === 'today') state.plannerData.tasksToday = state.plannerData.tasksToday.filter(t => t.id !== id);
       else state.plannerData.tasksTomorrow = state.plannerData.tasksTomorrow.filter(t => t.id !== id);
       persistAllData();
       renderDayTasks();
+      renderMatrix();
       renderCompletedHistory();
     }
 
@@ -4467,11 +4947,17 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           box.innerHTML = '<p class="text-[11px] text-slate-400 italic py-1">Sem itens neste quadrante.</p>';
           return;
         }
-        box.innerHTML = items.map(it => `
+        box.innerHTML = items.map(it => {
+          const srcBadge = it.linkedSource === 'today'
+            ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold align-middle">Hoje</span>'
+            : (it.linkedSource === 'tomorrow'
+              ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[9px] font-bold align-middle">Amanhã</span>'
+              : '');
+          return `
           <div class="flex items-start justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-700/60 text-xs">
             <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
               <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleMatrixItem('${q}','${it.id}')" class="mt-0.5 rounded text-indigo-600 shrink-0" />
-              <span class="${it.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(it.text)}</span>
+              <span class="${it.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(it.text)}${srcBadge}</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
               <select onchange="moveMatrixItem('${q}','${it.id}',this.value)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">
@@ -4479,8 +4965,8 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
               </select>
               <button onclick="deleteMatrixItem('${q}','${it.id}')" title="Remover" class="text-slate-400 hover:text-rose-600 px-1 font-bold">&times;</button>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
       });
     }
 
@@ -4500,8 +4986,17 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       if (!item) return;
       item.done = !item.done;
       item.completedAt = item.done ? Date.now() : null;
+
+      // Sincroniza conclusão com a tarefa vinculada em Hoje / Amanhã
+      const linked = findLinkedDayTask(item.linkedTaskId, item.id);
+      if (linked) {
+        linked.item.done = item.done;
+        linked.item.completedAt = item.completedAt;
+      }
+
       persistAllData();
       renderMatrix();
+      renderDayTasks();
       renderCompletedHistory();
     }
 
@@ -4512,15 +5007,29 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       if (idx < 0) return;
       const [item] = src.splice(idx, 1);
       state.plannerData.matrix[toQuad].push(item);
+
+      const linked = findLinkedDayTask(item.linkedTaskId, item.id);
+      if (linked) linked.item.priority = toQuad;
+
       persistAllData();
       renderMatrix();
+      renderDayTasks();
       renderCompletedHistory();
     }
 
     function deleteMatrixItem(quad, id) {
+      const item = (state.plannerData.matrix[quad] || []).find(it => it.id === id);
+      if (item) {
+        const linked = findLinkedDayTask(item.linkedTaskId, item.id);
+        if (linked) {
+          linked.item.priority = '';
+          linked.item.matrixId = null;
+        }
+      }
       state.plannerData.matrix[quad] = (state.plannerData.matrix[quad] || []).filter(it => it.id !== id);
       persistAllData();
       renderMatrix();
+      renderDayTasks();
       renderCompletedHistory();
     }
 
@@ -4542,6 +5051,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       if (!box) return;
 
       const allDone = [];
+      const seenLinkedTaskIds = new Set();
       const labelMap = {
         today: 'Tasks for Today',
         tomorrow: 'Tasks for Tomorrow',
@@ -4550,16 +5060,53 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
         q3: 'Q3 • Delegar',
         q4: 'Q4 • Eliminar'
       };
-      (state.plannerData.tasksToday || []).filter(t => t.done).forEach(t => allDone.push({ source: 'today', id: t.id, text: t.text, completedAt: t.completedAt || Date.now() }));
-      (state.plannerData.tasksTomorrow || []).filter(t => t.done).forEach(t => allDone.push({ source: 'tomorrow', id: t.id, text: t.text, completedAt: t.completedAt || Date.now() }));
+
+      (state.plannerData.tasksToday || []).filter(t => t.done).forEach(t => {
+        const sources = ['today'];
+        if (t.priority) sources.push(t.priority);
+        seenLinkedTaskIds.add(t.id);
+        allDone.push({
+          source: 'today',
+          sources,
+          badgeLabel: t.priority ? `Today • ${t.priority.toUpperCase()}` : labelMap.today,
+          id: t.id,
+          text: t.text,
+          completedAt: t.completedAt || Date.now()
+        });
+      });
+      (state.plannerData.tasksTomorrow || []).filter(t => t.done).forEach(t => {
+        const sources = ['tomorrow'];
+        if (t.priority) sources.push(t.priority);
+        seenLinkedTaskIds.add(t.id);
+        allDone.push({
+          source: 'tomorrow',
+          sources,
+          badgeLabel: t.priority ? `Tomorrow • ${t.priority.toUpperCase()}` : labelMap.tomorrow,
+          id: t.id,
+          text: t.text,
+          completedAt: t.completedAt || Date.now()
+        });
+      });
       ['q1', 'q2', 'q3', 'q4'].forEach(q => {
-        (state.plannerData.matrix?.[q] || []).filter(it => it.done).forEach(it => allDone.push({ source: q, id: it.id, text: it.text, completedAt: it.completedAt || Date.now() }));
+        (state.plannerData.matrix?.[q] || []).filter(it => it.done).forEach(it => {
+          if (it.linkedTaskId && seenLinkedTaskIds.has(it.linkedTaskId)) return;
+          allDone.push({
+            source: q,
+            sources: [q],
+            badgeLabel: labelMap[q] || q,
+            id: it.id,
+            text: it.text,
+            completedAt: it.completedAt || Date.now()
+          });
+        });
       });
 
       allDone.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
       if (badge) badge.textContent = String(allDone.length);
 
-      const filtered = state.completedFilter === 'all' ? allDone : allDone.filter(it => it.source === state.completedFilter);
+      const filtered = state.completedFilter === 'all'
+        ? allDone
+        : allDone.filter(it => it.sources.includes(state.completedFilter));
       if (!filtered.length) {
         box.innerHTML = '<p class="text-xs text-slate-400 italic py-2">Nenhum item concluído neste filtro ainda.</p>';
         return;
@@ -4568,7 +5115,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       box.innerHTML = filtered.map(it => `
         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50 text-xs">
           <div class="min-w-0 flex flex-wrap items-center gap-2">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${labelMap[it.source] || it.source}</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${escapeHtml(it.badgeLabel)}</span>
             <span class="font-medium text-slate-800 dark:text-slate-200 break-words">${escapeHtml(it.text)}</span>
             <span class="text-[10px] text-slate-400">${formatDateTime(it.completedAt)}</span>
           </div>
@@ -6105,6 +6652,9 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
           matrix: { q1: [], q2: [], q3: [], q4: [], ...(parsed.plannerData.matrix || {}) }
         };
       }
+      if (Array.isArray(parsed.latexExcludedIds)) {
+        state.latexExcludedIds = parsed.latexExcludedIds;
+      }
       persistAllData(false);
       renderProjects();
       switchTab(state.activeTab);
@@ -6189,6 +6739,7 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
       switchTab('diary');
       state.suppressSync = false;
       renderSyncIndicators();
+      restoreDriveSessionOnBoot();
       document.addEventListener('paste', handleEntryPasteEvent);
       setTimeout(checkDailyArxivUpdate, 1500);
     });
