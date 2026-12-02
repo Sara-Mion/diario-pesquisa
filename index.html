@@ -17,6 +17,17 @@
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('diario_pesquisa_theme');
+                if (savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (_) {}
+        })();
+    </script>
     
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,6 +92,142 @@
         }
         .recording-pulse {
             animation: pulse-ring 1.5s infinite;
+        }
+        /* ==================== DARK MODE ==================== */
+        html.dark body {
+            background-color: #0b1120 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark .bg-white {
+            background-color: #111827 !important;
+        }
+        html.dark .bg-white\/95 {
+            background-color: rgba(17, 24, 39, 0.96) !important;
+        }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/50,
+        html.dark .bg-slate-50\/70,
+        html.dark .bg-slate-50\/80,
+        html.dark .bg-slate-100,
+        html.dark .bg-slate-100\/80 {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-slate-200 {
+            background-color: #334155 !important;
+        }
+        html.dark .hover\:bg-slate-50:hover,
+        html.dark .hover\:bg-slate-100:hover,
+        html.dark .hover\:bg-slate-200:hover,
+        html.dark .hover\:bg-slate-200\/60:hover {
+            background-color: #334155 !important;
+        }
+        html.dark .border-slate-100,
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/70,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-200\/90,
+        html.dark .border-slate-300 {
+            border-color: #334155 !important;
+        }
+        html.dark .text-slate-900 { color: #f8fafc !important; }
+        html.dark .text-slate-800 { color: #f1f5f9 !important; }
+        html.dark .text-slate-700 { color: #e2e8f0 !important; }
+        html.dark .text-slate-600 { color: #cbd5e1 !important; }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 { color: #94a3b8 !important; }
+
+        html.dark .bg-indigo-50,
+        html.dark .bg-indigo-50\/50,
+        html.dark .bg-indigo-50\/60,
+        html.dark .bg-indigo-50\/70 { background-color: rgba(79, 70, 229, 0.18) !important; }
+        html.dark .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.28) !important; }
+        html.dark .border-indigo-100,
+        html.dark .border-indigo-200,
+        html.dark .border-indigo-200\/70,
+        html.dark .border-indigo-200\/80 { border-color: rgba(99, 102, 241, 0.4) !important; }
+        html.dark .text-indigo-950,
+        html.dark .text-indigo-900,
+        html.dark .text-indigo-800,
+        html.dark .text-indigo-700,
+        html.dark .text-indigo-600 { color: #a5b4fc !important; }
+
+        html.dark .bg-emerald-50,
+        html.dark .bg-emerald-50\/20,
+        html.dark .bg-emerald-50\/60 { background-color: rgba(16, 185, 129, 0.16) !important; }
+        html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.25) !important; }
+        html.dark .border-emerald-200,
+        html.dark .border-emerald-200\/70,
+        html.dark .border-emerald-300 { border-color: rgba(16, 185, 129, 0.38) !important; }
+        html.dark .text-emerald-950,
+        html.dark .text-emerald-900,
+        html.dark .text-emerald-800,
+        html.dark .text-emerald-700 { color: #6ee7b7 !important; }
+
+        html.dark .bg-amber-50,
+        html.dark .bg-amber-50\/30,
+        html.dark .bg-amber-50\/60,
+        html.dark .bg-amber-50\/70,
+        html.dark .bg-amber-50\/80 { background-color: rgba(245, 158, 11, 0.15) !important; }
+        html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.25) !important; }
+        html.dark .border-amber-100,
+        html.dark .border-amber-200,
+        html.dark .border-amber-200\/70,
+        html.dark .border-amber-300 { border-color: rgba(245, 158, 11, 0.38) !important; }
+        html.dark .text-amber-950,
+        html.dark .text-amber-900,
+        html.dark .text-amber-900\/80,
+        html.dark .text-amber-800,
+        html.dark .text-amber-700 { color: #fcd34d !important; }
+
+        html.dark .bg-rose-50,
+        html.dark .bg-rose-50\/60,
+        html.dark .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.16) !important; }
+        html.dark .bg-rose-100 { background-color: rgba(244, 63, 94, 0.26) !important; }
+        html.dark .border-rose-200,
+        html.dark .border-rose-200\/80 { border-color: rgba(244, 63, 94, 0.38) !important; }
+        html.dark .text-rose-900,
+        html.dark .text-rose-800,
+        html.dark .text-rose-700 { color: #fda4af !important; }
+
+        html.dark .bg-teal-50,
+        html.dark .bg-teal-50\/60,
+        html.dark .bg-teal-50\/70 { background-color: rgba(20, 184, 166, 0.16) !important; }
+        html.dark .border-teal-100,
+        html.dark .border-teal-200,
+        html.dark .border-teal-200\/80 { border-color: rgba(20, 184, 166, 0.38) !important; }
+        html.dark .text-teal-950,
+        html.dark .text-teal-900,
+        html.dark .text-teal-800,
+        html.dark .text-teal-700 { color: #5eead4 !important; }
+
+        html.dark .bg-purple-50,
+        html.dark .bg-purple-50\/60 { background-color: rgba(168, 85, 247, 0.16) !important; }
+        html.dark .bg-purple-100 { background-color: rgba(168, 85, 247, 0.26) !important; }
+        html.dark .border-purple-100,
+        html.dark .border-purple-200 { border-color: rgba(168, 85, 247, 0.38) !important; }
+        html.dark .text-purple-800,
+        html.dark .text-purple-700 { color: #d8b4fe !important; }
+
+        html.dark input:not([type="checkbox"]):not([type="file"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #64748b !important;
+        }
+        html.dark mark.search-highlight {
+            background-color: #b45309;
+            color: #fef3c7;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        html.dark ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
         }
         @media print {
             aside, header, nav, .no-print, #toast-container, .modal-overlay {
@@ -217,8 +364,20 @@
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                     <input 
-                        type="text" 
+                        type="search" 
                         id="global-search" 
+                        name="research_diary_search_q"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        data-lpignore="true"
+                        data-1p-ignore="true"
+                        data-form-type="other"
+                        readonly
+                        onpointerdown="this.removeAttribute('readonly')"
+                        ontouchstart="this.removeAttribute('readonly')"
+                        onfocus="this.removeAttribute('readonly')"
                         placeholder="Buscar palavras-chave, transcrições, artigos, tasks..." 
                         class="w-full pl-10 pr-9 py-2 bg-slate-100/80 border border-transparent focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 rounded-xl text-sm transition-all outline-none"
                         oninput="handleSearchInput(this.value)"
@@ -231,6 +390,9 @@
 
             <!-- Quick Action Buttons -->
             <div class="flex items-center gap-2">
+                <button onclick="toggleDarkMode()" id="btn-theme-toggle" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center w-9 h-9" title="Alternar Modo Claro / Escuro" aria-label="Alternar Modo Escuro">
+                    <i id="theme-toggle-icon" class="fa-solid fa-moon text-sm"></i>
+                </button>
                 <button onclick="openDriveModal()" class="flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-semibold transition-colors" title="Login e Sincronização com Google Drive">
                     <i class="fa-brands fa-google-drive text-emerald-600"></i>
                     <span id="header-drive-label" class="hidden sm:inline">Google Drive</span>
@@ -940,7 +1102,7 @@
                                 <div class="font-bold text-slate-900">Cole a chave aqui no aplicativo</div>
                                 <p class="text-slate-600 mt-0.5 mb-2">Cole abaixo para já deixar salva neste navegador:</p>
                                 <div class="flex gap-2">
-                                    <input type="password" id="help-gemini-key-input" placeholder="AIzaSy..." class="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl font-mono-code text-xs outline-none focus:border-indigo-500">
+                                    <input type="password" id="help-gemini-key-input" name="gemini_api_key_help" autocomplete="new-password" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="AIzaSy..." class="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl font-mono-code text-xs outline-none focus:border-indigo-500">
                                     <button type="button" onclick="saveKeyFromHelpModal()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold">Salvar Chave IA</button>
                                 </div>
                             </div>
@@ -1125,7 +1287,7 @@
                         Cole sua chave gratuita do <em>Google AI Studio</em> (<code>aistudio.google.com/apikey</code>) para usar a transcrição inteligente, auto-fichamento e Radar IA no seu link próprio:
                     </p>
                     <div class="flex gap-2">
-                        <input type="password" id="standalone-gemini-key" placeholder="AIzaSy..." class="flex-1 px-3 py-1.5 bg-white border border-amber-300 rounded-xl text-xs font-mono-code focus:border-indigo-500 outline-none">
+                        <input type="password" id="standalone-gemini-key" name="gemini_api_key_cfg" autocomplete="new-password" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="AIzaSy..." class="flex-1 px-3 py-1.5 bg-white border border-amber-300 rounded-xl text-xs font-mono-code focus:border-indigo-500 outline-none">
                         <button type="button" onclick="saveStandaloneGeminiKey()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold shrink-0">
                             Salvar Chave
                         </button>
@@ -1300,7 +1462,7 @@
                     <div class="space-y-2.5">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Notion Internal Integration Token</label>
-                            <input type="password" id="notion-api-token" placeholder="ntn_... ou secret_..." class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-mono-code focus:border-indigo-500 outline-none">
+                            <input type="password" id="notion-api-token" name="notion_secret_token" autocomplete="new-password" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="ntn_... ou secret_..." class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-mono-code focus:border-indigo-500 outline-none">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">URL de Proxy CORS (se enviar via API direto do navegador)</label>
@@ -1463,12 +1625,51 @@
         // ==========================================
         // 2. INITIALIZATION, FIREBASE & LOCALSTORAGE
         // ==========================================
+        function updateThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const icon = document.getElementById('theme-toggle-icon');
+            const btn = document.getElementById('btn-theme-toggle');
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (icon) {
+                icon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-slate-700 text-sm';
+            }
+            if (btn) {
+                btn.title = isDark ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro';
+            }
+            if (metaTheme) {
+                metaTheme.setAttribute('content', isDark ? '#0b1120' : '#4f46e5');
+            }
+        }
+
+        window.toggleDarkMode = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('diario_pesquisa_theme', isDark ? 'dark' : 'light');
+            } catch (_) {}
+            updateThemeUI();
+        };
+
+        function sanitizeSearchAutofill() {
+            const searchEl = document.getElementById('global-search');
+            if (!searchEl || document.activeElement === searchEl) return;
+            const val = searchEl.value.trim();
+            if (val && (val === state.geminiApiKey || val === state.notionToken || /^AIza[0-9A-Za-z_-]{20,}$/.test(val))) {
+                searchEl.value = '';
+                state.searchQuery = '';
+                document.getElementById('clear-search-btn')?.classList.add('hidden');
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
+            updateThemeUI();
             setupPWA();
             setupSpeechRecognition();
             renderColorPicker();
             loadCredentialsUI();
             updateDriveStatusUI();
+            sanitizeSearchAutofill();
+            setTimeout(sanitizeSearchAutofill, 350);
+            setTimeout(sanitizeSearchAutofill, 1000);
 
             // Check automatic daily task reset every minute (handles midnight rollover)
             setInterval(() => {
@@ -3604,6 +3805,11 @@
         };
 
         window.handleSearchInput = function(val) {
+            const searchEl = document.getElementById('global-search');
+            if (searchEl && document.activeElement !== searchEl && (val === state.geminiApiKey || val === state.notionToken || /^AIza[0-9A-Za-z_-]{20,}$/.test(val.trim()))) {
+                searchEl.value = '';
+                val = '';
+            }
             state.searchQuery = val;
             const clearBtn = document.getElementById('clear-search-btn');
             if (val.trim()) clearBtn.classList.remove('hidden');
