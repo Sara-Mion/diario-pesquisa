@@ -57,6 +57,63 @@
     ::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.1); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.75); }
+
+    /* Temas personalizados de cor de fundo do site */
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) body,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-950 {
+      background-color: var(--app-bg) !important;
+    }
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) header,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) nav.fixed {
+      background-color: var(--app-header) !important;
+    }
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-white,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-white\/90,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-white\/95,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-900,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-900\/90,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-900\/95 {
+      background-color: var(--app-surface) !important;
+    }
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-slate-50,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-slate-50\/70,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-slate-50\/80,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-slate-100,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-slate-100\/80,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-slate-100\/90,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800\/40,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800\/45,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800\/50,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800\/60,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800\/70,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800\/80,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:bg-slate-800\/90 {
+      background-color: var(--app-surface-2) !important;
+    }
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .border-slate-200,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .border-slate-200\/70,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .border-slate-200\/80,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .border-slate-200\/90,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .border-slate-100,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:border-slate-800,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:border-slate-800\/80,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:border-slate-700,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:border-slate-700\/60,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:border-slate-700\/70,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:border-slate-700\/80 {
+      border-color: var(--app-border) !important;
+    }
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .bg-indigo-600 {
+      background-color: var(--app-accent) !important;
+    }
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .hover\:bg-indigo-700:hover {
+      background-color: var(--app-accent-hover) !important;
+    }
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]) .text-indigo-600,
+    html[data-site-theme]:not([data-site-theme="light"]):not([data-site-theme="dark"]).dark .dark\:text-indigo-400 {
+      color: var(--app-accent-text) !important;
+    }
   </style>
 </head>
 <body class="bg-slate-50/70 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
@@ -100,10 +157,13 @@
 
     <!-- Rodapé do Drawer -->
     <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-900/70">
-      <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-400 transition-colors">
-        <span>Alternar Modo Claro / Escuro</span>
-        <span class="text-slate-500 dark:text-amber-300" id="drawer-theme-label">Escuro</span>
-      </button>
+      <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span>Cor &amp; Tema do Site</span>
+          <span class="text-[11px] text-indigo-600 dark:text-amber-300 font-bold" id="drawer-theme-label">Escuro</span>
+        </div>
+        <div id="drawer-theme-swatches" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
 
       <button onclick="openSettingsModal('ai')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-400 transition-colors">
         <span>Configurações (IA, Drive &amp; Notion)</span>
@@ -160,11 +220,27 @@
           <span id="header-ai-dot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900"></span>
         </button>
 
-        <!-- Botão Compacto Tema Escuro / Claro -->
-        <button onclick="toggleTheme()" title="Alternar modo escuro / claro" class="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors">
-          <svg class="w-4 h-4 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg>
-        </button>
+        <!-- Botão Seletor de Cores & Temas do Site -->
+        <div class="relative" id="theme-picker-wrapper">
+          <button type="button" id="header-theme-btn" onclick="toggleThemePopover(event)" title="Mudar cor de fundo / tema do site" class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-colors">
+            <span id="header-theme-dot" class="w-3.5 h-3.5 rounded-full border border-slate-400/60 shrink-0" style="background:#0f172a"></span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z"/></svg>
+          </button>
+          <div id="theme-picker-popover" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-4 z-50 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900 dark:text-white">Cor de Fundo do Site</span>
+              <span id="popover-theme-name" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Escuro</span>
+            </div>
+            <div id="popover-theme-grid" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+              <label for="site-custom-color-input" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Cor personalizada:</label>
+              <div class="flex items-center gap-1.5">
+                <input id="site-custom-color-input" type="color" value="#fce7f3" oninput="applyCustomSiteColor(this.value)" class="w-8 h-7 rounded cursor-pointer border border-slate-300 dark:border-slate-600 bg-transparent" />
+                <button type="button" onclick="applyCustomSiteColor(document.getElementById('site-custom-color-input').value)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">Aplicar</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <!-- Botão Pill Roxo/Índigo "+ Entrada" -->
         <button onclick="openEntryModal(null, 'text')" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition-colors">
@@ -1089,9 +1165,53 @@
           <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Subtítulo / Tópico da Data <span class="normal-case font-normal text-slate-400">(opcional — será adicionado com a data na página do projeto)</span></label>
           <input id="entry-title-input" type="text" placeholder="Ex: Ajuste do baseline / Testes de eficiência (deixe em branco para usar só a data)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nota em Markdown + LaTeX (<code>$E=mc^2$</code> ou <code>$$...$$</code>) <span class="normal-case font-normal text-indigo-500 dark:text-indigo-400">• aceita Ctrl+V de prints/imagens</span></label>
-          <textarea id="entry-content-input" rows="5" placeholder="Escreva suas observações, equações e próximos passos... (pode dar Ctrl+V de uma imagem/print aqui!)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono"></textarea>
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label class="block text-xs font-semibold uppercase text-slate-500">Nota em Markdown + LaTeX (<code>$E=mc^2$</code> ou <code>$$...$$</code>) <span class="normal-case font-normal text-indigo-500 dark:text-indigo-400">• aceita Ctrl+V de prints</span></label>
+            <button type="button" id="entry-preview-toggle-btn" onclick="toggleEntryPreview()" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">Pré-visualizar</button>
+          </div>
+
+          <!-- Barra de Destaque Colorido & Formatação -->
+          <div class="p-2 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2 text-[11px]">
+            <div class="flex items-center gap-1" title="Cor do texto (selecione um trecho ou clique para digitar colorido)">
+              <span class="font-bold text-slate-500 dark:text-slate-400 mr-0.5">Texto:</span>
+              <button type="button" onclick="applyEntryColor('#ef4444', false)" title="Vermelho" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#ef4444"></button>
+              <button type="button" onclick="applyEntryColor('#ec4899', false)" title="Rosa Chock" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#ec4899"></button>
+              <button type="button" onclick="applyEntryColor('#d946ef', false)" title="Magenta" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#d946ef"></button>
+              <button type="button" onclick="applyEntryColor('#8b5cf6', false)" title="Roxo" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#8b5cf6"></button>
+              <button type="button" onclick="applyEntryColor('#2563eb', false)" title="Azul Cobalto" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#2563eb"></button>
+              <button type="button" onclick="applyEntryColor('#06b6d4', false)" title="Ciano" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#06b6d4"></button>
+              <button type="button" onclick="applyEntryColor('#10b981', false)" title="Verde" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#10b981"></button>
+              <button type="button" onclick="applyEntryColor('#f59e0b', false)" title="Laranja / Âmbar" class="w-5 h-5 rounded-full border border-white/80 shadow-xs hover:scale-110 transition-transform" style="background:#f59e0b"></button>
+              <label title="Escolher outra cor de texto" class="w-5 h-5 rounded-full border border-dashed border-slate-400 flex items-center justify-center cursor-pointer text-[10px] font-bold hover:border-indigo-500 overflow-hidden relative">
+                <span>+</span>
+                <input type="color" value="#ec4899" onchange="applyEntryColor(this.value, false)" class="opacity-0 absolute inset-0 cursor-pointer" />
+              </label>
+            </div>
+
+            <span class="text-slate-300 dark:text-slate-600">|</span>
+
+            <div class="flex items-center gap-1" title="Marca-texto (fundo colorido para destacar)">
+              <span class="font-bold text-slate-500 dark:text-slate-400 mr-0.5">Marca-texto:</span>
+              <button type="button" onclick="applyEntryColor('#fef08a', true)" title="Marca-texto Amarelo" class="w-5 h-5 rounded border border-slate-300 hover:scale-110 transition-transform" style="background:#fef08a"></button>
+              <button type="button" onclick="applyEntryColor('#fbcfe8', true)" title="Marca-texto Rosa" class="w-5 h-5 rounded border border-slate-300 hover:scale-110 transition-transform" style="background:#fbcfe8"></button>
+              <button type="button" onclick="applyEntryColor('#cffafe', true)" title="Marca-texto Ciano" class="w-5 h-5 rounded border border-slate-300 hover:scale-110 transition-transform" style="background:#cffafe"></button>
+              <button type="button" onclick="applyEntryColor('#d1fae5', true)" title="Marca-texto Verde" class="w-5 h-5 rounded border border-slate-300 hover:scale-110 transition-transform" style="background:#d1fae5"></button>
+              <button type="button" onclick="applyEntryColor('#ede9fe', true)" title="Marca-texto Lilás" class="w-5 h-5 rounded border border-slate-300 hover:scale-110 transition-transform" style="background:#ede9fe"></button>
+            </div>
+
+            <span class="text-slate-300 dark:text-slate-600">|</span>
+
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="wrapEntrySyntax('**', '**')" title="Negrito" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold hover:border-indigo-400">B</button>
+              <button type="button" onclick="wrapEntrySyntax('*', '*')" title="Itálico" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 italic hover:border-indigo-400">I</button>
+              <button type="button" onclick="wrapEntrySyntax('<u>', '</u>')" title="Sublinhado" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 underline hover:border-indigo-400">U</button>
+              <button type="button" onclick="clearEntryColorFromSelection()" title="Remover tags de cor da seleção" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600">Limpar cor</button>
+            </div>
+          </div>
+
+          <textarea id="entry-content-input" rows="5" oninput="updateEntryLivePreview()" placeholder="Escreva suas observações, equações e próximos passos... (selecione um trecho e clique numa cor acima para destacar!)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono"></textarea>
+          <div id="entry-live-preview" class="hidden p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-indigo-200 dark:border-indigo-800/70 prose-custom text-xs sm:text-sm text-slate-800 dark:text-slate-200"></div>
         </div>
 
         <!-- Prints & Imagens (Ctrl+V) -->
@@ -1536,7 +1656,7 @@
       selectedProjectId: 'all',
       activeTab: 'diary',
       diaryTypeFilter: 'all',
-      diaryChronological: true,
+      diaryChronological: false,
       articleStatusFilter: 'all',
       searchQuery: '',
       selectedTags: [],
@@ -1814,11 +1934,13 @@
         latexExcludedIds: state.latexExcludedIds || [],
         savedAt: Date.now()
       };
+      let savedLocally = true;
       try {
         localStorage.setItem(DATA_KEY, JSON.stringify(payload));
         if (typeof updateDisciplinesBadge === 'function') updateDisciplinesBadge();
       } catch (e) {
-        showToast('Espaço local cheio. Faça backup em .json ou Google Drive.', 'error');
+        savedLocally = false;
+        showToast('Espaço local cheio! Conecte o Google Drive ou baixe backup .json.', 'error');
       }
       // Alterações feitas pelo usuário marcam o aparelho como "editado" e disparam o salvamento automático no Drive.
       // Escritas automáticas (dados de exemplo, virada do dia, lembretes) não contam como edição.
@@ -1826,6 +1948,7 @@
         markLocalEdit();
         scheduleDriveSync();
       }
+      return savedLocally;
     }
 
     function persistSettings() {
@@ -1834,20 +1957,313 @@
     }
 
     // =========================================================================
-    // 4. TEMA, DRAWER E NAVEGAÇÃO
+    // 4. TEMAS DE CORES DO SITE, DRAWER E NAVEGAÇÃO
     // =========================================================================
+    const SITE_THEMES = {
+      light: {
+        name: 'Claro Padrão',
+        swatch: '#f8fafc',
+        isDark: false
+      },
+      dark: {
+        name: 'Escuro Padrão',
+        swatch: '#0f172a',
+        isDark: true
+      },
+      black: {
+        name: 'Preto Puro',
+        swatch: '#000000',
+        isDark: true,
+        vars: {
+          '--app-bg': '#000000',
+          '--app-header': 'rgba(10, 10, 10, 0.94)',
+          '--app-surface': '#0a0a0a',
+          '--app-surface-2': '#171717',
+          '--app-border': '#262626',
+          '--app-accent': '#6366f1',
+          '--app-accent-hover': '#4f46e5',
+          '--app-accent-text': '#818cf8'
+        }
+      },
+      'baby-pink': {
+        name: 'Rosa Bebê',
+        swatch: '#fce7f3',
+        isDark: false,
+        vars: {
+          '--app-bg': '#fdf2f8',
+          '--app-header': 'rgba(255, 245, 250, 0.94)',
+          '--app-surface': '#ffffff',
+          '--app-surface-2': '#fce7f3',
+          '--app-border': '#f9a8d4',
+          '--app-accent': '#db2777',
+          '--app-accent-hover': '#be185d',
+          '--app-accent-text': '#be185d'
+        }
+      },
+      'shocking-pink': {
+        name: 'Rosa Chock',
+        swatch: '#ff1e8a',
+        isDark: true,
+        vars: {
+          '--app-bg': '#3b0722',
+          '--app-header': 'rgba(59, 7, 34, 0.94)',
+          '--app-surface': '#50072c',
+          '--app-surface-2': '#6b0f3d',
+          '--app-border': '#9d174d',
+          '--app-accent': '#ff1e8a',
+          '--app-accent-hover': '#e11d74',
+          '--app-accent-text': '#ff85c0'
+        }
+      },
+      magenta: {
+        name: 'Magenta',
+        swatch: '#d946ef',
+        isDark: true,
+        vars: {
+          '--app-bg': '#2e082b',
+          '--app-header': 'rgba(46, 8, 43, 0.94)',
+          '--app-surface': '#420d3d',
+          '--app-surface-2': '#581452',
+          '--app-border': '#86198f',
+          '--app-accent': '#d946ef',
+          '--app-accent-hover': '#c026d3',
+          '--app-accent-text': '#f0abfc'
+        }
+      },
+      cyan: {
+        name: 'Ciano Claro',
+        swatch: '#a5f3fc',
+        isDark: false,
+        vars: {
+          '--app-bg': '#ecfeff',
+          '--app-header': 'rgba(236, 254, 255, 0.94)',
+          '--app-surface': '#ffffff',
+          '--app-surface-2': '#cffafe',
+          '--app-border': '#67e8f9',
+          '--app-accent': '#0891b2',
+          '--app-accent-hover': '#0e7490',
+          '--app-accent-text': '#0e7490'
+        }
+      },
+      'deep-cyan': {
+        name: 'Ciano Escuro',
+        swatch: '#06b6d4',
+        isDark: true,
+        vars: {
+          '--app-bg': '#04242b',
+          '--app-header': 'rgba(4, 36, 43, 0.94)',
+          '--app-surface': '#08333d',
+          '--app-surface-2': '#0e4654',
+          '--app-border': '#155e75',
+          '--app-accent': '#06b6d4',
+          '--app-accent-hover': '#0891b2',
+          '--app-accent-text': '#67e8f9'
+        }
+      },
+      'dark-green': {
+        name: 'Verde Escuro',
+        swatch: '#065f46',
+        isDark: true,
+        vars: {
+          '--app-bg': '#041f17',
+          '--app-header': 'rgba(4, 31, 23, 0.94)',
+          '--app-surface': '#082f24',
+          '--app-surface-2': '#0d4233',
+          '--app-border': '#166534',
+          '--app-accent': '#10b981',
+          '--app-accent-hover': '#059669',
+          '--app-accent-text': '#6ee7b7'
+        }
+      },
+      'cobalt-blue': {
+        name: 'Azul Cobalto',
+        swatch: '#1d4ed8',
+        isDark: true,
+        vars: {
+          '--app-bg': '#081b4b',
+          '--app-header': 'rgba(8, 27, 75, 0.94)',
+          '--app-surface': '#0d276b',
+          '--app-surface-2': '#15368a',
+          '--app-border': '#1d4ed8',
+          '--app-accent': '#3b82f6',
+          '--app-accent-hover': '#2563eb',
+          '--app-accent-text': '#93c5fd'
+        }
+      },
+      lavender: {
+        name: 'Lavanda',
+        swatch: '#ddd6fe',
+        isDark: false,
+        vars: {
+          '--app-bg': '#f5f3ff',
+          '--app-header': 'rgba(245, 243, 255, 0.94)',
+          '--app-surface': '#ffffff',
+          '--app-surface-2': '#ede9fe',
+          '--app-border': '#c4b5fd',
+          '--app-accent': '#7c3aed',
+          '--app-accent-hover': '#6d28d9',
+          '--app-accent-text': '#6d28d9'
+        }
+      },
+      mint: {
+        name: 'Verde Menta',
+        swatch: '#a7f3d0',
+        isDark: false,
+        vars: {
+          '--app-bg': '#ecfdf5',
+          '--app-header': 'rgba(236, 253, 245, 0.94)',
+          '--app-surface': '#ffffff',
+          '--app-surface-2': '#d1fae5',
+          '--app-border': '#6ee7b7',
+          '--app-accent': '#059669',
+          '--app-accent-hover': '#047857',
+          '--app-accent-text': '#047857'
+        }
+      }
+    };
+
+    function hexToRgb(hex) {
+      const clean = String(hex || '').replace('#', '').trim();
+      if (clean.length !== 6) return { r: 248, g: 250, b: 252 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function shiftHex(hex, amount) {
+      const { r, g, b } = hexToRgb(hex);
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v + amount)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function buildCustomThemeVars(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const isDark = lum < 0.45;
+      if (isDark) {
+        return {
+          isDark: true,
+          vars: {
+            '--app-bg': hex,
+            '--app-header': `rgba(${r}, ${g}, ${b}, 0.94)`,
+            '--app-surface': shiftHex(hex, 18),
+            '--app-surface-2': shiftHex(hex, 34),
+            '--app-border': shiftHex(hex, 56),
+            '--app-accent': '#6366f1',
+            '--app-accent-hover': '#4f46e5',
+            '--app-accent-text': '#a5b4fc'
+          }
+        };
+      }
+      return {
+        isDark: false,
+        vars: {
+          '--app-bg': hex,
+          '--app-header': `rgba(${r}, ${g}, ${b}, 0.94)`,
+          '--app-surface': '#ffffff',
+          '--app-surface-2': shiftHex(hex, -14),
+          '--app-border': shiftHex(hex, -34),
+          '--app-accent': '#4f46e5',
+          '--app-accent-hover': '#4338ca',
+          '--app-accent-text': '#4338ca'
+        }
+      };
+    }
+
+    function renderThemeSwatches(activeKey, customHex = '#fce7f3') {
+      const entries = Object.entries(SITE_THEMES);
+      const popGrid = document.getElementById('popover-theme-grid');
+      if (popGrid) {
+        popGrid.innerHTML = entries.map(([key, cfg]) => {
+          const active = key === activeKey;
+          return `
+            <button type="button" onclick="applyTheme('${key}')" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border text-left text-[11px] font-semibold transition-all ${active ? 'border-indigo-500 ring-2 ring-indigo-500/30 bg-indigo-50/60 dark:bg-indigo-950/60' : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">
+              <span class="w-4 h-4 rounded-full border border-slate-400/50 shrink-0" style="background:${cfg.swatch}"></span>
+              <span class="truncate">${escapeHtml(cfg.name)}</span>
+            </button>`;
+        }).join('');
+      }
+
+      const drawerBox = document.getElementById('drawer-theme-swatches');
+      if (drawerBox) {
+        drawerBox.innerHTML = entries.map(([key, cfg]) => {
+          const active = key === activeKey;
+          return `<button type="button" onclick="applyTheme('${key}')" title="${escapeHtml(cfg.name)}" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'scale-110 border-indigo-500 ring-2 ring-indigo-400/40' : 'border-slate-300 dark:border-slate-600 hover:scale-105'}" style="background:${cfg.swatch}"></button>`;
+        }).join('') + `<label title="Cor personalizada" class="w-6 h-6 rounded-full border border-dashed border-slate-400 flex items-center justify-center text-[10px] font-bold cursor-pointer relative overflow-hidden"><span>+</span><input type="color" value="${escapeHtml(customHex)}" onchange="applyCustomSiteColor(this.value)" class="opacity-0 absolute inset-0 cursor-pointer" /></label>`;
+      }
+    }
+
     function applyTheme(theme) {
-      const isDark = theme === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
+      const root = document.documentElement;
+      const customHex = localStorage.getItem('diario_pesquisa_custom_theme_color') || '#fce7f3';
+      let themeKey = theme || 'dark';
+      let isDark = true;
+      let labelName = 'Escuro Padrão';
+      let swatchColor = '#0f172a';
+      let vars = null;
+
+      if (themeKey === 'custom') {
+        const customCfg = buildCustomThemeVars(customHex);
+        isDark = customCfg.isDark;
+        vars = customCfg.vars;
+        labelName = `Personalizada (${customHex})`;
+        swatchColor = customHex;
+      } else {
+        const cfg = SITE_THEMES[themeKey] || SITE_THEMES.dark;
+        if (!SITE_THEMES[themeKey]) themeKey = 'dark';
+        isDark = cfg.isDark;
+        vars = cfg.vars || null;
+        labelName = cfg.name;
+        swatchColor = cfg.swatch;
+      }
+
+      root.classList.toggle('dark', isDark);
+      root.setAttribute('data-site-theme', themeKey);
+
+      ['--app-bg', '--app-header', '--app-surface', '--app-surface-2', '--app-border', '--app-accent', '--app-accent-hover', '--app-accent-text'].forEach(prop => {
+        if (vars && vars[prop]) root.style.setProperty(prop, vars[prop]);
+        else root.style.removeProperty(prop);
+      });
+
       const lbl = document.getElementById('drawer-theme-label');
-      if (lbl) lbl.textContent = isDark ? 'Claro' : 'Escuro';
-      try { localStorage.setItem('diario_pesquisa_theme', theme); } catch {}
+      if (lbl) lbl.textContent = labelName;
+      const popName = document.getElementById('popover-theme-name');
+      if (popName) popName.textContent = labelName;
+      const hDot = document.getElementById('header-theme-dot');
+      if (hDot) hDot.style.background = swatchColor;
+      const customInp = document.getElementById('site-custom-color-input');
+      if (customInp) customInp.value = customHex;
+
+      renderThemeSwatches(themeKey, customHex);
+      try { localStorage.setItem('diario_pesquisa_theme', themeKey); } catch {}
+    }
+
+    function applyCustomSiteColor(hex) {
+      if (!hex) return;
+      try { localStorage.setItem('diario_pesquisa_custom_theme_color', hex); } catch {}
+      applyTheme('custom');
     }
 
     function toggleTheme() {
-      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-      applyTheme(next);
+      const current = document.documentElement.getAttribute('data-site-theme') || 'dark';
+      applyTheme(current === 'light' ? 'dark' : 'light');
     }
+
+    function toggleThemePopover(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('theme-picker-popover');
+      if (pop) pop.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('theme-picker-wrapper');
+      const pop = document.getElementById('theme-picker-popover');
+      if (wrapper && pop && !wrapper.contains(e.target)) {
+        pop.classList.add('hidden');
+      }
+    });
 
     function toggleDrawer(open) {
       const drawer = document.getElementById('sidebar-drawer');
@@ -2723,7 +3139,7 @@
         const proj = state.projects.find(p => p.id === id);
         const projEntries = state.entries
           .filter(e => (e.projectId || 'sem_projeto') === id)
-          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         if (!projEntries.length) {
           if (!silent) showToast('Este projeto ainda não possui registros para enviar.', 'info');
           return;
@@ -3133,6 +3549,90 @@
       }
     }
 
+    function applyEntryColor(color, isHighlight = false) {
+      const ta = document.getElementById('entry-content-input');
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const selected = ta.value.slice(start, end);
+
+      const openTag = isHighlight
+        ? `<mark style="background-color:${color};color:#0f172a;padding:0 4px;border-radius:4px;">`
+        : `<span style="color:${color};font-weight:600;">`;
+      const closeTag = isHighlight ? '</mark>' : '</span>';
+
+      ta.value = ta.value.slice(0, start) + openTag + selected + closeTag + ta.value.slice(end);
+      ta.focus();
+      if (selected.length > 0) {
+        const cursorPos = start + openTag.length + selected.length + closeTag.length;
+        ta.setSelectionRange(cursorPos, cursorPos);
+      } else {
+        const insidePos = start + openTag.length;
+        ta.setSelectionRange(insidePos, insidePos);
+      }
+      updateEntryLivePreview();
+    }
+
+    function wrapEntrySyntax(prefix, suffix) {
+      const ta = document.getElementById('entry-content-input');
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const selected = ta.value.slice(start, end);
+      ta.value = ta.value.slice(0, start) + prefix + selected + suffix + ta.value.slice(end);
+      ta.focus();
+      const pos = selected.length > 0 ? start + prefix.length + selected.length + suffix.length : start + prefix.length;
+      ta.setSelectionRange(pos, pos);
+      updateEntryLivePreview();
+    }
+
+    function clearEntryColorFromSelection() {
+      const ta = document.getElementById('entry-content-input');
+      if (!ta) return;
+      const start = ta.selectionStart ?? 0;
+      const end = ta.selectionEnd ?? 0;
+      if (end <= start) {
+        showToast('Selecione primeiro o trecho colorido que deseja limpar.', 'info');
+        return;
+      }
+      const selected = ta.value.slice(start, end);
+      const cleaned = selected
+        .replace(/<span[^>]*style="[^"]*color:[^"]*"[^>]*>(.*?)<\/span>/gi, '$1')
+        .replace(/<mark[^>]*>(.*?)<\/mark>/gi, '$1');
+      ta.value = ta.value.slice(0, start) + cleaned + ta.value.slice(end);
+      ta.focus();
+      ta.setSelectionRange(start, start + cleaned.length);
+      updateEntryLivePreview();
+    }
+
+    function toggleEntryPreview() {
+      const prev = document.getElementById('entry-live-preview');
+      const btn = document.getElementById('entry-preview-toggle-btn');
+      if (!prev) return;
+      const willShow = prev.classList.contains('hidden');
+      prev.classList.toggle('hidden', !willShow);
+      if (btn) btn.textContent = willShow ? 'Ocultar prévia' : 'Pré-visualizar';
+      if (willShow) updateEntryLivePreview();
+    }
+
+    function updateEntryLivePreview() {
+      const prev = document.getElementById('entry-live-preview');
+      const ta = document.getElementById('entry-content-input');
+      if (!prev || !ta || prev.classList.contains('hidden')) return;
+      const raw = ta.value.trim();
+      prev.innerHTML = raw
+        ? (window.marked ? marked.parse(raw) : escapeHtml(raw).replace(/\n/g, '<br>'))
+        : '<span class="text-slate-400 italic">Nada escrito ainda...</span>';
+      if (window.renderMathInElement) {
+        try {
+          renderMathInElement(prev, {
+            delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+            throwOnError: false
+          });
+        } catch {}
+      }
+    }
+
     function toggleDiaryChronological() {
       state.diaryChronological = !state.diaryChronological;
       renderDiary();
@@ -3177,6 +3677,10 @@
         ? `Anexado: ${state.tempEntryFileMeta.name}`
         : 'Nenhum arquivo anexado.';
       document.getElementById('entry-file-input').value = '';
+      const prevBox = document.getElementById('entry-live-preview');
+      const prevBtn = document.getElementById('entry-preview-toggle-btn');
+      if (prevBox) prevBox.classList.add('hidden');
+      if (prevBtn) prevBtn.textContent = 'Pré-visualizar';
       openModal('entry-modal');
 
       if (focusMode === 'voice') setTimeout(() => document.getElementById('entry-voice-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
@@ -3396,7 +3900,7 @@
         return { projId, proj, entries, latestTs };
       }).sort((a, b) => b.latestTs - a.latestTs);
 
-      const isChronological = state.diaryChronological !== false;
+      const isChronological = Boolean(state.diaryChronological);
 
       list.innerHTML = groups.map(({ projId, proj, entries, latestTs }) => {
         const projName = proj?.name || 'Notas Gerais';
@@ -3512,7 +4016,7 @@
                 <button onclick="openEntryModal(null, 'text', '${projId}')" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">+ Nota</button>
                 <button onclick="openEntryModal(null, 'voice', '${projId}')" class="px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold">+ Voz</button>
                 <button onclick="openEntryModal(null, 'file', '${projId}')" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Arquivo</button>
-                <button onclick="toggleDiaryChronological()" title="Alternar ordem cronológica" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold hover:border-indigo-400">${isChronological ? '↓ Cronológica' : '↑ Recentes'}</button>
+                <button onclick="toggleDiaryChronological()" title="Alternar entre mais novas primeiro e mais antigas primeiro" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold hover:border-indigo-400">${isChronological ? '↑ Mais antigas primeiro' : '↓ Mais novas primeiro'}</button>
                 ${projId !== 'sem_projeto' ? `<button onclick="sendToNotion('project','${projId}')" title="Enviar página inteira do projeto para o Notion" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold hover:border-indigo-400">Notion</button>` : ''}
               </div>
             </div>
@@ -4477,13 +4981,37 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
       }
     }
 
+    function findSavedArticleMatch(item) {
+      if (!item) return null;
+      const itemUrl = (item.url || '').trim().toLowerCase();
+      const itemTitle = (item.title || '').trim().toLowerCase();
+      return (state.articles || []).find(a =>
+        (itemUrl && (a.doi || '').trim().toLowerCase() === itemUrl) ||
+        (itemTitle && (a.title || '').trim().toLowerCase() === itemTitle)
+      ) || null;
+    }
+
     function saveSuggestedArticle(idx) {
       const item = state.dashboardData.articles?.[idx];
-      if (!item) return;
-      const projId = state.selectedProjectId !== 'all' ? state.selectedProjectId : (state.projects[0]?.id || 'proj_default');
+      if (!item) {
+        showToast('Não foi possível localizar os dados deste artigo.', 'error');
+        return;
+      }
+      if (!Array.isArray(state.articles)) state.articles = [];
+
+      const already = findSavedArticleMatch(item);
+      if (already) {
+        showToast('Este artigo já está salvo em "Artigos & Fichamentos"!', 'info');
+        openArticleModal(already.id, true);
+        return;
+      }
+
+      const validSelected = state.selectedProjectId !== 'all' && state.projects.some(p => p.id === state.selectedProjectId);
+      const projId = validSelected ? state.selectedProjectId : (state.projects[0]?.id || 'proj_default');
       const tags = ['painel-ia'];
       if (item.interestTag) tags.push(item.interestTag);
-      state.articles.unshift({
+
+      const newArt = {
         id: 'art_' + Date.now(),
         projectId: projId,
         title: item.title || 'Artigo sugerido',
@@ -4496,12 +5024,29 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
         bibType: 'article',
         citeKey: generateCiteKey(item.authors, item.year, item.title),
         tags,
-        fichamento: { objective: item.summary || '', methodology: '', results: '', quotes: '', reflections: '' },
+        fichamento: {
+          objective: item.summary || '',
+          methodology: '',
+          results: '',
+          quotesList: [],
+          quotes: '',
+          reflections: ''
+        },
         createdAt: Date.now()
-      });
-      persistAllData();
+      };
+
+      state.articles.unshift(newArt);
+      if (state.articleStatusFilter !== 'all' && state.articleStatusFilter !== 'Para ler') {
+        state.articleStatusFilter = 'all';
+      }
+
+      const savedOk = persistAllData();
       renderProjects();
-      showToast('Salvo em "Artigos & Fichamentos"! Abra essa aba para fichar.', 'success');
+      renderArticles();
+      renderDashboard();
+      if (savedOk) {
+        showToast('Salvo em "Artigos & Fichamentos"! Clique em "✓ Salvo • Fichar" para abrir.', 'success');
+      }
     }
 
     function renderDashboard() {
@@ -4561,7 +5106,12 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">${isArxivLink ? 'Abrir no arXiv' : 'Abrir Artigo'} &nearr;</a>
               ${!isArxivLink ? `<a href="${escapeHtml(arxivSearchHref)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-[11px] font-semibold">arXiv &nearr;</a>` : ''}
-              <button onclick="saveSuggestedArticle(${a._origIdx})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>
+              ${(() => {
+                const savedArt = findSavedArticleMatch(a);
+                return savedArt
+                  ? `<button onclick="openArticleModal('${savedArt.id}', true)" class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-[11px] font-semibold">✓ Salvo • Fichar</button>`
+                  : `<button onclick="saveSuggestedArticle(${a._origIdx})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>`;
+              })()}
             </div>
           </div>`;
         }).join('')
@@ -7025,7 +7575,7 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
         md += `# Projeto: ${proj?.name || 'Notas Gerais'}\n\n`;
         entries
           .slice()
-          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
           .forEach(e => {
             md += `## ${formatDateShort(e.createdAt)}${e.title ? ' — ' + e.title : ''}\n`;
             if ((e.tags || []).length) md += `- **Tags:** ${e.tags.map(t => '#' + t).join(' ')}\n`;
