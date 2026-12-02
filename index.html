@@ -1086,8 +1086,8 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Título</label>
-          <input id="entry-title-input" required type="text" placeholder="Ex: Notas iniciais: Baseline de hadronização" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Subtítulo / Tópico da Data <span class="normal-case font-normal text-slate-400">(opcional — será adicionado com a data na página do projeto)</span></label>
+          <input id="entry-title-input" type="text" placeholder="Ex: Ajuste do baseline / Testes de eficiência (deixe em branco para usar só a data)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nota em Markdown + LaTeX (<code>$E=mc^2$</code> ou <code>$$...$$</code>) <span class="normal-case font-normal text-indigo-500 dark:text-indigo-400">• aceita Ctrl+V de prints/imagens</span></label>
@@ -1536,6 +1536,7 @@
       selectedProjectId: 'all',
       activeTab: 'diary',
       diaryTypeFilter: 'all',
+      diaryChronological: true,
       articleStatusFilter: 'all',
       searchQuery: '',
       selectedTags: [],
@@ -2718,7 +2719,49 @@
         return;
       }
       let payload = null;
-      if (type === 'entry') {
+      if (type === 'project') {
+        const proj = state.projects.find(p => p.id === id);
+        const projEntries = state.entries
+          .filter(e => (e.projectId || 'sem_projeto') === id)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        if (!projEntries.length) {
+          if (!silent) showToast('Este projeto ainda não possui registros para enviar.', 'info');
+          return;
+        }
+        const allTags = [...new Set(projEntries.flatMap(e => e.tags || []))];
+        const compiled = projEntries.map(item => {
+          const header = `## ${formatDateShort(item.createdAt)}${item.title ? ' — ' + item.title : ''}`;
+          const body = [
+            item.content,
+            item.voiceTranscript ? `[Transcrição de Voz]
+${item.voiceTranscript}` : '',
+            item.fileExtract ? `[Extração de Arquivo]
+${item.fileExtract}` : ''
+          ].filter(Boolean).join('
+
+');
+          return `${header}
+
+${body}`;
+        }).join('
+
+---
+
+');
+        payload = {
+          event: 'project.notebook.saved',
+          type: 'project_page',
+          projectName: proj?.name || 'Notas Gerais',
+          notionDatabaseId: proj?.notionDatabaseId || '',
+          title: `Caderno de Pesquisa — ${proj?.name || 'Notas Gerais'}`,
+          date: new Date().toISOString(),
+          tags: allTags,
+          content: compiled,
+          metadata: { entriesCount: projEntries.length },
+          fichamento: null,
+          bibtex: null
+        };
+      } else if (type === 'entry') {
         const item = state.entries.find(e => e.id === id);
         if (!item) return;
         const proj = state.projects.find(p => p.id === item.projectId);
@@ -2727,7 +2770,7 @@
           type: 'entry',
           projectName: proj?.name || 'Sem Projeto',
           notionDatabaseId: proj?.notionDatabaseId || '',
-          title: item.title,
+          title: item.title || `Registro de ${formatDateShort(item.createdAt)}`,
           date: new Date(item.createdAt || Date.now()).toISOString(),
           tags: item.tags || [],
           content: [item.content, item.voiceTranscript ? `\n\n[Transcrição de Voz]\n${item.voiceTranscript}` : '', item.fileExtract ? `\n\n[Extração de Arquivo]\n${item.fileExtract}` : ''].filter(Boolean).join(''),
@@ -3100,12 +3143,21 @@
       }
     }
 
-    function openEntryModal(id = null, focusMode = 'text') {
+    function toggleDiaryChronological() {
+      state.diaryChronological = !state.diaryChronological;
+      renderDiary();
+    }
+
+    function openEntryModal(id = null, focusMode = 'text', presetProjectId = null) {
       populateProjectSelects();
       const entry = id ? state.entries.find(e => e.id === id) : null;
-      document.getElementById('entry-modal-title').textContent = entry ? 'Editar Entrada no Diário' : 'Nova Entrada no Diário';
+      const targetProjId = entry?.projectId || (presetProjectId && presetProjectId !== 'sem_projeto' ? presetProjectId : null) || (state.selectedProjectId !== 'all' ? state.selectedProjectId : (state.projects[0]?.id || ''));
+      const targetProj = state.projects.find(p => p.id === targetProjId);
+      document.getElementById('entry-modal-title').textContent = entry
+        ? `Editar Registro (${formatDateShort(entry.createdAt)})`
+        : (targetProj ? `Acrescentar em "${targetProj.name}" (${formatDateShort(Date.now())})` : 'Acrescentar na Página do Projeto');
       document.getElementById('entry-id-input').value = entry?.id || '';
-      document.getElementById('entry-project-select').value = entry?.projectId || (state.selectedProjectId !== 'all' ? state.selectedProjectId : (state.projects[0]?.id || ''));
+      document.getElementById('entry-project-select').value = targetProjId;
       document.getElementById('entry-title-input').value = entry?.title || '';
       document.getElementById('entry-tags-input').value = (entry?.tags || []).join(', ');
       document.getElementById('entry-content-input').value = entry?.content || '';
@@ -3267,10 +3319,11 @@
       if (voiceTranscript || hasAudio) types.push('voice');
       if (fileExtract || state.tempEntryFileMeta || state.tempEntryImages.length) types.push('file');
 
+      const rawTitle = document.getElementById('entry-title-input').value.trim();
       const entry = {
         id,
         projectId: document.getElementById('entry-project-select').value,
-        title: document.getElementById('entry-title-input').value.trim(),
+        title: rawTitle,
         tags: parseTags(document.getElementById('entry-tags-input').value),
         types,
         content,
@@ -3305,6 +3358,11 @@
       showToast('Entrada excluída.', 'info');
     }
 
+    function formatTimeShort(ts) {
+      if (!ts) return '';
+      return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
     function renderDiary() {
       const list = document.getElementById('diary-list');
       const empty = document.getElementById('diary-empty');
@@ -3322,56 +3380,167 @@
         return true;
       });
 
-      empty.classList.toggle('hidden', filtered.length > 0);
-      list.innerHTML = filtered.map(e => {
-        const proj = state.projects.find(p => p.id === e.projectId);
-        const mainType = (e.types || []).includes('voice') ? 'Voz' : ((e.types || []).includes('file') ? 'PDF / Doc' : 'Nota Escrita');
-        const typeColor = mainType === 'Voz'
-          ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900'
-          : mainType === 'PDF / Doc'
-            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900'
-            : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900';
+      // Agrupa todas as entradas do mesmo projeto em uma única página contínua
+      const groupsMap = new Map();
+      filtered.forEach(e => {
+        const key = e.projectId || 'sem_projeto';
+        if (!groupsMap.has(key)) groupsMap.set(key, []);
+        groupsMap.get(key).push(e);
+      });
 
-        const renderedMd = e.content ? (window.marked ? marked.parse(e.content) : escapeHtml(e.content).replace(/\n/g, '<br>')) : '';
-        const audioUrl = state.sessionAudioUrls[e.id] || e.voiceDataUrl || '';
+      // Se um projeto específico está selecionado e não há filtro ativo, mostra a página vazia dele pronta para acrescentar
+      if (groupsMap.size === 0 && state.selectedProjectId !== 'all' && !q && state.diaryTypeFilter === 'all' && !state.selectedTags.length) {
+        groupsMap.set(state.selectedProjectId, []);
+      }
+
+      empty.classList.toggle('hidden', groupsMap.size > 0);
+      if (groupsMap.size === 0) {
+        list.innerHTML = '';
+        return;
+      }
+
+      // Ordena os projetos pela atividade mais recente
+      const groups = Array.from(groupsMap.entries()).map(([projId, entries]) => {
+        const proj = state.projects.find(p => p.id === projId);
+        const latestTs = entries.reduce((mx, item) => Math.max(mx, item.createdAt || 0), 0);
+        return { projId, proj, entries, latestTs };
+      }).sort((a, b) => b.latestTs - a.latestTs);
+
+      const isChronological = state.diaryChronological !== false;
+
+      list.innerHTML = groups.map(({ projId, proj, entries, latestTs }) => {
+        const projName = proj?.name || 'Notas Gerais';
+        const projColor = proj?.color || '#4f46e5';
+        const projDesc = proj?.description || '';
+        const orderedEntries = [...entries].sort((a, b) =>
+          isChronological ? (a.createdAt || 0) - (b.createdAt || 0) : (b.createdAt || 0) - (a.createdAt || 0)
+        );
+        const allTags = [...new Set(orderedEntries.flatMap(e => e.tags || []))];
+
+        // Agrupa registros sequenciais pela data (DD/MM/AAAA) dentro da mesma página do projeto
+        const dateSections = [];
+        orderedEntries.forEach(e => {
+          const dateLabel = formatDateShort(e.createdAt) || 'Sem data';
+          const lastSec = dateSections[dateSections.length - 1];
+          if (lastSec && lastSec.dateLabel === dateLabel) {
+            lastSec.items.push(e);
+          } else {
+            dateSections.push({ dateLabel, items: [e] });
+          }
+        });
+
+        const sectionsHtml = dateSections.length ? dateSections.map(sec => `
+          <section class="relative pl-4 sm:pl-5 border-l-2 border-indigo-200 dark:border-indigo-900/70 space-y-4">
+            <div class="flex items-center gap-2 -ml-[21px] sm:-ml-[25px]">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-slate-900 shrink-0"></span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/80 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                <span>📅 ${escapeHtml(sec.dateLabel)}</span>
+                ${sec.items.length > 1 ? `<span class="text-[10px] font-semibold opacity-75">(${sec.items.length} registros)</span>` : ''}
+              </span>
+            </div>
+
+            <div class="space-y-4 divide-y divide-slate-100 dark:divide-slate-800/80">
+              ${sec.items.map((e, itemIdx) => {
+                const mainType = (e.types || []).includes('voice') ? 'Voz' : ((e.types || []).includes('file') ? 'PDF / Doc' : 'Nota Escrita');
+                const typeColor = mainType === 'Voz'
+                  ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900'
+                  : mainType === 'PDF / Doc'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900'
+                    : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900';
+
+                const renderedMd = e.content ? (window.marked ? marked.parse(e.content) : escapeHtml(e.content).replace(/\n/g, '<br>')) : '';
+                const audioUrl = state.sessionAudioUrls[e.id] || e.voiceDataUrl || '';
+                const timeStr = formatTimeShort(e.createdAt);
+
+                return `
+                  <div class="${itemIdx > 0 ? 'pt-4' : ''} space-y-2.5 group">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                        <span class="px-2 py-0.5 rounded-full border ${typeColor}">${mainType}</span>
+                        ${timeStr ? `<span class="text-slate-400 font-mono">${escapeHtml(timeStr)}</span>` : ''}
+                        ${e.title ? `<span class="text-sm font-bold text-slate-900 dark:text-white">${highlightText(e.title, state.searchQuery)}</span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1 opacity-85 group-hover:opacity-100 transition-opacity">
+                        <button onclick="openEntryModal('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Editar este registro">✎</button>
+                        <button onclick="deleteEntry('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800" title="Excluir este registro">🗑</button>
+                      </div>
+                    </div>
+
+                    ${renderedMd ? `<div class="prose-custom text-xs sm:text-sm text-slate-700 dark:text-slate-300">${renderedMd}</div>` : ''}
+
+                    ${(e.images || []).length ? `
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+                        ${e.images.map(img => `
+                          <figure class="rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/60">
+                            <img src="${img.dataUrl}" alt="${escapeHtml(img.caption || 'Imagem da nota')}" onclick="openImageLightbox(this.src, '${escapeHtml(img.caption || '').replace(/'/g, "\'")}')" class="w-full max-h-56 object-cover cursor-zoom-in hover:opacity-95 transition-opacity" />
+                            ${img.caption ? `<figcaption class="px-3 py-1.5 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/60 dark:border-slate-700/60">${highlightText(img.caption, state.searchQuery)}</figcaption>` : ''}
+                          </figure>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+
+                    ${audioUrl ? `
+                      <div class="space-y-1.5">
+                        <audio controls src="${audioUrl}" class="w-full h-9"></audio>
+                        <div class="flex flex-wrap items-center gap-2">
+                          ${!e.voiceTranscript && e.voiceDataUrl ? `<button onclick="retranscribeSavedEntry('${e.id}')" class="px-2.5 py-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold">Transcrever áudio com IA</button>` : ''}
+                          ${e.voiceDriveUrl ? `<a href="${escapeHtml(e.voiceDriveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:underline">Abrir Áudio no Drive &nearr;</a>` : ''}
+                        </div>
+                      </div>
+                    ` : (e.voiceDriveUrl ? `<a href="${escapeHtml(e.voiceDriveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:underline">Abrir Áudio no Drive &nearr;</a>` : '')}
+
+                    ${e.voiceTranscript ? `<div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50 text-xs"><strong class="text-rose-700 dark:text-rose-300">Transcrição de Voz:</strong><p class="mt-1 whitespace-pre-line">${highlightText(e.voiceTranscript, state.searchQuery)}</p></div>` : ''}
+
+                    ${e.fileExtract || e.fileMeta?.driveUrl ? `<div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-emerald-700 dark:text-emerald-300">Arquivo (${escapeHtml(e.fileMeta?.name || 'Documento')})</strong>${e.fileMeta?.driveUrl ? `<a href="${escapeHtml(e.fileMeta.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Abrir PDF/Doc no Drive &nearr;</a>` : ''}</div>${e.fileExtract ? `<p class="whitespace-pre-line">${highlightText(e.fileExtract, state.searchQuery)}</p>` : ''}</div>` : ''}
+
+                    ${(e.tags || []).length ? `<div class="flex flex-wrap gap-1.5">${e.tags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 text-[10px] font-medium">#${escapeHtml(t)}</button>`).join('')}</div>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+          </section>
+        `).join('') : `
+          <div class="py-8 text-center text-xs text-slate-400">
+            Esta página do projeto ainda está em branco. Use os botões acima ou abaixo para acrescentar o primeiro registro com a data de hoje.
+          </div>`;
+
         return `
-          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                <span class="px-2.5 py-1 rounded-full border ${typeColor}">${mainType}</span>
-                ${proj ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><span class="w-2 h-2 rounded-full" style="background:${escapeHtml(proj.color || '#4f46e5')}"></span>${escapeHtml(proj.name)}</span>` : ''}
-                <span class="text-slate-400">${formatDateShort(e.createdAt)}</span>
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+            <!-- Cabeçalho da Página Única do Projeto -->
+            <div class="px-5 sm:px-6 py-4 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${escapeHtml(projColor)}"></span>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(projName)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-100/80 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">${orderedEntries.length} ${orderedEntries.length === 1 ? 'registro' : 'registros'}</span>
+                  ${latestTs ? `<span class="text-[11px] text-slate-400">Atualizado em ${formatDateShort(latestTs)}</span>` : ''}
+                </div>
+                ${projDesc ? `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(projDesc)}</p>` : ''}
+                ${allTags.length ? `<div class="flex flex-wrap gap-1.5 pt-1">${allTags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-600 dark:text-slate-300 text-[11px] font-medium">#${escapeHtml(t)}</button>`).join('')}</div>` : ''}
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="sendToNotion('entry','${e.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold">Notion</button>
-                <button onclick="openEntryModal('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600" title="Editar">✎</button>
-                <button onclick="deleteEntry('${e.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Excluir">🗑</button>
+
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button onclick="openEntryModal(null, 'text', '${projId}')" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">+ Nota</button>
+                <button onclick="openEntryModal(null, 'voice', '${projId}')" class="px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold">+ Voz</button>
+                <button onclick="openEntryModal(null, 'file', '${projId}')" class="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Arquivo</button>
+                <button onclick="toggleDiaryChronological()" title="Alternar ordem cronológica" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold hover:border-indigo-400">${isChronological ? '↓ Cronológica' : '↑ Recentes'}</button>
+                ${projId !== 'sem_projeto' ? `<button onclick="sendToNotion('project','${projId}')" title="Enviar página inteira do projeto para o Notion" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold hover:border-indigo-400">Notion</button>` : ''}
               </div>
             </div>
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${highlightText(e.title, state.searchQuery)}</h3>
-            ${renderedMd ? `<div class="prose-custom text-xs sm:text-sm text-slate-700 dark:text-slate-300">${renderedMd}</div>` : ''}
-            ${(e.images || []).length ? `
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-                ${e.images.map(img => `
-                  <figure class="rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/60">
-                    <img src="${img.dataUrl}" alt="${escapeHtml(img.caption || 'Imagem da nota')}" onclick="openImageLightbox(this.src, '${escapeHtml(img.caption || '').replace(/'/g, "\\'")}')" class="w-full max-h-56 object-cover cursor-zoom-in hover:opacity-95 transition-opacity" />
-                    ${img.caption ? `<figcaption class="px-3 py-1.5 text-[11px] text-slate-600 dark:text-slate-300 border-t border-slate-200/60 dark:border-slate-700/60">${highlightText(img.caption, state.searchQuery)}</figcaption>` : ''}
-                  </figure>
-                `).join('')}
+
+            <!-- Corpo Contínuo da Página (Separado por Data) -->
+            <div class="p-5 sm:p-6 space-y-6">
+              ${sectionsHtml}
+            </div>
+
+            <!-- Rodapé de Acréscimo Rápido com a Data de Hoje -->
+            <div class="px-5 sm:px-6 py-3 bg-slate-50/70 dark:bg-slate-800/40 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500 dark:text-slate-400">Acrescentar em <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(projName)}</strong> (${formatDateShort(Date.now())}):</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="openEntryModal(null, 'text', '${projId}')" class="px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-semibold">+ Nota Escrita</button>
+                <button onclick="openEntryModal(null, 'voice', '${projId}')" class="px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 font-semibold">+ Áudio</button>
+                <button onclick="openEntryModal(null, 'file', '${projId}')" class="px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 font-semibold">+ PDF / Print</button>
               </div>
-            ` : ''}
-            ${audioUrl ? `
-              <div class="space-y-1.5">
-                <audio controls src="${audioUrl}" class="w-full h-9"></audio>
-                <div class="flex flex-wrap items-center gap-2">
-                  ${!e.voiceTranscript && e.voiceDataUrl ? `<button onclick="retranscribeSavedEntry('${e.id}')" class="px-2.5 py-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold">Transcrever áudio com IA</button>` : ''}
-                  ${e.voiceDriveUrl ? `<a href="${escapeHtml(e.voiceDriveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:underline">Abrir Áudio no Drive &nearr;</a>` : ''}
-                </div>
-              </div>
-            ` : (e.voiceDriveUrl ? `<a href="${escapeHtml(e.voiceDriveUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:underline">Abrir Áudio no Drive &nearr;</a>` : '')}
-            ${e.voiceTranscript ? `<div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/50 text-xs"><strong class="text-rose-700 dark:text-rose-300">Transcrição de Voz:</strong><p class="mt-1 whitespace-pre-line">${highlightText(e.voiceTranscript, state.searchQuery)}</p></div>` : ''}
-            ${e.fileExtract || e.fileMeta?.driveUrl ? `<div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-emerald-700 dark:text-emerald-300">Arquivo (${escapeHtml(e.fileMeta?.name || 'Documento')})</strong>${e.fileMeta?.driveUrl ? `<a href="${escapeHtml(e.fileMeta.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Abrir PDF/Doc no Drive &nearr;</a>` : ''}</div>${e.fileExtract ? `<p class="whitespace-pre-line">${highlightText(e.fileExtract, state.searchQuery)}</p>` : ''}</div>` : ''}
-            ${(e.tags || []).length ? `<div class="flex flex-wrap gap-1.5 pt-1">${e.tags.map(t => `<button onclick="toggleTagFilter('${escapeHtml(t)}')" class="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950 text-slate-600 dark:text-slate-300 text-[11px] font-medium">#${escapeHtml(t)}</button>`).join('')}</div>` : ''}
+            </div>
           </article>`;
       }).join('');
 
@@ -6855,12 +7024,26 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
 
     function exportMarkdown() {
       let md = `# Diário de Pesquisa — Exportação (${new Date().toLocaleDateString('pt-BR')})\n\n`;
+      const byProj = new Map();
       state.entries.forEach(e => {
-        const proj = state.projects.find(p => p.id === e.projectId);
-        md += `## ${e.title}\n- **Projeto:** ${proj?.name || 'Geral'}\n- **Data:** ${formatDateShort(e.createdAt)}\n- **Tags:** ${(e.tags || []).map(t => '#' + t).join(' ')}\n\n`;
-        if (e.content) md += `${e.content}\n\n`;
-        if (e.voiceTranscript) md += `### Transcrição de Voz\n${e.voiceTranscript}\n\n`;
-        if (e.fileExtract) md += `### Extração de Arquivo\n${e.fileExtract}\n\n`;
+        const k = e.projectId || 'sem_projeto';
+        if (!byProj.has(k)) byProj.set(k, []);
+        byProj.get(k).push(e);
+      });
+      byProj.forEach((entries, projId) => {
+        const proj = state.projects.find(p => p.id === projId);
+        md += `# Projeto: ${proj?.name || 'Notas Gerais'}\n\n`;
+        entries
+          .slice()
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+          .forEach(e => {
+            md += `## ${formatDateShort(e.createdAt)}${e.title ? ' — ' + e.title : ''}\n`;
+            if ((e.tags || []).length) md += `- **Tags:** ${e.tags.map(t => '#' + t).join(' ')}\n`;
+            md += `\n`;
+            if (e.content) md += `${e.content}\n\n`;
+            if (e.voiceTranscript) md += `### Transcrição de Voz\n${e.voiceTranscript}\n\n`;
+            if (e.fileExtract) md += `### Extração de Arquivo\n${e.fileExtract}\n\n`;
+          });
         md += `---\n\n`;
       });
       if (state.articles.length) {
