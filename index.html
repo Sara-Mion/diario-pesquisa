@@ -2733,21 +2733,11 @@
           const header = `## ${formatDateShort(item.createdAt)}${item.title ? ' — ' + item.title : ''}`;
           const body = [
             item.content,
-            item.voiceTranscript ? `[Transcrição de Voz]
-${item.voiceTranscript}` : '',
-            item.fileExtract ? `[Extração de Arquivo]
-${item.fileExtract}` : ''
-          ].filter(Boolean).join('
-
-');
-          return `${header}
-
-${body}`;
-        }).join('
-
----
-
-');
+            item.voiceTranscript ? `[Transcrição de Voz]\n${item.voiceTranscript}` : '',
+            item.fileExtract ? `[Extração de Arquivo]\n${item.fileExtract}` : ''
+          ].filter(Boolean).join('\n\n');
+          return `${header}\n\n${body}`;
+        }).join('\n\n---\n\n');
         payload = {
           event: 'project.notebook.saved',
           type: 'project_page',
