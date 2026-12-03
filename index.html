@@ -670,6 +670,8 @@
               <span>Diário</span>
             </label>
             <select id="dash-articles-year-filter" onchange="setArticlesYearFilter(this.value)" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+              <option value="48h">Últimas 48h</option>
+              <option value="7d">Últimos 7 dias</option>
               <option value="current">Somente 2026</option>
               <option value="last2">2025–2026</option>
               <option value="all">Qualquer ano</option>
@@ -2513,9 +2515,22 @@
       if (auto) state.settings.autoSaveDrive = auto.checked;
       persistSettings();
       showToast('Configurações do Google Drive salvas!', 'success');
-    }
-
     const DRIVE_TOKEN_STORAGE_KEY = 'diario_pesquisa_drive_token_v1';
+    const DRIVE_USER_EMAIL_KEY = 'diario_pesquisa_drive_email_v1';
+
+    async function fetchAndStoreDriveUserEmail() {
+      if (!state.driveAccessToken) return;
+      try {
+        const res = await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)', {
+          headers: { Authorization: `Bearer ${state.driveAccessToken}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const email = data?.user?.emailAddress;
+          if (email) localStorage.setItem(DRIVE_USER_EMAIL_KEY, email);
+        }
+      } catch {}
+    }
 
     function saveDriveTokenToStorage(token, expiresInSec = 3600) {
       const expiresAt = Date.now() + Math.max(60, Number(expiresInSec || 3600)) * 1000;
@@ -2538,8 +2553,8 @@
     function scheduleDriveTokenRefresh() {
       clearTimeout(state.driveRefreshTimer);
       if (!state.driveAccessToken || !state.driveTokenExpiresAt) return;
-      // Renova automaticamente 5 minutos antes de expirar (sem esperar dar 1 hora)
-      const msUntilRefresh = Math.max(30_000, state.driveTokenExpiresAt - Date.now() - 5 * 60 * 1000);
+      // Renova 10 minutos antes de expirar (ou em 30s se já estiver perto)
+      const msUntilRefresh = Math.max(30_000, state.driveTokenExpiresAt - Date.now() - 10 * 60 * 1000);
       state.driveRefreshTimer = setTimeout(() => {
         trySilentDriveRefresh().catch(() => {});
       }, msUntilRefresh);
@@ -2556,7 +2571,6 @@
         syncWithDrive({ reason: 'auto' }).then(() => fetchGoogleCalendarToday());
         return;
       }
-      // Se já conectou antes, tenta renovar silenciosamente assim que o SDK do Google carregar
       if (syncMeta.everConnected) {
         let attempts = 0;
         const waitSdk = setInterval(() => {
@@ -2566,10 +2580,10 @@
             trySilentDriveRefresh().then(ok => {
               if (ok) syncWithDrive({ reason: 'auto' }).then(() => fetchGoogleCalendarToday());
             }).catch(() => {});
-          } else if (attempts >= 20) {
+          } else if (attempts >= 30) {
             clearInterval(waitSdk);
           }
-        }, 500);
+        }, 400);
       }
     }
 
@@ -2577,6 +2591,7 @@
       if (state.driveSilentRefreshPromise) return state.driveSilentRefreshPromise;
       const clientId = (state.settings.driveClientId || DEFAULT_GOOGLE_CLIENT_ID).trim();
       if (!clientId || !window.google?.accounts?.oauth2) return Promise.resolve(false);
+      const savedEmail = localStorage.getItem(DRIVE_USER_EMAIL_KEY) || '';
 
       state.driveSilentRefreshPromise = new Promise((resolve) => {
         let settled = false;
@@ -2591,6 +2606,7 @@
           const client = google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.readonly',
+            hint: savedEmail || undefined,
             callback: (resp) => {
               clearTimeout(safetyTimer);
               if (resp && resp.access_token && !resp.error) {
@@ -2608,7 +2624,7 @@
               finish(false);
             }
           });
-          client.requestAccessToken({ prompt: 'none' });
+          client.requestAccessToken({ prompt: 'none', hint: savedEmail || undefined });
         } catch {
           clearTimeout(safetyTimer);
           finish(false);
@@ -2629,10 +2645,12 @@
         showToast('Serviço Google Identity ainda carregando. Tente novamente em 2 segundos.', 'error');
         return;
       }
+      const savedEmail = localStorage.getItem(DRIVE_USER_EMAIL_KEY) || '';
       state.driveTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.readonly',
-        callback: (resp) => {
+        hint: savedEmail || undefined,
+        callback: async (resp) => {
           if (resp.error) {
             showDriveResult('Erro OAuth: ' + resp.error, false);
             return;
@@ -2640,6 +2658,7 @@
           saveDriveTokenToStorage(resp.access_token, resp.expires_in || 3600);
           syncMeta.everConnected = true;
           saveSyncMeta();
+          await fetchAndStoreDriveUserEmail();
           updateIntegrationIndicators();
           showDriveResult('Google Drive conectado! Sincronizando seus dados...', true);
           syncWithDrive({ reason: 'connect' }).then(() => fetchGoogleCalendarToday());
@@ -2650,6 +2669,8 @@
           showToast('Não foi possível conectar ao Google: ' + msg, 'error');
         }
       });
+      state.driveTokenClient.requestAccessToken({ prompt: syncMeta.everConnected ? '' : 'consent', hint: savedEmail || undefined });
+    }
       state.driveTokenClient.requestAccessToken({ prompt: syncMeta.everConnected ? '' : 'consent' });
     }
 
@@ -3035,11 +3056,18 @@
       }
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (!state.driveAccessToken || !syncState.ready) return;
+    document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState === 'hidden') {
-        if (syncState.timer) flushDriveSync();
-      } else {
+        if (state.driveAccessToken && syncState.ready && syncState.timer) flushDriveSync();
+        return;
+      }
+      // Ao voltar para a aba: se o token expirou ou falta < 10 min, renova silenciosamente
+      if (syncMeta.everConnected && (!state.driveAccessToken || Date.now() > state.driveTokenExpiresAt - 10 * 60 * 1000)) {
+        const ok = await trySilentDriveRefresh();
+        if (ok) syncWithDrive({ reason: 'auto' });
+        return;
+      }
+      if (state.driveAccessToken && syncState.ready) {
         syncWithDrive({ reason: 'auto' });
       }
     });
@@ -4524,7 +4552,87 @@
       return words.filter(Boolean).join(' ').slice(0, 420);
     }
 
+    // =========================================================================
+    // ALGORITMO DETERMINÍSTICO: arXiv API + INSPIRE-HEP API + PRIORIDADE + FEEDBACK
+    // =========================================================================
+    const PRIORITY_TIERS = [
+      {
+        tier: 1,
+        label: 'HBT / Femtoscopia / SII',
+        weight: 30,
+        inspireQuery: '(hbt OR femtoscopy OR femtoscopic OR "hanbury brown" OR "intensity interferometry" OR "two-particle correlations")',
+        keywords: ['femtoscopy', 'femtoscopic', 'hanbury brown', 'hbt', 'intensity interferometry', 'stellar intensity', 'two-particle correlation', 'source radius', 'bose-einstein correlation']
+      },
+      {
+        tier: 2,
+        label: 'Quarkonia (pp & Sistemas Pequenos)',
+        weight: 22,
+        inspireQuery: '(quarkonium OR quarkonia OR charmonium OR bottomonium OR "J/psi" OR upsilon OR "eta_c") AND ("pp collisions" OR "proton-proton" OR "small systems" OR "p-Pb" OR multiplicity)',
+        keywords: ['quarkonium', 'quarkonia', 'charmonium', 'bottomonium', 'j/psi', 'psi(2s)', 'upsilon', 'eta_c', 'chi_c', 'pp collisions', 'small systems', 'p-pb']
+      },
+      {
+        tier: 3,
+        label: 'Íons Pesados / QGP / Alta Multiplicidade',
+        weight: 15,
+        inspireQuery: '("quark-gluon plasma" OR qgp OR "heavy-ion" OR "high-multiplicity" OR "pb-pb" OR "au-au") AND (alice OR cms OR atlas OR lhcb OR star OR phenix)',
+        keywords: ['quark-gluon plasma', 'qgp', 'heavy-ion', 'heavy ion', 'high-multiplicity', 'high multiplicity', 'pb-pb', 'au-au', 'collective flow', 'jet quenching', 'hadronization', 'alice collaboration']
+      }
+    ];
+
+    const ARXIV_TARGET_CATEGORIES = ['nucl-ex', 'nucl-th', 'hep-ex', 'hep-ph', 'astro-ph.IM', 'astro-ph.SR'];
+
+    function ensureArticleFeedbackState() {
+      if (!state.dashboardData.feedback) {
+        state.dashboardData.feedback = {
+          dismissedUrls: [],
+          readUrls: [],
+          dislikedTerms: {},
+          likedTerms: {}
+        };
+      }
+      return state.dashboardData.feedback;
+    }
+
+    function extractDistinctiveTerms(text = '') {
+      const stop = new Set(['with', 'from', 'that', 'this', 'using', 'study', 'model', 'analysis', 'data', 'results', 'measurements', 'measurement', 'collisions', 'collision', 'physics', 'effect', 'effects', 'search', 'observation', 'production', 'states', 'state']);
+      return [...new Set(
+        String(text).toLowerCase().replace(/[^a-z0-9/\-\s]/g, ' ').split(/\s+/)
+          .filter(w => w.length >= 4 && !stop.has(w))
+      )].slice(0, 12);
+    }
+
+    function markDashboardArticleFeedback(idx, action) {
+      const item = state.dashboardData.articles?.[idx];
+      if (!item) return;
+      const fb = ensureArticleFeedbackState();
+      const urlKey = (item.url || item.title || '').trim().toLowerCase();
+      const terms = extractDistinctiveTerms(`${item.title} ${item.interestTag || ''}`);
+
+      if (action === 'dismiss') {
+        if (urlKey && !fb.dismissedUrls.includes(urlKey)) fb.dismissedUrls.push(urlKey);
+        terms.forEach(t => { fb.dislikedTerms[t] = (fb.dislikedTerms[t] || 0) + 1; });
+        state.dashboardData.articles.splice(idx, 1);
+        persistAllData();
+        renderDashboard();
+        showToast('Marcado como "Não me interessa". O algoritmo ajustará as próximas buscas.', 'info');
+      } else if (action === 'read') {
+        if (urlKey && !fb.readUrls.includes(urlKey)) fb.readUrls.push(urlKey);
+        terms.forEach(t => { fb.likedTerms[t] = (fb.likedTerms[t] || 0) + 1; });
+        item.markedRead = true;
+        persistAllData();
+        renderDashboard();
+        showToast('Marcado como Lido! Preferências reforçadas.', 'success');
+      }
+    }
+
     function matchesYearFilter(dateOrYearStr, yearFilter) {
+      if (!dateOrYearStr) return yearFilter === 'all';
+      if (yearFilter === '48h' || yearFilter === '7d') {
+        const ts = Date.parse(String(dateOrYearStr).length === 10 ? dateOrYearStr + 'T12:00:00Z' : dateOrYearStr);
+        if (!Number.isFinite(ts)) return false;
+        const windowMs = (yearFilter === '48h' ? 48 : 168) * 3600 * 1000;
+        return (Date.now() - ts) <= windowMs;
+      }
       const currentYear = new Date().getFullYear();
       const m = String(dateOrYearStr || '').match(/(19|20)\d{2}/);
       const yr = m ? Number(m[0]) : 0;
@@ -4532,40 +4640,6 @@
       if (yearFilter === 'current') return yr === currentYear;
       if (yearFilter === 'last2') return yr >= currentYear - 1;
       return true;
-    }
-
-    // =========================================================================
-    // ALGORITMO APRIMORADO DE BUSCA & CURADORIA DE ARTIGOS (arXiv + OpenAlex + IA)
-    // =========================================================================
-    function buildArxivFieldQuery(phrase, keywords = [], categories = []) {
-      const cleanPhrase = String(phrase || '').replace(/["()]/g, ' ').replace(/\s+/g, ' ').trim();
-      const kwList = (keywords || [])
-        .map(k => String(k || '').replace(/[^\w\s-]/g, ' ').trim())
-        .filter(k => k.length >= 2)
-        .slice(0, 4);
-
-      const clauses = [];
-      if (cleanPhrase) {
-        if (cleanPhrase.includes(' ')) {
-          clauses.push(`ti:"${cleanPhrase}"`, `abs:"${cleanPhrase}"`);
-        } else {
-          clauses.push(`ti:${cleanPhrase}`, `abs:${cleanPhrase}`);
-        }
-      }
-      if (kwList.length >= 2) {
-        const andExpr = kwList.map(k => (k.includes(' ') ? `(ti:"${k}" OR abs:"${k}")` : `(ti:${k} OR abs:${k})`)).join(' AND ');
-        clauses.push(`(${andExpr})`);
-      } else if (kwList.length === 1 && !cleanPhrase) {
-        clauses.push(`ti:${kwList[0]}`, `abs:${kwList[0]}`);
-      }
-      if (!clauses.length) return '';
-
-      let expr = `(${clauses.join(' OR ')})`;
-      const validCats = (categories || []).filter(c => /^[a-z-]+(\.[A-Za-z-]+)?$/.test(c)).slice(0, 4);
-      if (validCats.length) {
-        expr = `(${expr}) AND (${validCats.map(c => `cat:${c}`).join(' OR ')})`;
-      }
-      return expr;
     }
 
     function parseArxivAtomXml(xmlText, area, yearFilter) {
@@ -4601,276 +4675,203 @@
       return results;
     }
 
-    function scorePaperRelevance(paper, querySpec) {
+    async function fetchArxivByCategories(yearFilter = '48h') {
+      const catQuery = ARXIV_TARGET_CATEGORIES.map(c => `cat:${c}`).join(' OR ');
+      const maxResults = yearFilter === '48h' ? 80 : 100;
+      const url = `https://export.arxiv.org/api/query?search_query=${encodeURIComponent(catQuery)}&start=0&max_results=${maxResults}&sortBy=submittedDate&sortOrder=descending`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('arXiv API HTTP ' + res.status);
+      const xmlText = await res.text();
+      return parseArxivAtomXml(xmlText, '', yearFilter);
+    }
+
+    async function fetchInspireTierPapers(tierObj, yearFilter = '48h') {
+      const size = yearFilter === '48h' ? 15 : 20;
+      const fields = 'titles,authors.full_name,earliest_date,arxiv_eprints,dois,abstracts,publication_info,collaborations';
+      const url = `https://inspirehep.net/api/literature?q=${encodeURIComponent(tierObj.inspireQuery)}&sort=mostrecent&size=${size}&fields=${fields}`;
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) return [];
+      const data = await res.json();
+      const hits = data?.hits?.hits || [];
+      const out = [];
+      for (const h of hits) {
+        const m = h.metadata || {};
+        const title = (m.titles?.[0]?.title || '').replace(/\s+/g, ' ').trim();
+        const pubDate = m.earliest_date || '';
+        if (!title || !matchesYearFilter(pubDate, yearFilter)) continue;
+
+        const arxivId = m.arxiv_eprints?.[0]?.value || '';
+        const doiVal = m.dois?.[0]?.value || '';
+        const paperUrl = arxivId
+          ? `https://arxiv.org/abs/${arxivId}`
+          : (doiVal ? `https://doi.org/${doiVal}` : `https://inspirehep.net/literature/${h.id}`);
+
+        const collab = m.collaborations?.[0]?.value || '';
+        const authList = (m.authors || []).slice(0, 3).map(a => a.full_name).filter(Boolean);
+        const authorsStr = collab
+          ? `${collab} Collaboration`
+          : (authList.join(', ') + ((m.authors || []).length > 3 ? ' et al.' : ''));
+
+        const journal = m.publication_info?.[0]?.journal_title || (arxivId ? 'INSPIRE / arXiv' : 'INSPIRE-HEP');
+        const abstract = (m.abstracts?.[0]?.value || '').replace(/\s+/g, ' ').trim().slice(0, 650);
+
+        out.push({
+          title,
+          authors: authorsStr || 'Autores INSPIRE',
+          year: pubDate,
+          source: journal,
+          categories: m.arxiv_eprints?.[0]?.categories || [],
+          url: paperUrl,
+          interestTag: tierObj.label,
+          tier: tierObj.tier,
+          rawAbstract: abstract
+        });
+      }
+      return out;
+    }
+
+    function scorePaperDeterministic(paper, extraProfileTerms = []) {
+      const fb = ensureArticleFeedbackState();
       const titleLow = (paper.title || '').toLowerCase();
       const absLow = (paper.rawAbstract || '').toLowerCase();
+      const fullText = `${titleLow} ${absLow}`;
+
+      let bestTier = paper.tier || 4;
+      let bestLabel = paper.interestTag || '';
       let score = 0;
 
-      const phrase = (querySpec.phrase || '').toLowerCase().trim();
-      if (phrase) {
-        if (titleLow.includes(phrase)) score += 10;
-        if (absLow.includes(phrase)) score += 5;
-      }
-
-      const keywords = (querySpec.keywords || []).map(k => k.toLowerCase().trim()).filter(k => k.length >= 2);
-      let matchedKeywords = 0;
-      for (const kw of keywords) {
-        const inTitle = titleLow.includes(kw);
-        const inAbs = absLow.includes(kw);
-        if (inTitle) { score += 4; matchedKeywords++; }
-        else if (inAbs) { score += 1.5; matchedKeywords++; }
-      }
-
-      const expectedCats = (querySpec.categories || []).map(c => c.toLowerCase());
-      const paperCats = (paper.categories || []).map(c => c.toLowerCase());
-      if (expectedCats.length && paperCats.length) {
-        const catMatch = paperCats.some(pc => expectedCats.some(ec => pc === ec || pc.startsWith(ec.split('.')[0])));
-        if (catMatch) score += 3;
-        else score -= 3;
-      }
-
-      if (matchedKeywords === 0 && !(phrase && (titleLow.includes(phrase) || absLow.includes(phrase)))) {
-        return 0;
-      }
-      return score;
-    }
-
-    // Busca precisa na API oficial do arXiv usando ti:/abs: e categorias, combinando data + relevância
-    async function fetchDirectArxivForSpec(spec, yearFilter = 'current') {
-      const results = [];
-      const trySearch = async (cats, sortBy) => {
-        const qExpr = buildArxivFieldQuery(spec.phrase, spec.keywords, cats);
-        if (!qExpr) return [];
-        const url = `https://export.arxiv.org/api/query?search_query=${encodeURIComponent(qExpr)}&start=0&max_results=15&sortBy=${sortBy}&sortOrder=descending`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('arXiv HTTP ' + res.status);
-        const xmlText = await res.text();
-        return parseArxivAtomXml(xmlText, spec.area, yearFilter);
-      };
-
-      let items = await trySearch(spec.categories || [], 'submittedDate');
-      results.push(...items);
-
-      if (results.length < 4 && (spec.categories || []).length) {
-        try {
-          const relItems = await trySearch(spec.categories, 'relevance');
-          results.push(...relItems);
-        } catch {}
-      }
-
-      if (results.length < 3 && (spec.categories || []).length) {
-        try {
-          const wideItems = await trySearch([], 'submittedDate');
-          results.push(...wideItems);
-        } catch {}
-      }
-      return results;
-    }
-
-    async function fetchRealRecentPapers(interestsStr, yearFilter = 'current') {
-      const areas = (interestsStr || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 5);
-      if (!areas.length) return [];
-
-      const groupsContext = (document.getElementById('profile-groups')?.value || state.researchProfile.groups || '').trim();
-      let areaSpecs = areas.map(a => ({
-        area: a,
-        phrase: a,
-        keywords: a.split(/\s+/).filter(w => w.length >= 3).slice(0, 4),
-        categories: []
-      }));
-
-      if ((state.settings.apiKey || '').trim()) {
-        try {
-          const rawMap = await callGeminiAPI({
-            prompt: `Você é especialista em buscas acadêmicas no arXiv. Converta cada tema de pesquisa abaixo em uma especificação precisa para busca no arXiv em inglês, levando em conta os grupos de pesquisa do usuário para desambiguar a área.
-Grupos de pesquisa do usuário: ${groupsContext || 'Não informado'}
-Temas de interesse: ${JSON.stringify(areas)}
-
-REGRAS:
-- "phrase": expressão técnica concisa em inglês (2 a 4 palavras) que aparece em títulos/abstracts da área.
-- "keywords": 2 a 4 palavras-chave técnicas específicas em inglês (evite palavras genéricas como "analysis", "study", "model", "data").
-- "categories": 1 a 3 códigos oficiais de categoria do arXiv da área (ex: "hep-ex", "nucl-ex", "hep-ph", "astro-ph.IM", "astro-ph.HE", "quant-ph", "cond-mat", "cs.LG"). Se o tema não for de área do arXiv, deixe [].
-
-Retorne APENAS JSON:
-{"items":[{"area":"tema original","phrase":"exact english phrase","keywords":["kw1","kw2"],"categories":["hep-ex"]}]}`,
-            jsonMode: true
-          });
-          const parsedMap = extractJsonFromText(rawMap);
-          if (Array.isArray(parsedMap.items) && parsedMap.items.length) {
-            areaSpecs = parsedMap.items.map(it => ({
-              area: it.area || '',
-              phrase: it.phrase || it.query || it.area || '',
-              keywords: Array.isArray(it.keywords) && it.keywords.length ? it.keywords : String(it.phrase || '').split(/\s+/).filter(w => w.length >= 3),
-              categories: Array.isArray(it.categories) ? it.categories : []
-            }));
+      for (const t of PRIORITY_TIERS) {
+        let tierHits = 0;
+        for (const kw of t.keywords) {
+          if (titleLow.includes(kw)) { score += 8; tierHits++; }
+          else if (absLow.includes(kw)) { score += 3; tierHits++; }
+        }
+        if (tierHits > 0) {
+          score += t.weight;
+          if (t.tier < bestTier) {
+            bestTier = t.tier;
+            bestLabel = t.label;
           }
-        } catch {}
-      }
-
-      const currentYear = new Date().getFullYear();
-      const oaFilters = [];
-      if (yearFilter === 'current') oaFilters.push(`publication_year:${currentYear}`);
-      else if (yearFilter === 'last2') oaFilters.push(`from_publication_date:${currentYear - 1}-01-01`);
-
-      const collected = [];
-      const seenTitles = new Set();
-
-      const pushScored = (item, spec) => {
-        const key = (item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-        if (!key || seenTitles.has(key)) return;
-        if (!matchesYearFilter(item.year, yearFilter)) return;
-        const score = scorePaperRelevance(item, spec);
-        if (score <= 0) return;
-        seenTitles.add(key);
-        collected.push({ ...item, _score: score });
-      };
-
-      for (const spec of areaSpecs) {
-        try {
-          const arxivItems = await fetchDirectArxivForSpec(spec, yearFilter);
-          arxivItems.forEach(it => pushScored(it, spec));
-        } catch {}
-      }
-
-      // Fallback / complemento no OpenAlex filtrando ESTRITAMENTE por título+abstract e ordenando por relevância
-      if (collected.length < 6) {
-        for (const spec of areaSpecs) {
-          try {
-            const qText = (spec.phrase || (spec.keywords || []).join(' ')).trim();
-            if (!qText) continue;
-            const filters = [`title_and_abstract.search:${qText}`, ...oaFilters].join(',');
-            const url = `https://api.openalex.org/works?filter=${encodeURIComponent(filters)}&sort=relevance_score:desc&per-page=8`;
-            const res = await fetch(url);
-            if (!res.ok) continue;
-            const data = await res.json();
-            for (const w of (data.results || [])) {
-              const title = (w.title || '').trim();
-              const pubDate = w.publication_date || String(w.publication_year || '');
-              if (!title || !matchesYearFilter(pubDate, yearFilter)) continue;
-
-              const locs = [w.primary_location, ...(w.locations || [])].filter(Boolean);
-              const arxivLoc = locs.find(l => (l.landing_page_url || '').includes('arxiv.org') || (l.pdf_url || '').includes('arxiv.org'));
-              let bestUrl = arxivLoc?.landing_page_url || arxivLoc?.pdf_url || w.doi || w.primary_location?.landing_page_url || w.open_access?.oa_url || w.id || '';
-              if (bestUrl && !/^https?:\/\//i.test(bestUrl) && bestUrl.startsWith('10.')) {
-                bestUrl = 'https://doi.org/' + bestUrl;
-              }
-              const authorsArr = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean);
-              const authorsStr = authorsArr.join(', ') + ((w.authorships || []).length > 3 ? ' et al.' : '');
-              const sourceName = arxivLoc ? 'arXiv' : (w.primary_location?.source?.display_name || 'Preprint / Periódico');
-
-              pushScored({
-                title,
-                authors: authorsStr || 'Autores diversos',
-                year: pubDate,
-                source: sourceName,
-                categories: [],
-                url: bestUrl,
-                interestTag: spec.area,
-                rawAbstract: reconstructOpenAlexAbstract(w.abstract_inverted_index)
-              }, spec);
-            }
-          } catch {}
         }
       }
 
-      collected.sort((a, b) => (b._score - a._score) || String(b.year).localeCompare(String(a.year)));
-      return collected.slice(0, 18);
+      // Bônus por termos extras do seu perfil
+      for (const term of extraProfileTerms) {
+        if (titleLow.includes(term)) score += 5;
+        else if (absLow.includes(term)) score += 2;
+      }
+
+      // Ajuste pelo histórico de feedback ("Lido" vs "Não me interessa")
+      for (const [term, count] of Object.entries(fb.likedTerms || {})) {
+        if (fullText.includes(term)) score += Math.min(6, count * 1.5);
+      }
+      for (const [term, count] of Object.entries(fb.dislikedTerms || {})) {
+        if (fullText.includes(term)) score -= Math.min(12, count * 3);
+      }
+
+      return { score, tier: bestTier, interestTag: bestLabel || 'Física Nuclear / HEP' };
     }
 
-    // Busca diária dedicada no arXiv (roda automaticamente 1x/dia e ao clicar em "Buscar no arXiv agora")
     async function refreshDailyArxivArticles(silent = false) {
       const interests = (document.getElementById('profile-interests')?.value || state.researchProfile.interests || '').trim();
-      const groups = (document.getElementById('profile-groups')?.value || state.researchProfile.groups || '').trim();
-      if (!interests) {
-        if (!silent) showToast('Preencha seus "Temas de Interesse" no Perfil de Pesquisa primeiro.', 'info');
-        return;
-      }
       if (!silent) saveResearchProfile();
 
       const btn = document.getElementById('dash-refresh-articles-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Buscando e filtrando no arXiv...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Consultando arXiv + INSPIRE...'; }
 
       try {
-        const yearFilter = state.articlesYearFilter || 'current';
-        const candidates = await fetchRealRecentPapers(interests, yearFilter);
+        const yearFilter = state.articlesYearFilter || '48h';
+        const fb = ensureArticleFeedbackState();
 
-        const prevSeen = new Set([
-          ...(state.dashboardData.seenArticleUrls || []),
-          ...(state.dashboardData.articles || []).map(a => a.url).filter(Boolean)
+        // URLs já descartadas, já lidas ou já salvas na sua biblioteca
+        const blockedUrls = new Set([
+          ...(fb.dismissedUrls || []),
+          ...(state.articles || []).map(a => (a.doi || '').trim().toLowerCase()).filter(Boolean)
+        ]);
+        const savedTitles = new Set(
+          (state.articles || []).map(a => (a.title || '').trim().toLowerCase()).filter(Boolean)
+        );
+
+        // 1. Dispara em paralelo: API do arXiv (6 categorias) + 3 consultas do INSPIRE-HEP
+        const [arxivRes, ...inspireResList] = await Promise.allSettled([
+          fetchArxivByCategories(yearFilter),
+          ...PRIORITY_TIERS.map(t => fetchInspireTierPapers(t, yearFilter))
         ]);
 
-        let finalPapers = [];
+        const rawPool = [];
+        if (arxivRes.status === 'fulfilled') rawPool.push(...arxivRes.value);
+        inspireResList.forEach(r => { if (r.status === 'fulfilled') rawPool.push(...r.value); });
 
-        // Curadoria semântica com IA: filtra falsos positivos e seleciona os até 6 mais relevantes
-        if (candidates.length && (state.settings.apiKey || '').trim()) {
+        const extraTerms = interests.toLowerCase().split(/[\n,;]+/).map(s => s.trim()).filter(s => s.length >= 3);
+        const dedupMap = new Map();
+
+        for (const p of rawPool) {
+          const urlKey = (p.url || '').trim().toLowerCase();
+          const titleKey = (p.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          if (!titleKey || blockedUrls.has(urlKey) || savedTitles.has(titleKey)) continue;
+
+          const scored = scorePaperDeterministic(p, extraTerms);
+          if (scored.score <= 0) continue;
+
+          const existing = dedupMap.get(titleKey);
+          if (!existing || scored.score > existing._score) {
+            dedupMap.set(titleKey, {
+              ...p,
+              interestTag: scored.interestTag,
+              tier: scored.tier,
+              _score: scored.score,
+              markedRead: (fb.readUrls || []).includes(urlKey)
+            });
+          }
+        }
+
+        // Ordena determinísticamente: Tier (1 -> 2 -> 3), depois score, depois data mais recente
+        const ranked = Array.from(dedupMap.values())
+          .sort((a, b) => (a.tier - b.tier) || (b._score - a._score) || String(b.year).localeCompare(String(a.year)))
+          .slice(0, 12);
+
+        const prevSeen = new Set(state.dashboardData.seenArticleUrls || []);
+
+        // Resumo técnico em português usando IA (opcional, mantém a lista determinística intacta)
+        let summariesByIdx = {};
+        if (ranked.length && (state.settings.apiKey || '').trim()) {
           try {
-            const compactCandidates = candidates.map((p, idx) => ({
-              idx,
-              title: p.title,
-              source: p.source,
-              date: p.year,
-              areaHint: p.interestTag,
-              abstract: (p.rawAbstract || '').slice(0, 380)
-            }));
-            const raw = await callGeminiAPI({
-              prompt: `Você é um curador científico rigoroso. Analise os artigos reais abaixo e selecione APENAS os que são genuinamente relevantes para o perfil do pesquisador (máximo 6 artigos; se poucos forem relevantes, retorne apenas os realmente relevantes — NUNCA inclua artigos de outras áreas científicas só para preencher lista!).
-
-Perfil do pesquisador:
-- Temas de interesse: ${interests}
-- Grupos de pesquisa: ${groups || 'Não informado'}
-
-Candidatos reais:
-${JSON.stringify(compactCandidates)}
-
-Retorne APENAS JSON válido:
-{"selected":[{"idx":0,"interestTag":"tema específico do perfil","summary":"Resumo claro e técnico em português (máx. 2 frases) explicando o resultado e por que importa para o perfil."}]}`,
+            const compact = ranked.map((p, idx) => ({ idx, title: p.title, abstract: (p.rawAbstract || '').slice(0, 420) }));
+            const rawAi = await callGeminiAPI({
+              prompt: `Resuma cada artigo abaixo em português técnico (1 a 2 frases objetivas, baseado APENAS no abstract). Retorne JSON: {"items":[{"idx":0,"summary":"..."}]}\n\n${JSON.stringify(compact)}`,
               jsonMode: true
             });
-            const parsed = extractJsonFromText(raw);
-            if (Array.isArray(parsed.selected) && parsed.selected.length) {
-              const used = new Set();
-              for (const sel of parsed.selected) {
-                const c = candidates[Number(sel.idx)];
-                if (!c || used.has(sel.idx)) continue;
-                used.add(sel.idx);
-                finalPapers.push({
-                  ...c,
-                  interestTag: sel.interestTag || c.interestTag,
-                  summary: sel.summary || c.rawAbstract || 'Preprint recente encontrado no arXiv para sua área de interesse.',
-                  isNew: prevSeen.size > 0 && !prevSeen.has(c.url)
-                });
-              }
-            }
+            const parsed = extractJsonFromText(rawAi);
+            (parsed.items || []).forEach(it => { summariesByIdx[it.idx] = it.summary; });
           } catch {}
         }
 
-        if (!finalPapers.length && candidates.length) {
-          finalPapers = candidates.slice(0, 6).map(rp => ({
-            ...rp,
-            summary: rp.rawAbstract || 'Preprint recente encontrado no arXiv para sua área de interesse.',
-            isNew: prevSeen.size > 0 && !prevSeen.has(rp.url)
-          }));
-        }
+        const finalPapers = ranked.map((p, idx) => {
+          const { rawAbstract, _score, categories, ...clean } = p;
+          return {
+            ...clean,
+            summary: summariesByIdx[idx] || rawAbstract || 'Sem resumo disponível.',
+            isNew: prevSeen.size > 0 && !prevSeen.has(p.url)
+          };
+        });
 
-        state.dashboardData.articles = finalPapers.map(({ rawAbstract, _score, categories, ...clean }) => clean);
+        state.dashboardData.articles = finalPapers;
         state.dashboardData.lastDailyArxivDate = todayIsoDate();
         state.dashboardData.updatedAt = Date.now();
-        state.dashboardData.seenArticleUrls = [...new Set([...prevSeen, ...finalPapers.map(p => p.url).filter(Boolean)])].slice(-120);
+        state.dashboardData.seenArticleUrls = [...new Set([...prevSeen, ...finalPapers.map(p => p.url).filter(Boolean)])].slice(-200);
         persistAllData(true, silent);
         renderDashboard();
 
-        const newCount = finalPapers.filter(p => p.isNew).length;
         if (!silent) {
-          if (!finalPapers.length) {
-            showToast(`Nenhum artigo encontrado para o filtro selecionado. Tente termos mais amplos ou "2025–2026".`, 'info');
-          } else {
-            showToast(`${finalPapers.length} artigos reais encontrados no arXiv${newCount ? ` (${newCount} novos!)` : ''}!`, 'success');
-          }
-        } else if (newCount > 0) {
-          showToast(`arXiv Diário: ${newCount} novo(s) artigo(s) de ${new Date().getFullYear()} no Painel!`, 'success');
+          showToast(
+            finalPapers.length
+              ? `${finalPapers.length} artigos ranqueados (arXiv + INSPIRE) por prioridade!`
+              : 'Nenhum artigo novo encontrado nessa janela. Tente "Últimos 7 dias".',
+            finalPapers.length ? 'success' : 'info'
+          );
         }
       } catch (e) {
-        if (!silent) showToast('Erro ao consultar arXiv: ' + e.message, 'error');
+        if (!silent) showToast('Erro ao consultar arXiv/INSPIRE: ' + e.message, 'error');
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Buscar no arXiv agora'; }
       }
@@ -5112,6 +5113,8 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
                   ? `<button onclick="openArticleModal('${savedArt.id}', true)" class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-[11px] font-semibold">✓ Salvo • Fichar</button>`
                   : `<button onclick="saveSuggestedArticle(${a._origIdx})" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">+ Salvar em Artigos</button>`;
               })()}
+              <button onclick="markDashboardArticleFeedback(${a._origIdx}, 'read')" class="px-2.5 py-1 rounded-full ${a.markedRead ? 'bg-sky-600 text-white' : 'bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300'} text-[11px] font-semibold">${a.markedRead ? '✓ Lido' : 'Lido'}</button>
+              <button onclick="markDashboardArticleFeedback(${a._origIdx}, 'dismiss')" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-[11px] font-semibold">Não me interessa</button>
             </div>
           </div>`;
         }).join('')
