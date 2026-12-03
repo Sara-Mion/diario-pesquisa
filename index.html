@@ -606,8 +606,8 @@
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Temas de Interesse</label>
-            <textarea id="profile-interests" rows="2" placeholder="Ex: Interferometria de Intensidade, QGP, Femtoscopia..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1" title="Cada tema vira uma prioridade da busca de artigos e oportunidades: o primeiro é a Prioridade 1, e assim por diante (até 6). Sem chave do Gemini, escreva os temas em inglês para a busca funcionar melhor.">Temas de Interesse (em ordem de prioridade)</label>
+            <textarea id="profile-interests" rows="2" placeholder="Um por linha ou separados por vírgula. Ex: Femtoscopia / HBT, Quarkonia em pp, QGP..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Disciplinas que está cursando</label>
@@ -616,6 +616,16 @@
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Grupos de Pesquisa</label>
             <textarea id="profile-groups" rows="2" placeholder="Ex: ALICE / CERN, HadrEx, VERITAS..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="md:col-span-2">
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1" title="Usado no bloco de Oportunidades para conferir a elegibilidade: nível de carreira, nacionalidade, programas de que já participou etc.">Nível de carreira / CV resumido</label>
+            <textarea id="profile-career" rows="2" placeholder="Ex: Brasileira, doutoranda desde 2026; mestrado em HBT com VERITAS; já foi CERN Summer Student (2026)..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1" title="A IA lê esta página para saber o nível de cada membro e incluir oportunidades para o grupo também.">Página de membros do grupo</label>
+            <input id="profile-group-url" type="url" placeholder="https://sites.ifi.unicamp.br/hadrex/membros/" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
           </div>
         </div>
         <!-- Perfil Acadêmico (Instituição) — usado pela aba Disciplinas -->
@@ -709,7 +719,7 @@
         <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-500"></span>4. Pós-doc, Doutorado Sanduíche &amp; Prêmios</h3>
-            <button onclick="refreshDashboardWithAI('opportunities')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
+            <button id="dash-refresh-opps-btn" onclick="refreshDashboardWithAI('opportunities')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Atualizar bloco</button>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
             <a href="https://fapesp.br/oportunidades/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-semibold hover:underline">FAPESP &nearr;</a>
@@ -1619,7 +1629,7 @@
       },
       tracksSubtab: 'precourse',
       careerAreaFilter: 'all',
-      researchProfile: { interests: '', courses: '', groups: '', university: '', institute: '', program: '', period: '', instituteUrl: '' },
+      researchProfile: { interests: '', courses: '', groups: '', careerProfile: '', groupUrl: '', university: '', institute: '', program: '', period: '', instituteUrl: '' },
       dashboardData: {
         updatedAt: null,
         lastDailyArxivDate: null,
@@ -4581,6 +4591,135 @@
 
     const ARXIV_TARGET_CATEGORIES = ['nucl-ex', 'nucl-th', 'hep-ex', 'hep-ph', 'astro-ph.IM', 'astro-ph.SR'];
 
+    // -------------------------------------------------------------------------
+    // PRIORIDADES DINÂMICAS: cada tema do Perfil (na ordem escrita) vira uma
+    // prioridade. Sem temas no Perfil, valem as 3 prioridades padrão acima.
+    // -------------------------------------------------------------------------
+    const TIER_WEIGHTS = [30, 22, 15, 12, 10, 8];
+    const TIER_STOPWORDS = new Set([
+      'de', 'da', 'do', 'das', 'dos', 'em', 'e', 'a', 'o', 'as', 'os', 'para', 'com', 'por', 'sobre', 'na', 'no', 'nas', 'nos', 'um', 'uma',
+      'the', 'of', 'and', 'in', 'on', 'for', 'with', 'to', 'at', 'from', 'by', 'an',
+      'aplicada', 'aplicado', 'aplicadas', 'aplicados', 'estudo', 'estudos', 'geral', 'analysis', 'study', 'studies', 'general'
+    ]);
+
+    function parseInterestThemes(interestsStr = '') {
+      return [...new Set(
+        String(interestsStr).split(/[\n,;]+/).map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length >= 2)
+      )].slice(0, TIER_WEIGHTS.length);
+    }
+
+    function themeWords(text = '') {
+      return [...new Set(
+        String(text).toLowerCase().replace(/[^a-z0-9à-öø-ÿ/\-\s()]/gi, ' ').split(/\s+/)
+          .map(w => w.trim()).filter(w => w.length >= 3 && !TIER_STOPWORDS.has(w))
+      )];
+    }
+
+    function buildInspireQueryFromTheme(phrase, words) {
+      const clauses = [];
+      const p = String(phrase || '').replace(/"/g, '').trim();
+      if (p) clauses.push(p.includes(' ') ? `t "${p}"` : `t ${p}`);
+      if (words.length >= 2) clauses.push('(' + words.slice(0, 4).map(w => `t ${w}`).join(' and ') + ')');
+      return clauses.join(' or ');
+    }
+
+    function buildTierFromTheme(theme, idx, aiSpec = null) {
+      const phrase = String(aiSpec?.phrase || theme).trim();
+      const words = themeWords(phrase);
+      const aiKeywords = Array.isArray(aiSpec?.keywords)
+        ? aiSpec.keywords.map(k => String(k || '').toLowerCase().trim()).filter(k => k.length >= 2)
+        : [];
+      const keywords = [...new Set([
+        phrase.toLowerCase(),
+        theme.toLowerCase(),
+        ...(aiKeywords.length ? aiKeywords : words)
+      ])].filter(Boolean);
+      const categories = (Array.isArray(aiSpec?.categories) ? aiSpec.categories : [])
+        .map(c => String(c || '').trim())
+        .filter(c => /^[a-z-]+(\.[A-Za-z-]+)?$/.test(c))
+        .slice(0, 3);
+      return {
+        tier: idx + 1,
+        label: theme,
+        weight: TIER_WEIGHTS[idx] ?? 5,
+        phrase,
+        keywords,
+        categories,
+        inspireQuery: String(aiSpec?.inspireQuery || '').trim() || buildInspireQueryFromTheme(phrase, words),
+        dynamic: true
+      };
+    }
+
+    // Monta as prioridades a partir dos Temas de Interesse. Com chave do Gemini,
+    // a IA traduz cada tema para termos técnicos em inglês, consulta do INSPIRE e
+    // categorias do arXiv (o resultado fica em cache até o Perfil mudar).
+    async function getActivePriorityTiers(interestsStr = '', groupsStr = '') {
+      const themes = parseInterestThemes(interestsStr);
+      if (!themes.length) return { tiers: PRIORITY_TIERS, isDefault: true };
+
+      const cacheKey = JSON.stringify([themes, String(groupsStr || '').trim()]);
+      const cache = state.dashboardData.tierSpecCache;
+      let specs = (cache && cache.key === cacheKey && Array.isArray(cache.items)) ? cache.items : null;
+
+      if (!specs && (state.settings.apiKey || '').trim()) {
+        try {
+          const raw = await callGeminiAPI({
+            prompt: `Você é especialista em buscas de literatura científica no arXiv e no INSPIRE-HEP.
+Converta cada tema de pesquisa abaixo (na MESMA ordem e quantidade) numa especificação de busca em inglês. Use os grupos de pesquisa para desambiguar a área.
+Grupos de pesquisa: ${groupsStr || 'Não informado'}
+Temas (em ordem de prioridade): ${JSON.stringify(themes)}
+
+Para cada tema:
+- "phrase": expressão técnica em inglês (1 a 4 palavras) que aparece em títulos de artigos da área.
+- "keywords": 4 a 10 termos em inglês, minúsculos, incluindo sinônimos, siglas e variações (ex.: "femtoscopy", "hbt", "hanbury brown", "intensity interferometry"). Evite termos genéricos como "analysis", "model", "data".
+- "inspireQuery": consulta na sintaxe do INSPIRE-HEP buscando no título, ex.: t femtoscopy or t hbt or t "intensity interferometry".
+- "categories": 1 a 3 categorias oficiais do arXiv da área (ex.: "nucl-ex", "hep-ph", "astro-ph.IM", "cond-mat.str-el", "quant-ph"). Se não houver, [].
+
+Retorne APENAS JSON: {"items":[{"theme":"tema original","phrase":"...","keywords":["..."],"inspireQuery":"...","categories":["..."]}]}`,
+            jsonMode: true
+          });
+          const parsed = extractJsonFromText(raw);
+          if (Array.isArray(parsed.items) && parsed.items.length) {
+            specs = themes.map((t, i) => parsed.items.find(it => String(it.theme || '').trim().toLowerCase() === t.toLowerCase()) || parsed.items[i] || null);
+            state.dashboardData.tierSpecCache = { key: cacheKey, items: specs };
+          }
+        } catch {}
+      }
+      return { tiers: themes.map((t, i) => buildTierFromTheme(t, i, specs?.[i])), isDefault: false };
+    }
+
+    function buildArxivTierQuery(tierObj) {
+      const quote = (s) => (s.includes(' ') ? `"${s}"` : s);
+      const clean = (s) => String(s || '').replace(/["()]/g, ' ').replace(/[^\w\s\-/.]/g, ' ').replace(/\s+/g, ' ').trim();
+      const terms = [...new Set([tierObj.phrase, ...(tierObj.keywords || [])].map(clean).filter(t => t.length >= 2))].slice(0, 6);
+      if (!terms.length) return '';
+      let expr = '(' + terms.flatMap(t => [`ti:${quote(t)}`, `abs:${quote(t)}`]).join(' OR ') + ')';
+      if ((tierObj.categories || []).length) {
+        expr = `${expr} AND (${tierObj.categories.map(c => `cat:${c}`).join(' OR ')})`;
+      }
+      return expr;
+    }
+
+    // Uma consulta ao arXiv por prioridade, em sequência (o arXiv limita requisições simultâneas)
+    async function fetchArxivForTiers(tiers, yearFilter = '48h') {
+      const out = [];
+      for (const t of tiers) {
+        const q = buildArxivTierQuery(t);
+        if (!q) continue;
+        try {
+          const maxResults = yearFilter === '48h' ? 30 : 50;
+          const url = `https://export.arxiv.org/api/query?search_query=${encodeURIComponent(q)}&start=0&max_results=${maxResults}&sortBy=submittedDate&sortOrder=descending`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const items = parseArxivAtomXml(await res.text(), t.label, yearFilter);
+          items.forEach(it => { it.tier = t.tier; });
+          out.push(...items);
+        } catch {}
+        await new Promise(r => setTimeout(r, 800));
+      }
+      return out;
+    }
+
     function ensureArticleFeedbackState() {
       if (!state.dashboardData.feedback) {
         state.dashboardData.feedback = {
@@ -4730,17 +4869,18 @@
       return out;
     }
 
-    function scorePaperDeterministic(paper, extraProfileTerms = []) {
+    function scorePaperDeterministic(paper, extraProfileTerms = [], tiers = PRIORITY_TIERS) {
       const fb = ensureArticleFeedbackState();
       const titleLow = (paper.title || '').toLowerCase();
       const absLow = (paper.rawAbstract || '').toLowerCase();
       const fullText = `${titleLow} ${absLow}`;
 
-      let bestTier = paper.tier || 4;
-      let bestLabel = paper.interestTag || '';
+      // A prioridade vem do conteúdo (título/abstract); a consulta que achou o artigo só vale se nenhum tema bater
+      let bestTier = 99;
+      let bestLabel = '';
       let score = 0;
 
-      for (const t of PRIORITY_TIERS) {
+      for (const t of tiers) {
         let tierHits = 0;
         for (const kw of t.keywords) {
           if (titleLow.includes(kw)) { score += 8; tierHits++; }
@@ -4753,6 +4893,11 @@
             bestLabel = t.label;
           }
         }
+      }
+
+      if (bestTier === 99 && paper.tier) {
+        bestTier = paper.tier;
+        bestLabel = paper.interestTag || '';
       }
 
       // Bônus por termos extras do seu perfil
@@ -4769,11 +4914,12 @@
         if (fullText.includes(term)) score -= Math.min(12, count * 3);
       }
 
-      return { score, tier: bestTier, interestTag: bestLabel || 'Física Nuclear / HEP' };
+      return { score, tier: bestTier, interestTag: bestLabel || (tiers === PRIORITY_TIERS ? 'Física Nuclear / HEP' : 'Relacionado ao seu perfil') };
     }
 
     async function refreshDailyArxivArticles(silent = false) {
       const interests = (document.getElementById('profile-interests')?.value || state.researchProfile.interests || '').trim();
+      const groups = (document.getElementById('profile-groups')?.value || state.researchProfile.groups || '').trim();
       if (!silent) saveResearchProfile();
 
       const btn = document.getElementById('dash-refresh-articles-btn');
@@ -4792,17 +4938,23 @@
           (state.articles || []).map(a => (a.title || '').trim().toLowerCase()).filter(Boolean)
         );
 
-        // 1. Dispara em paralelo: API do arXiv (6 categorias) + 3 consultas do INSPIRE-HEP
+        // 0. Prioridades: uma por tema do Perfil (ou as 3 padrão, se o Perfil estiver vazio)
+        const { tiers, isDefault } = await getActivePriorityTiers(interests, groups);
+
+        // 1. Dispara em paralelo: arXiv (6 categorias padrão, ou uma consulta por tema) + uma consulta do INSPIRE-HEP por prioridade
         const [arxivRes, ...inspireResList] = await Promise.allSettled([
-          fetchArxivByCategories(yearFilter),
-          ...PRIORITY_TIERS.map(t => fetchInspireTierPapers(t, yearFilter))
+          isDefault ? fetchArxivByCategories(yearFilter) : fetchArxivForTiers(tiers, yearFilter),
+          ...tiers.map(t => fetchInspireTierPapers(t, yearFilter))
         ]);
 
         const rawPool = [];
         if (arxivRes.status === 'fulfilled') rawPool.push(...arxivRes.value);
         inspireResList.forEach(r => { if (r.status === 'fulfilled') rawPool.push(...r.value); });
 
-        const extraTerms = interests.toLowerCase().split(/[\n,;]+/).map(s => s.trim()).filter(s => s.length >= 3);
+        // Termos de bônus: nomes dos grupos/colaborações do Perfil (ex.: alice, veritas)
+        const extraTerms = [...new Set(
+          groups.toLowerCase().split(/[\n,;/]+/).map(s => s.trim()).filter(s => s.length >= 3)
+        )];
         const dedupMap = new Map();
 
         for (const p of rawPool) {
@@ -4810,7 +4962,7 @@
           const titleKey = (p.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
           if (!titleKey || blockedUrls.has(urlKey) || savedTitles.has(titleKey)) continue;
 
-          const scored = scorePaperDeterministic(p, extraTerms);
+          const scored = scorePaperDeterministic(p, extraTerms, tiers);
           if (scored.score <= 0) continue;
 
           const existing = dedupMap.get(titleKey);
@@ -4865,7 +5017,7 @@
         if (!silent) {
           showToast(
             finalPapers.length
-              ? `${finalPapers.length} artigos ranqueados (arXiv + INSPIRE) por prioridade!`
+              ? `${finalPapers.length} artigos ranqueados (arXiv + INSPIRE) por ${isDefault ? 'prioridade padrão' : `${tiers.length} tema(s) do seu Perfil`}!`
               : 'Nenhum artigo novo encontrado nessa janela. Tente "Últimos 7 dias".',
             finalPapers.length ? 'success' : 'info'
           );
@@ -4895,6 +5047,8 @@
         interests: val('profile-interests', prev.interests),
         courses: val('profile-courses', prev.courses),
         groups: val('profile-groups', prev.groups),
+        careerProfile: val('profile-career', prev.careerProfile),
+        groupUrl: val('profile-group-url', prev.groupUrl),
         university: val('profile-university', prev.university),
         institute: val('profile-institute', prev.institute),
         program: val('profile-program', prev.program),
@@ -4903,6 +5057,141 @@
       };
       persistAllData();
       showToast('Perfil de pesquisa salvo!', 'success');
+    }
+
+    // =========================================================================
+    // OPORTUNIDADES: processo em 6 passos guiado pelo Perfil de Pesquisa
+    // (temas, grupos, nível de carreira/CV e página de membros do grupo)
+    // =========================================================================
+    const OPP_STATUS_ORDER = { 'Aplicar agora': 0, 'Em breve': 1, 'Não se encaixa': 2 };
+
+    function normalizeOppKey(o) {
+      return `${o?.title || ''}|${o?.org || ''}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9|]+/g, ' ').trim();
+    }
+
+    function oppDeadlineIso(deadline = '') {
+      const s = String(deadline || '');
+      if (/ano passado/i.test(s)) return '';
+      const iso = s.match(/(20\d{2})-(\d{2})-(\d{2})/);
+      if (iso) return iso[0];
+      const br = s.match(/(\d{1,2})\/(\d{1,2})\/(20\d{2})/);
+      if (br) return `${br[3]}-${br[2].padStart(2, '0')}-${br[1].padStart(2, '0')}`;
+      return '';
+    }
+
+    // Passo 6 (classificação) reforçado no próprio app: prazo passado → "Não se encaixa"; até 60 dias → "Aplicar agora"
+    function classifyOpportunity(o) {
+      const out = { ...o };
+      if (!OPP_STATUS_ORDER.hasOwnProperty(out.status)) out.status = 'Em breve';
+      const iso = oppDeadlineIso(out.deadline);
+      if (iso) {
+        const days = Math.floor((Date.parse(iso + 'T23:59:59') - Date.now()) / 86400000);
+        if (days < 0) {
+          out.status = 'Não se encaixa';
+          if (!/prazo encerrado/i.test(out.reason || '')) out.reason = 'Prazo encerrado.' + (out.reason ? ' ' + out.reason : '');
+        } else if (days <= 60 && out.status === 'Em breve') {
+          out.status = 'Aplicar agora';
+        } else if (days > 60 && out.status === 'Aplicar agora') {
+          out.status = 'Em breve';
+        }
+      }
+      return out;
+    }
+
+    function sortOpportunities(list) {
+      return [...list].sort((a, b) =>
+        (OPP_STATUS_ORDER[a.status] ?? 3) - (OPP_STATUS_ORDER[b.status] ?? 3) ||
+        (oppDeadlineIso(a.deadline) || '9999').localeCompare(oppDeadlineIso(b.deadline) || '9999')
+      );
+    }
+
+    async function refreshOpportunitiesProcess(silent = false) {
+      const prof = state.researchProfile || {};
+      const interests = (prof.interests || '').trim();
+      const groups = (prof.groups || '').trim();
+      const career = (prof.careerProfile || '').trim();
+      const groupUrl = (prof.groupUrl || '').trim();
+      const institution = [prof.university, prof.institute, prof.program].filter(Boolean).join(' — ');
+      if (!interests && !groups) {
+        if (!silent) showToast('Preencha os Temas de Interesse e/ou os Grupos de Pesquisa no Perfil para buscar oportunidades.', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('dash-refresh-opps-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Buscando oportunidades...'; }
+      try {
+        const todayIso = todayIsoDate();
+        const previous = (state.dashboardData.opportunities || []).filter(o => o && o.title);
+        const prevCompact = previous.map(o => ({ title: o.title, org: o.org || '', deadline: o.deadline || '', status: o.status || '', url: o.url || '' }));
+        const themes = parseInterestThemes(interests);
+
+        const prompt = `Você busca oportunidades acadêmicas (bolsas, prêmios, auxílios de viagem, escolas, congressos com apoio a estudantes, programas de verão, estágios e vagas) para um(a) pesquisador(a) e para o grupo de pesquisa dele(a). Data de hoje: ${todayIso}.
+
+PERFIL
+- Temas de interesse, em ordem de prioridade: ${themes.length ? themes.map((t, i) => `${i + 1}. ${t}`).join('; ') : 'Não informado'}
+- Grupos de pesquisa / colaborações: ${groups || 'Não informado'}
+- Nível de carreira / CV resumido: ${career || 'Não informado (classifique a elegibilidade como "a confirmar" quando depender disso)'}
+- Instituição: ${institution || 'Não informada'}
+- Página de membros do grupo: ${groupUrl || 'Não informada'}
+
+LISTA ATUAL DE OPORTUNIDADES (para reconferir):
+${prevCompact.length ? JSON.stringify(prevCompact) : '(vazia)'}
+
+SIGA ESTE PROCESSO, NA ORDEM:
+1. Ponto de partida: ${groupUrl ? 'leia a página de membros do grupo indicada acima para saber o nível de carreira de cada pessoa (IC, mestrado, doutorado, pós-doc, docente).' : 'não há página de membros; use só o perfil acima.'} Considere a lista atual para saber o que já está listado e o que precisa ser reconferido.
+2. Reverificação: para cada item da lista atual, abra a página oficial (do evento, do programa ou o edital da agência) e confira prazo e requisitos. Se o prazo passou, o item vira "Não se encaixa" com o motivo "prazo encerrado". Devolva TODOS os itens da lista atual que você conseguiu reconferir.
+3. Busca de novidades: faça buscas curtas e separadas por fonte ou tipo, escolhidas A PARTIR DOS TEMAS E GRUPOS DO PERFIL: escolas e programas dos laboratórios e colaborações dos grupos; os principais congressos e workshops de cada tema (com apoio a estudantes); centros internacionais de formação da área; agências de fomento do país e da instituição do perfil e agências internacionais; programas de verão; iniciativas para mulheres e grupos sub-representados na área; prêmios de tese e de início de carreira da área. Depois abra as páginas promissoras para ler os detalhes.
+4. Filtro de confirmação: um item só entra se você achar prazo e requisitos numa página oficial. Se o edital do ciclo novo ainda não saiu, registre o prazo anterior como "Prazo do ano passado: DD/MM/AAAA" e use status "Em breve". Se não houver nenhuma data oficial, deixe o item de fora e cite-o em "leftOut".
+5. Elegibilidade: compare cada item com o nível de carreira/CV (nível, nacionalidade, área, participação anterior em programas) e com os níveis dos membros do grupo. Confirme fatos que mudam a resposta (ex.: acordos do país com o laboratório).
+6. Classificação: "Aplicar agora" (prazo em até 60 dias), "Em breve" (prazo depois de 60 dias ou edital previsto) ou "Não se encaixa" (diga por quê em uma frase).
+
+Retorne APENAS JSON válido, sem texto antes ou depois:
+{"opportunities":[{"title":"...","org":"...","status":"Aplicar agora | Em breve | Não se encaixa","deadline":"AAAA-MM-DD, ou Prazo do ano passado: DD/MM/AAAA, ou Fluxo contínuo","forWhom":"Você | Grupo (nível) | Você e grupo","value":"valor ou benefício","url":"LINK DIRETO da página oficial (nunca busca do Google)","reason":"uma frase: por que se encaixa ou não","detail":"requisitos principais em uma frase"}],
+ "leftOut":["item — motivo"],
+ "limitations":["fontes ou páginas que não puderam ser abertas, itens da lista atual não reconferidos"]}
+Não invente prazos, valores, requisitos nem links.`;
+
+        const aiResp = await callGeminiAPI({ prompt, useSearch: true, useUrlContext: Boolean(groupUrl), returnMeta: true });
+        const parsed = extractJsonFromText(aiResp.text);
+        const groundingLinks = aiResp.groundingLinks || [];
+
+        const fresh = (Array.isArray(parsed.opportunities) ? parsed.opportunities : [])
+          .filter(o => o && o.title)
+          .map(o => classifyOpportunity({
+            ...o,
+            url: resolveDirectOpportunityUrl(o, groundingLinks),
+            verifiedAt: todayIso,
+            notRechecked: false
+          }));
+
+        // Itens antigos que não voltaram nesta rodada ficam, com a data de verificação anterior
+        const freshKeys = new Set(fresh.map(normalizeOppKey));
+        const prevKeys = new Set(previous.map(normalizeOppKey));
+        const kept = previous
+          .filter(o => !freshKeys.has(normalizeOppKey(o)))
+          .map(o => classifyOpportunity({ ...o, notRechecked: true }));
+        fresh.forEach(o => { o.isNew = !prevKeys.has(normalizeOppKey(o)); });
+
+        state.dashboardData.opportunities = sortOpportunities([...fresh, ...kept]);
+        state.dashboardData.opportunitiesMeta = {
+          updatedAt: Date.now(),
+          leftOut: Array.isArray(parsed.leftOut) ? parsed.leftOut.map(String).slice(0, 15) : [],
+          limitations: Array.isArray(parsed.limitations) ? parsed.limitations.map(String).slice(0, 10) : [],
+          notRecheckedCount: kept.length
+        };
+        state.dashboardData.updatedAt = Date.now();
+        persistAllData();
+        renderDashboard();
+        if (!silent) {
+          const nowCount = fresh.filter(o => o.status === 'Aplicar agora').length;
+          showToast(`Oportunidades atualizadas: ${fresh.length} conferidas${nowCount ? `, ${nowCount} para aplicar agora` : ''}.`, 'success');
+        }
+      } catch (e) {
+        if (!silent) showToast('Erro ao buscar oportunidades: ' + e.message, 'error');
+        else throw e;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Atualizar bloco'; }
+      }
     }
 
     async function refreshDashboardWithAI(scope = 'all') {
@@ -4917,6 +5206,9 @@
         showToast('Preencha ao menos um campo do seu Perfil de Pesquisa acima.', 'info');
         return;
       }
+      if (scope === 'opportunities') {
+        return refreshOpportunitiesProcess(false);
+      }
       const btn = document.getElementById('refresh-all-dashboard-btn');
       if (btn) { btn.disabled = true; btn.textContent = 'Buscando no arXiv...'; }
       try {
@@ -4929,7 +5221,6 @@
         }
 
         if (btn) btn.textContent = 'Analisando com IA...';
-        const useWebSearch = (scope === 'all' || scope === 'opportunities');
 
         const randomScienceFields = ['Biologia / Evolução', 'Neurociência', 'Astronomia & Astrofísica', 'Química & Materiais', 'Matemática Pura', 'Geologia & Clima', 'História da Ciência', 'Biologia Marinha'];
         const suggestedField = randomScienceFields[Math.floor(Math.random() * randomScienceFields.length)];
@@ -4942,31 +5233,21 @@ Perfil do pesquisador:
 
 REGRAS OBRIGATÓRIAS:
 1. Para "courseTopics": analise qual é a BASE (pré-requisitos matemáticos, físicos ou conceituais) que o estudante precisa dominar ANTES/DURANTE cada disciplina listada, além do tópico-chave e de uma dica prática.
-2. Para "opportunities": pesquise bolsas de Pós-Doc, Doutorado Sanduíche e Prêmios científicos reais (ex: FAPESP, CAPES/PDSE, CNPq, Marie Skłodowska-Curie, CERN, DAAD, prêmios da área) e coloque em "url" o LINK DIRETO DA PÁGINA OFICIAL do programa/edital (NUNCA coloque link de busca do Google). Inclua prazo/ciclo em "deadline".
-3. Para "curiosity": gere uma curiosidade fascinante sobre CIÊNCIA EM GERAL (sugestão de área para variar hoje: ${suggestedField} — NÃO precisa ser da área do pesquisador!). Preencha também "curiosityTopic" com o nome da área científica dessa curiosidade.
+2. Para "curiosity": gere uma curiosidade fascinante sobre CIÊNCIA EM GERAL (sugestão de área para variar hoje: ${suggestedField} — NÃO precisa ser da área do pesquisador!). Preencha também "curiosityTopic" com o nome da área científica dessa curiosidade.
 
 Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exato:
 {
   "areaTopics": [{"title":"...","detail":"..."}],
   "courseTopics": [{"course":"...","base":"Pré-requisitos essenciais para revisar antes...","topic":"Tópico central da disciplina","tip":"Como estudar de forma eficiente"}],
-  "opportunities": [{"title":"...","org":"...","deadline":"Prazo / Fluxo contínuo","url":"https://fapesp.br/oportunidades/","detail":"..."}],
   "curiosityTopic": "${suggestedField}",
   "curiosity": "Texto curto e instigante sobre uma curiosidade da ciência em geral."
 }`;
 
-        const aiResp = await callGeminiAPI({ prompt, jsonMode: !useWebSearch, useSearch: useWebSearch, returnMeta: true });
-        const raw = aiResp.text;
-        const groundingLinks = aiResp.groundingLinks || [];
+        const raw = await callGeminiAPI({ prompt, jsonMode: true });
         const parsed = extractJsonFromText(raw);
 
         if (scope === 'all' || scope === 'areaTopics') state.dashboardData.areaTopics = parsed.areaTopics || [];
         if (scope === 'all' || scope === 'courseTopics') state.dashboardData.courseTopics = parsed.courseTopics || [];
-        if (scope === 'all' || scope === 'opportunities') {
-          state.dashboardData.opportunities = (parsed.opportunities || []).map(o => ({
-            ...o,
-            url: resolveDirectOpportunityUrl(o, groundingLinks)
-          }));
-        }
         if (scope === 'all' || scope === 'curiosity') {
           state.dashboardData.curiosity = parsed.curiosity || '';
           state.dashboardData.curiosityTopic = parsed.curiosityTopic || 'Ciência em Geral';
@@ -4974,6 +5255,14 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
         state.dashboardData.updatedAt = Date.now();
         persistAllData();
         renderDashboard();
+
+        // Bloco 4: oportunidades pelo processo de 6 passos (usa temas, grupos, CV e página de membros)
+        if (scope === 'all') {
+          if (btn) btn.textContent = 'Buscando oportunidades...';
+          try { await refreshOpportunitiesProcess(true); } catch (oppErr) {
+            showToast('Painel atualizado, mas a busca de oportunidades falhou: ' + oppErr.message, 'error');
+          }
+        }
         showToast('Painel de Pesquisa atualizado!', 'success');
       } catch (e) {
         showToast('Erro ao atualizar painel: ' + e.message, 'error');
@@ -5054,7 +5343,7 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
       document.getElementById('profile-interests').value = state.researchProfile.interests || '';
       document.getElementById('profile-courses').value = state.researchProfile.courses || '';
       document.getElementById('profile-groups').value = state.researchProfile.groups || '';
-      [['profile-university', 'university'], ['profile-institute', 'institute'], ['profile-program', 'program'], ['profile-period', 'period'], ['profile-institute-url', 'instituteUrl']].forEach(([elId, key]) => {
+      [['profile-career', 'careerProfile'], ['profile-group-url', 'groupUrl'], ['profile-university', 'university'], ['profile-institute', 'institute'], ['profile-program', 'program'], ['profile-period', 'period'], ['profile-institute-url', 'instituteUrl']].forEach(([elId, key]) => {
         const el = document.getElementById(elId);
         if (el) el.value = state.researchProfile[key] || '';
       });
@@ -5134,24 +5423,51 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
           </div>`).join('')
         : emptyMsg;
 
-      document.getElementById('dash-block-opportunities').innerHTML = d.opportunities?.length
-        ? d.opportunities.map((o, idx) => {
+      const oppStatusClass = {
+        'Aplicar agora': 'bg-emerald-600 text-white',
+        'Em breve': 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300',
+        'Não se encaixa': 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+      };
+      const fmtIsoBr = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : (iso || ''));
+      const oppMeta = d.opportunitiesMeta || {};
+      const oppList = d.opportunities || [];
+      const oppNotes = [
+        ...(oppMeta.leftOut || []).map(x => `Fora por falta de data oficial: ${x}`),
+        ...(oppMeta.limitations || [])
+      ];
+      document.getElementById('dash-block-opportunities').innerHTML = oppList.length
+        ? oppList.map((o, idx) => {
           const oppHref = resolveDirectOpportunityUrl(o);
+          const deadlineTxt = /^\d{4}-\d{2}-\d{2}$/.test(o.deadline || '') ? fmtIsoBr(o.deadline) : (o.deadline || '');
           return `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 space-y-1">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 space-y-1 ${o.status === 'Não se encaixa' ? 'opacity-70' : ''}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold shrink-0">#${idx + 1}</a>
                 <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400 hover:underline leading-snug">${escapeHtml(o.title || '')} &nearr;</a>
               </div>
-              ${o.deadline ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-semibold shrink-0">${escapeHtml(o.deadline)}</span>` : ''}
+              ${deadlineTxt ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 text-[10px] font-semibold shrink-0">${escapeHtml(deadlineTxt)}</span>` : ''}
             </div>
-            <div class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">${escapeHtml(o.org || '')}</div>
-            <p class="text-slate-600 dark:text-slate-300">${escapeHtml(o.detail || '')}</p>
-            <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline pt-0.5">Acessar Página Oficial &nearr;</a>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${o.status ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${oppStatusClass[o.status] || oppStatusClass['Em breve']}">${escapeHtml(o.status)}</span>` : ''}
+              ${o.isNew ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">NOVO</span>' : ''}
+              ${o.forWhom ? `<span class="px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 text-[10px] font-semibold">${escapeHtml(o.forWhom)}</span>` : ''}
+              <span class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">${escapeHtml(o.org || '')}</span>
+            </div>
+            ${o.value ? `<div class="text-[11px] text-slate-500 dark:text-slate-400"><strong>Valor / benefício:</strong> ${escapeHtml(o.value)}</div>` : ''}
+            ${o.reason ? `<p class="text-slate-700 dark:text-slate-200">${escapeHtml(o.reason)}</p>` : ''}
+            ${o.detail ? `<p class="text-slate-600 dark:text-slate-300">${escapeHtml(o.detail)}</p>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <a href="${escapeHtml(oppHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 hover:underline">Acessar Página Oficial &nearr;</a>
+              ${o.verifiedAt ? `<span class="text-[10px] text-slate-400">${o.notRechecked ? 'Não reconferido nesta rodada • ' : ''}Verificado em ${escapeHtml(fmtIsoBr(o.verifiedAt))}</span>` : ''}
+            </div>
           </div>`;
-        }).join('')
-        : emptyMsg;
+        }).join('') + (oppNotes.length ? `
+          <details class="text-[11px] text-slate-500 dark:text-slate-400">
+            <summary class="cursor-pointer font-semibold">Limitações desta rodada (${oppNotes.length})</summary>
+            <ul class="list-disc pl-5 mt-1 space-y-0.5">${oppNotes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
+          </details>` : '')
+        : '<p class="text-slate-400 italic">Preencha Temas, Grupos e Nível de carreira no Perfil e clique em "Atualizar bloco".</p>';
 
       document.getElementById('dash-block-curiosity').innerHTML = d.curiosity
         ? `${d.curiosityTopic ? `<span class="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-violet-200/80 dark:bg-violet-900/70 text-violet-900 dark:text-violet-200 text-[10px] font-bold">${escapeHtml(d.curiosityTopic)}</span>` : ''}<p>${escapeHtml(d.curiosity)}</p>`
