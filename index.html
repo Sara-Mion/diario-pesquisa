@@ -2515,6 +2515,8 @@
       if (auto) state.settings.autoSaveDrive = auto.checked;
       persistSettings();
       showToast('Configurações do Google Drive salvas!', 'success');
+    }
+
     const DRIVE_TOKEN_STORAGE_KEY = 'diario_pesquisa_drive_token_v1';
     const DRIVE_USER_EMAIL_KEY = 'diario_pesquisa_drive_email_v1';
 
@@ -2670,8 +2672,6 @@
         }
       });
       state.driveTokenClient.requestAccessToken({ prompt: syncMeta.everConnected ? '' : 'consent', hint: savedEmail || undefined });
-    }
-      state.driveTokenClient.requestAccessToken({ prompt: syncMeta.everConnected ? '' : 'consent' });
     }
 
     async function disconnectGoogleDrive() {
