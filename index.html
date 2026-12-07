@@ -405,6 +405,12 @@
 
     <!-- ==================== ABA 2: ARTIGOS & FICHAMENTOS ==================== -->
     <section id="view-articles" class="hidden space-y-4">
+      <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/70 w-fit">
+        <button onclick="setArticlesSubtab('library')" id="art-subtab-library" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold">Fichamentos</button>
+        <button onclick="setArticlesSubtab('quiz')" id="art-subtab-quiz" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold">Quiz <span id="quiz-due-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none">0</span></button>
+      </div>
+      <div id="articles-quiz-panel" class="hidden space-y-4"></div>
+      <div id="articles-library-panel" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
           <button onclick="setArticleStatusFilter('all')" id="art-filter-all" class="px-3.5 py-1.5 rounded-full text-xs font-semibold">Todos</button>
@@ -420,6 +426,7 @@
         <button onclick="openArticleModal()" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Adicionar Artigo</button>
       </div>
       <div id="articles-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
     </section>
 
     <!-- ==================== ABA HOJE & PRIORIDADES ==================== -->
@@ -734,12 +741,23 @@
           <div id="dash-block-opportunities" class="space-y-2.5 text-xs"></div>
         </div>
 
+        <div class="space-y-4">
         <div class="rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-950/40 dark:to-indigo-950/40 border border-violet-200 dark:border-violet-800/60 p-5 shadow-xs space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>5. Curiosidade do dia</h3>
             <button onclick="refreshDashboardWithAI('curiosity')" class="text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline">Nova</button>
           </div>
           <div id="dash-block-curiosity" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
+        </div>
+
+        <!-- 6. Word of the Day (C1/C2) -->
+        <div class="rounded-2xl bg-gradient-to-br from-teal-50 to-sky-50 dark:from-teal-950/40 dark:to-sky-950/40 border border-teal-200 dark:border-teal-800/60 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-500"></span>6. Word of the Day <span class="text-[10px] font-semibold text-teal-700 dark:text-teal-300">(C1/C2)</span></h3>
+            <button id="wotd-new-btn" onclick="refreshWordOfDay(true)" class="text-xs font-semibold text-teal-700 dark:text-teal-300 hover:underline">Nova</button>
+          </div>
+          <div id="dash-block-word" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></div>
+        </div>
         </div>
       </div>
 
@@ -1673,6 +1691,10 @@
       diaryTypeFilter: 'all',
       diaryChronological: false,
       articleStatusFilter: 'all',
+      articlesSubtab: 'library',
+      quizSession: null,
+      quizBusy: false,
+      wordLoading: false,
       searchQuery: '',
       selectedTags: [],
       latexFormat: 'bib',
@@ -4619,6 +4641,7 @@
           quotes: formatQuotesListToString(quotesList),
           reflections: document.getElementById('fich-reflections-input').value.trim()
         },
+        quizCards: Array.isArray(existing?.quizCards) ? existing.quizCards : [],
         createdAt: existing?.createdAt || Date.now()
       };
       if (existing) state.articles[state.articles.findIndex(x => x.id === id)] = art;
@@ -4652,6 +4675,8 @@
     }
 
     function renderArticles() {
+      applyArticlesSubtabUI();
+      if (state.articlesSubtab === 'quiz') renderQuizPanel();
       const list = document.getElementById('articles-list');
       const empty = document.getElementById('articles-empty');
       if (!list || !empty) return;
@@ -4729,6 +4754,583 @@
           </article>`;
       }).join('');
     }
+
+    // =========================================================================
+    // 10b. QUIZ DOS FICHAMENTOS (REPETIÇÃO ESPAÇADA)
+    // =========================================================================
+    const QUIZ_GRADES = [
+      { key: 'again', label: 'Errei', cls: 'bg-rose-600 hover:bg-rose-700' },
+      { key: 'hard', label: 'Difícil', cls: 'bg-amber-500 hover:bg-amber-600' },
+      { key: 'good', label: 'Bom', cls: 'bg-emerald-600 hover:bg-emerald-700' },
+      { key: 'easy', label: 'Fácil', cls: 'bg-sky-600 hover:bg-sky-700' }
+    ];
+
+    function setArticlesSubtab(tab) {
+      state.articlesSubtab = tab === 'quiz' ? 'quiz' : 'library';
+      renderArticles();
+    }
+
+    function applyArticlesSubtabUI() {
+      const isQuiz = state.articlesSubtab === 'quiz';
+      const lib = document.getElementById('articles-library-panel');
+      const quiz = document.getElementById('articles-quiz-panel');
+      if (lib) lib.classList.toggle('hidden', isQuiz);
+      if (quiz) quiz.classList.toggle('hidden', !isQuiz);
+      const on = 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs';
+      const off = 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      const bLib = document.getElementById('art-subtab-library');
+      const bQuiz = document.getElementById('art-subtab-quiz');
+      if (bLib) bLib.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold ' + (isQuiz ? off : on);
+      if (bQuiz) bQuiz.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold ' + (isQuiz ? on : off);
+      updateQuizDueBadge();
+    }
+
+    function articleHasFichamento(a) {
+      const f = a?.fichamento || {};
+      return Boolean(f.objective || f.methodology || f.results || f.reflections || normalizeQuotesList(f).length);
+    }
+
+    function getQuizArticles() {
+      return state.articles.filter(a => state.selectedProjectId === 'all' || a.projectId === state.selectedProjectId);
+    }
+
+    function isQuizCardDue(card, today = todayIsoDate()) {
+      return !card.due || card.due <= today;
+    }
+
+    function getDueQuizCards(articleId = null) {
+      const today = todayIsoDate();
+      const out = [];
+      getQuizArticles().forEach(a => {
+        if (articleId && a.id !== articleId) return;
+        (a.quizCards || []).forEach(c => { if (isQuizCardDue(c, today)) out.push({ articleId: a.id, cardId: c.id }); });
+      });
+      return out;
+    }
+
+    function updateQuizDueBadge() {
+      const badge = document.getElementById('quiz-due-badge');
+      if (!badge) return;
+      const n = getDueQuizCards().length;
+      badge.textContent = String(n);
+      badge.classList.toggle('hidden', n === 0);
+    }
+
+    // SM-2 simplificado: calcula o próximo intervalo (em dias) para cada resposta
+    function computeQuizSchedule(card, grade) {
+      const reps = card.reps || 0;
+      const prev = card.interval || 0;
+      let ease = card.ease || 2.5;
+      let interval;
+      if (grade === 'again') {
+        interval = 0;
+        ease = Math.max(1.3, ease - 0.2);
+      } else if (grade === 'hard') {
+        interval = reps === 0 ? 1 : Math.max(prev + 1, Math.round(prev * 1.2));
+        ease = Math.max(1.3, ease - 0.15);
+      } else if (grade === 'good') {
+        interval = reps === 0 ? 1 : reps === 1 ? 3 : Math.max(prev + 1, Math.round(prev * ease));
+      } else {
+        interval = reps === 0 ? 4 : Math.max(prev + 2, Math.round(prev * ease * 1.3));
+        ease = ease + 0.15;
+      }
+      return { interval: Math.min(interval, 365), ease };
+    }
+
+    function formatQuizInterval(days) {
+      if (!days) return 'hoje';
+      if (days < 30) return `${days}d`;
+      if (days < 365) return `${Math.round(days / 30)}m`;
+      return '1a';
+    }
+
+    function findQuizCard(articleId, cardId) {
+      const art = state.articles.find(a => a.id === articleId);
+      const card = art?.quizCards?.find(c => c.id === cardId);
+      return { art, card };
+    }
+
+    function newQuizCard(raw, idx) {
+      return {
+        id: 'qz_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+        type: raw.type,
+        question: raw.question,
+        answer: raw.answer || '',
+        options: raw.options || [],
+        correctIndex: Number.isInteger(raw.correctIndex) ? raw.correctIndex : -1,
+        explanation: raw.explanation || '',
+        ease: 2.5, interval: 0, reps: 0, lapses: 0,
+        due: todayIsoDate(), lastReviewed: null, createdAt: Date.now()
+      };
+    }
+
+    // Perguntas básicas sem IA, montadas a partir dos campos do fichamento
+    function buildLocalQuizCards(a) {
+      const f = a.fichamento || {};
+      const t = a.title || 'este artigo';
+      const raws = [];
+      if (f.objective) raws.push({ type: 'open', question: `Qual é o objetivo principal de "${t}"?`, answer: f.objective });
+      if (f.methodology) raws.push({ type: 'open', question: `Que metodologia / abordagem "${t}" utiliza?`, answer: f.methodology });
+      if (f.results) raws.push({ type: 'open', question: `Quais são os principais resultados de "${t}"?`, answer: f.results });
+      normalizeQuotesList(f).slice(0, 3).forEach(q => {
+        raws.push({ type: 'open', question: `Explique com suas palavras o trecho de "${t}"${q.page ? ` (${q.page})` : ''}: "${q.text}"`, answer: `Releia o contexto da citação no artigo e compare com a sua explicação. Trecho: "${q.text}"` });
+      });
+      if (f.reflections) raws.push({ type: 'open', question: `Que reflexões / conexões você anotou sobre "${t}"?`, answer: f.reflections });
+      return raws.map(newQuizCard);
+    }
+
+    function normalizeAiQuizCards(parsed) {
+      let arr = parsed;
+      if (!Array.isArray(arr) && arr && typeof arr === 'object') {
+        arr = arr.questions || arr.perguntas || arr.cards || arr.quiz || Object.values(arr).find(Array.isArray) || [];
+      }
+      if (!Array.isArray(arr)) return [];
+      const pick = (o, keys) => { for (const k of keys) if (o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; return undefined; };
+      return arr.map(o => {
+        if (!o || typeof o !== 'object') return null;
+        const question = String(pick(o, ['question', 'pergunta', 'q']) || '').trim();
+        if (!question) return null;
+        let options = pick(o, ['options', 'alternativas', 'choices']);
+        options = Array.isArray(options) ? options.map(x => String(typeof x === 'object' ? (x.text || x.texto || Object.values(x)[0] || '') : x).trim()).filter(Boolean) : [];
+        let correct = pick(o, ['correctIndex', 'correct', 'correta', 'answerIndex', 'resposta_correta']);
+        let correctIndex = -1;
+        if (typeof correct === 'number') correctIndex = correct;
+        else if (typeof correct === 'string') {
+          const t = correct.trim();
+          if (/^\d+$/.test(t)) correctIndex = Number(t);
+          else if (/^[A-Da-d]$/.test(t)) correctIndex = t.toUpperCase().charCodeAt(0) - 65;
+          else correctIndex = options.findIndex(opt => opt.toLowerCase() === t.toLowerCase());
+        }
+        const isMc = options.length >= 2 && correctIndex >= 0 && correctIndex < options.length;
+        const answer = String(pick(o, ['answer', 'resposta', 'a']) || (isMc ? options[correctIndex] : '')).trim();
+        const explanation = String(pick(o, ['explanation', 'explicacao', 'explicação', 'justificativa']) || '').trim();
+        if (!isMc && !answer) return null;
+        return { type: isMc ? 'mc' : 'open', question, options: isMc ? options : [], correctIndex: isMc ? correctIndex : -1, answer, explanation };
+      }).filter(Boolean);
+    }
+
+    async function generateQuizForArticle(articleId, { silent = false, skipConfirm = false } = {}) {
+      const art = state.articles.find(a => a.id === articleId);
+      if (!art) return false;
+      if (!articleHasFichamento(art)) { if (!silent) showToast('Este artigo ainda não tem fichamento.', 'info'); return false; }
+      if ((art.quizCards || []).length && !skipConfirm) {
+        const ok = await askConfirm('Gerar novas perguntas', 'As perguntas atuais deste artigo (e o histórico de revisão delas) serão substituídas. Continuar?');
+        if (!ok) return false;
+      }
+      const f = art.fichamento || {};
+      let cards = [];
+      if (state.settings.apiKey) {
+        state.quizBusy = articleId;
+        renderQuizPanel();
+        try {
+          const quotes = normalizeQuotesList(f).map(q => `- "${q.text}"${q.page ? ` (${q.page})` : ''}`).join('\n');
+          const raw = await callGeminiAPI({
+            prompt: `Você é um professor ajudando uma pesquisadora de pós-graduação a FIXAR o conteúdo de um artigo científico com repetição espaçada.
+Com base no fichamento abaixo, crie de 6 a 8 perguntas em português que testem COMPREENSÃO (por quê, como, o que significa, o que muda se...), resultados principais, metodologia e conceitos-chave — evite perguntas triviais ou de pura memorização de nomes.
+Misture: cerca de metade de múltipla escolha (4 alternativas plausíveis, só 1 correta) e o restante abertas (resposta curta e precisa, 1-3 frases).
+Retorne APENAS um JSON válido no formato:
+{"questions":[{"type":"mc","question":"...","options":["...","...","...","..."],"correctIndex":0,"explanation":"por que a correta está certa"},{"type":"open","question":"...","answer":"...","explanation":""}]}
+IMPORTANTE: dentro dos textos, não use aspas duplas (use aspas simples) e escreva fórmulas sem barra invertida.
+
+Artigo: ${art.title || ''} (${[art.authors, art.year].filter(Boolean).join(', ')})
+Objetivo: ${f.objective || '-'}
+Metodologia: ${f.methodology || '-'}
+Resultados: ${f.results || '-'}
+Citações:
+${quotes || '-'}
+Reflexões: ${f.reflections || '-'}`,
+            jsonMode: true
+          });
+          cards = normalizeAiQuizCards(extractJsonFromText(raw)).map(newQuizCard);
+          if (!cards.length) throw new Error('a IA não retornou perguntas legíveis');
+        } catch (err) {
+          cards = buildLocalQuizCards(art);
+          if (!silent) showToast(`IA indisponível (${err.message}). Criei perguntas básicas a partir do fichamento.`, 'info');
+        } finally {
+          state.quizBusy = false;
+        }
+      } else {
+        cards = buildLocalQuizCards(art);
+        if (!silent) showToast('Sem chave de IA: criei perguntas básicas a partir do fichamento. Configure o Gemini para perguntas mais elaboradas.', 'info');
+      }
+      art.quizCards = cards;
+      persistAllData();
+      renderQuizPanel();
+      updateQuizDueBadge();
+      if (!silent) showToast(`${cards.length} perguntas criadas para "${art.title || 'artigo'}".`, 'success');
+      return true;
+    }
+
+    async function generateQuizForAllMissing() {
+      const targets = getQuizArticles().filter(a => articleHasFichamento(a) && !(a.quizCards || []).length);
+      if (!targets.length) { showToast('Todos os artigos fichados já têm perguntas.', 'info'); return; }
+      let done = 0;
+      for (const a of targets) {
+        showToast(`Gerando perguntas (${done + 1}/${targets.length}): ${a.title || 'artigo'}...`, 'info');
+        const ok = await generateQuizForArticle(a.id, { silent: true, skipConfirm: true });
+        if (ok) done++;
+      }
+      showToast(`Perguntas criadas para ${done} artigo(s)!`, 'success');
+    }
+
+    async function deleteQuizForArticle(articleId) {
+      const art = state.articles.find(a => a.id === articleId);
+      if (!art) return;
+      const ok = await askConfirm('Apagar perguntas', 'Apagar as perguntas e o histórico de revisão deste artigo?');
+      if (!ok) return;
+      art.quizCards = [];
+      persistAllData();
+      renderQuizPanel();
+      updateQuizDueBadge();
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+
+    function startQuizSession(articleId = null, includeAll = false) {
+      let queue;
+      if (includeAll && articleId) {
+        const art = state.articles.find(a => a.id === articleId);
+        queue = (art?.quizCards || []).map(c => ({ articleId, cardId: c.id }));
+      } else {
+        queue = getDueQuizCards(articleId);
+      }
+      if (!queue.length) { showToast('Nada para revisar agora. 🎉', 'info'); return; }
+      state.quizSession = {
+        queue: shuffleArray(queue).slice(0, 30),
+        pos: 0, revealed: false, picked: null, typed: '',
+        results: { again: 0, hard: 0, good: 0, easy: 0 },
+        practice: includeAll
+      };
+      renderQuizPanel();
+    }
+
+    function endQuizSession() {
+      state.quizSession = null;
+      renderQuizPanel();
+      updateQuizDueBadge();
+    }
+
+    function quizPickOption(idx) {
+      const s = state.quizSession;
+      if (!s || s.revealed) return;
+      s.picked = idx;
+      s.revealed = true;
+      renderQuizPanel();
+    }
+
+    function quizReveal() {
+      const s = state.quizSession;
+      if (!s) return;
+      const ta = document.getElementById('quiz-typed-answer');
+      s.typed = ta ? ta.value : '';
+      s.revealed = true;
+      renderQuizPanel();
+    }
+
+    function quizGrade(grade) {
+      const s = state.quizSession;
+      if (!s) return;
+      const item = s.queue[s.pos];
+      const { card } = findQuizCard(item.articleId, item.cardId);
+      if (card) {
+        const { interval, ease } = computeQuizSchedule(card, grade);
+        card.ease = ease;
+        card.interval = interval;
+        if (grade === 'again') { card.reps = 0; card.lapses = (card.lapses || 0) + 1; }
+        else card.reps = (card.reps || 0) + 1;
+        card.due = addDaysToIsoDate(todayIsoDate(), interval);
+        card.lastReviewed = Date.now();
+        persistAllData(true, false);
+      }
+      s.results[grade] = (s.results[grade] || 0) + 1;
+      // Errou: o cartão volta para o fim da fila desta sessão (uma vez)
+      if (grade === 'again' && !item.requeued) s.queue.push({ ...item, requeued: true });
+      s.pos++;
+      s.revealed = false; s.picked = null; s.typed = '';
+      renderQuizPanel();
+      updateQuizDueBadge();
+    }
+
+    function renderQuizSession(box) {
+      const s = state.quizSession;
+      if (s.pos >= s.queue.length) {
+        const r = s.results;
+        const total = r.again + r.hard + r.good + r.easy;
+        const ok = r.good + r.easy;
+        box.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs text-center space-y-3">
+            <div class="text-3xl">🎉</div>
+            <h3 class="text-base font-bold">Sessão concluída!</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${total} respostas • ${total ? Math.round(ok / total * 100) : 0}% em "Bom" ou "Fácil"</p>
+            <div class="flex flex-wrap justify-center gap-2 text-[11px] font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">Errei: ${r.again}</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Difícil: ${r.hard}</span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Bom: ${r.good}</span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">Fácil: ${r.easy}</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Cada pergunta volta no dia certo: as que você errou voltam logo; as fáceis, só daqui a alguns dias ou semanas.</p>
+            <button onclick="endQuizSession()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Voltar ao Quiz</button>
+          </div>`;
+        return;
+      }
+      const item = s.queue[s.pos];
+      const { art, card } = findQuizCard(item.articleId, item.cardId);
+      if (!card) { s.pos++; renderQuizSession(box); return; }
+      const pct = Math.round(s.pos / s.queue.length * 100);
+      const isMc = card.type === 'mc' && card.options.length;
+      const optsHtml = isMc ? `
+        <div class="grid grid-cols-1 gap-2">
+          ${card.options.map((opt, i) => {
+            let cls = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+            if (s.revealed) {
+              if (i === card.correctIndex) cls = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-800 dark:text-emerald-200';
+              else if (i === s.picked) cls = 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 text-rose-700 dark:text-rose-300';
+              else cls = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 opacity-60';
+            }
+            return `<button ${s.revealed ? 'disabled' : ''} onclick="quizPickOption(${i})" class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm ${cls}"><strong class="mr-1.5">${String.fromCharCode(65 + i)})</strong>${escapeHtml(opt)}</button>`;
+          }).join('')}
+        </div>` : '';
+      const openHtml = !isMc ? (s.revealed ? `
+          ${s.typed ? `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs"><strong class="text-slate-500">Sua resposta:</strong><p class="mt-1 whitespace-pre-line">${escapeHtml(s.typed)}</p></div>` : ''}
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm"><strong class="text-emerald-700 dark:text-emerald-300">Resposta esperada:</strong><p class="mt-1 whitespace-pre-line text-slate-700 dark:text-slate-200">${escapeHtml(card.answer)}</p></div>`
+        : `
+          <textarea id="quiz-typed-answer" rows="3" placeholder="Tente responder com suas palavras antes de ver a resposta (opcional)..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></textarea>
+          <button onclick="quizReveal()" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Mostrar resposta</button>`) : '';
+      const mcFeedback = isMc && s.revealed ? `
+          <div class="p-3 rounded-xl text-xs ${s.picked === card.correctIndex ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'}">
+            <strong>${s.picked === card.correctIndex ? 'Correto!' : `Resposta certa: ${String.fromCharCode(65 + card.correctIndex)}`}</strong>${card.explanation ? `<p class="mt-1 text-slate-700 dark:text-slate-200">${escapeHtml(card.explanation)}</p>` : ''}
+          </div>` : (!isMc && s.revealed && card.explanation ? `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(card.explanation)}</p>` : '');
+      const gradesHtml = s.revealed ? `
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Como foi lembrar disso? (define quando a pergunta volta)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${QUIZ_GRADES.map(g => `<button onclick="quizGrade('${g.key}')" class="px-3 py-2 rounded-xl text-white text-xs font-semibold ${g.cls}">${g.label}<span class="block text-[10px] font-normal opacity-90">${formatQuizInterval(computeQuizSchedule(card, g.key).interval)}</span></button>`).join('')}
+            </div>
+          </div>` : '';
+      box.innerHTML = `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-500">${s.practice ? 'Treino livre • ' : ''}Pergunta ${s.pos + 1} de ${s.queue.length}</span>
+            <button onclick="endQuizSession()" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600">Encerrar sessão</button>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-indigo-600 transition-all" style="width:${pct}%"></div></div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold max-w-full truncate">${escapeHtml(art?.title || 'Artigo')}</span>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(card.question)}</h3>
+          ${optsHtml}
+          ${openHtml}
+          ${mcFeedback}
+          ${gradesHtml}
+        </div>`;
+    }
+
+    function renderQuizPanel() {
+      const box = document.getElementById('articles-quiz-panel');
+      if (!box || state.articlesSubtab !== 'quiz') return;
+      if (state.quizSession) { renderQuizSession(box); return; }
+
+      const today = todayIsoDate();
+      const arts = getQuizArticles();
+      const fichados = arts.filter(articleHasFichamento);
+      const semFich = arts.length - fichados.length;
+      const allCards = fichados.flatMap(a => a.quizCards || []);
+      const dueTotal = allCards.filter(c => isQuizCardDue(c, today)).length;
+      const upcoming = allCards.map(c => c.due).filter(d => d && d > today).sort()[0];
+      const missing = fichados.filter(a => !(a.quizCards || []).length).length;
+
+      const rows = fichados.map(a => {
+        const cards = a.quizCards || [];
+        const due = cards.filter(c => isQuizCardDue(c, today)).length;
+        const next = cards.map(c => c.due).filter(d => d && d > today).sort()[0];
+        const busy = state.quizBusy === a.id;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(a.title || 'Sem título')}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                ${busy ? 'Gerando perguntas com IA...' : cards.length
+                  ? `${cards.length} perguntas • <span class="${due ? 'text-rose-600 dark:text-rose-400 font-semibold' : ''}">${due} para hoje</span>${next ? ` • próxima: ${formatIsoToBr(next)}` : ''}`
+                  : 'Ainda sem perguntas'}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              ${cards.length && due ? `<button onclick="startQuizSession('${a.id}')" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">Revisar (${due})</button>` : ''}
+              ${cards.length ? `<button onclick="startQuizSession('${a.id}', true)" title="Treinar todas as perguntas deste artigo, mesmo as que não vencem hoje" class="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">Treinar tudo</button>` : ''}
+              <button ${busy ? 'disabled' : ''} onclick="generateQuizForArticle('${a.id}')" class="px-3 py-1 rounded-full ${cards.length ? 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-[11px] font-semibold">${cards.length ? 'Gerar novas' : 'Gerar perguntas'}</button>
+              ${cards.length ? `<button onclick="deleteQuizForArticle('${a.id}')" title="Apagar perguntas" class="p-1 text-slate-400 hover:text-rose-600">🗑</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold">Quiz dos Fichamentos</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Perguntas sobre os artigos fichados com repetição espaçada: o que você erra volta logo, o que você domina volta cada vez mais espaçado.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${missing ? `<button onclick="generateQuizForAllMissing()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Gerar para ${missing} artigo(s) sem perguntas</button>` : ''}
+              <button ${dueTotal ? '' : 'disabled'} onclick="startQuizSession()" class="px-4 py-1.5 rounded-full ${dueTotal ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'} text-xs font-semibold">Começar revisão (${dueTotal})</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40"><div class="text-lg font-bold text-rose-600 dark:text-rose-400">${dueTotal}</div><div class="text-[10px] font-semibold text-slate-500">para revisar hoje</div></div>
+            <div class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40"><div class="text-lg font-bold text-indigo-600 dark:text-indigo-400">${allCards.length}</div><div class="text-[10px] font-semibold text-slate-500">perguntas</div></div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${fichados.length - missing}</div><div class="text-[10px] font-semibold text-slate-500">artigos com quiz</div></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="text-sm font-bold text-slate-700 dark:text-slate-200 pt-1">${upcoming ? formatIsoToBr(upcoming) : '—'}</div><div class="text-[10px] font-semibold text-slate-500">próxima revisão</div></div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${rows || '<p class="text-xs text-slate-400 italic text-center py-6">Nenhum artigo fichado ainda. Preencha o fichamento de um artigo na aba "Fichamentos" para gerar perguntas.</p>'}
+          ${semFich ? `<p class="text-[11px] text-slate-400 text-center">${semFich} artigo(s) sem fichamento não aparecem aqui.</p>` : ''}
+        </div>`;
+    }
+
+    // =========================================================================
+    // 11a. WORD OF THE DAY (C1/C2)
+    // =========================================================================
+    const FALLBACK_C1C2_WORDS = [
+      { word: 'ubiquitous', partOfSpeech: 'adjective', level: 'C1', definition: 'Present or found everywhere at the same time.', translation: 'onipresente', examples: ['Machine-learning methods have become ubiquitous in data analysis.'], synonyms: ['pervasive', 'omnipresent', 'widespread'] },
+      { word: 'corroborate', partOfSpeech: 'verb', level: 'C1', definition: 'To confirm or give support to a statement, theory or finding.', translation: 'corroborar, confirmar', examples: ['Independent measurements corroborate the earlier result.'], synonyms: ['confirm', 'substantiate', 'validate'] },
+      { word: 'salient', partOfSpeech: 'adjective', level: 'C1', definition: 'Most noticeable or important.', translation: 'saliente, mais relevante', examples: ['The salient features of the spectrum are summarised in Table 2.'], synonyms: ['prominent', 'notable', 'striking'] },
+      { word: 'elucidate', partOfSpeech: 'verb', level: 'C2', definition: 'To make something clear by explaining it in detail.', translation: 'elucidar, esclarecer', examples: ['Further simulations are needed to elucidate the underlying mechanism.'], synonyms: ['clarify', 'explain', 'illuminate'] },
+      { word: 'caveat', partOfSpeech: 'noun', level: 'C1', definition: 'A warning or condition that limits how something should be understood.', translation: 'ressalva', examples: ['One caveat is that the sample size remains small.'], synonyms: ['proviso', 'qualification', 'reservation'] },
+      { word: 'tenuous', partOfSpeech: 'adjective', level: 'C2', definition: 'Very weak or slight; not well supported.', translation: 'tênue, frágil', examples: ['The link between the two effects is tenuous at best.'], synonyms: ['flimsy', 'weak', 'shaky'] },
+      { word: 'commensurate', partOfSpeech: 'adjective', level: 'C2', definition: 'Corresponding in size, amount or degree; proportionate.', translation: 'proporcional, compatível', examples: ['The improvement in precision is commensurate with the larger dataset.'], synonyms: ['proportionate', 'corresponding', 'consistent'] },
+      { word: 'discrepancy', partOfSpeech: 'noun', level: 'C1', definition: 'A difference between things that should be the same.', translation: 'discrepância', examples: ['We attribute the discrepancy to detector inefficiencies.'], synonyms: ['inconsistency', 'mismatch', 'divergence'] },
+      { word: 'nuance', partOfSpeech: 'noun', level: 'C1', definition: 'A subtle difference in meaning, expression or sound.', translation: 'nuance, sutileza', examples: ['The review captures the nuances of the ongoing debate.'], synonyms: ['subtlety', 'shade', 'refinement'] },
+      { word: 'paradigm', partOfSpeech: 'noun', level: 'C1', definition: 'A typical model or framework of ideas accepted in a field.', translation: 'paradigma', examples: ['The discovery forced a shift in the prevailing paradigm.'], synonyms: ['framework', 'model', 'pattern'] },
+      { word: 'pertinent', partOfSpeech: 'adjective', level: 'C1', definition: 'Directly relevant to the matter being considered.', translation: 'pertinente', examples: ['Only the pertinent systematic uncertainties are listed here.'], synonyms: ['relevant', 'applicable', 'germane'] },
+      { word: 'scrutinise', partOfSpeech: 'verb', level: 'C1', definition: 'To examine something very carefully and in detail.', translation: 'examinar minuciosamente', examples: ['Reviewers will scrutinise every assumption in the model.'], synonyms: ['examine', 'inspect', 'analyse'] },
+      { word: 'cogent', partOfSpeech: 'adjective', level: 'C2', definition: 'Clear, logical and convincing.', translation: 'convincente, contundente', examples: ['The authors present a cogent argument for the new interpretation.'], synonyms: ['compelling', 'persuasive', 'sound'] },
+      { word: 'obfuscate', partOfSpeech: 'verb', level: 'C2', definition: 'To make something unclear or harder to understand, often deliberately.', translation: 'ofuscar, tornar obscuro', examples: ['Excessive jargon can obfuscate an otherwise simple idea.'], synonyms: ['obscure', 'cloud', 'muddle'] },
+      { word: 'inherent', partOfSpeech: 'adjective', level: 'C1', definition: 'Existing as a natural, permanent part of something.', translation: 'inerente', examples: ['There is an inherent trade-off between resolution and statistics.'], synonyms: ['intrinsic', 'innate', 'built-in'] },
+      { word: 'mitigate', partOfSpeech: 'verb', level: 'C1', definition: 'To make something less severe, harmful or serious.', translation: 'mitigar, atenuar', examples: ['A tighter selection mitigates the background contamination.'], synonyms: ['alleviate', 'reduce', 'lessen'] },
+      { word: 'plausible', partOfSpeech: 'adjective', level: 'C1', definition: 'Seeming reasonable or likely to be true.', translation: 'plausível', examples: ['A plausible explanation is the presence of final-state interactions.'], synonyms: ['credible', 'reasonable', 'likely'] },
+      { word: 'ostensibly', partOfSpeech: 'adverb', level: 'C2', definition: 'Apparently or according to what is claimed, but perhaps not actually.', translation: 'aparentemente, supostamente', examples: ['The two datasets are ostensibly independent.'], synonyms: ['apparently', 'seemingly', 'supposedly'] },
+      { word: 'juxtapose', partOfSpeech: 'verb', level: 'C2', definition: 'To place things side by side to compare or contrast them.', translation: 'justapor', examples: ['Figure 4 juxtaposes the data with three theoretical predictions.'], synonyms: ['compare', 'contrast', 'set side by side'] },
+      { word: 'exacerbate', partOfSpeech: 'verb', level: 'C1', definition: 'To make a problem or bad situation worse.', translation: 'agravar, exacerbar', examples: ['Pile-up effects exacerbate the uncertainty at high multiplicity.'], synonyms: ['aggravate', 'worsen', 'intensify'] },
+      { word: 'robust', partOfSpeech: 'adjective', level: 'C1', definition: 'Strong and not easily affected by changes or errors.', translation: 'robusto', examples: ['The conclusion is robust against variations of the fit range.'], synonyms: ['resilient', 'sturdy', 'reliable'] },
+      { word: 'conundrum', partOfSpeech: 'noun', level: 'C2', definition: 'A confusing and difficult problem or question.', translation: 'enigma, dilema', examples: ['The origin of the effect remains a conundrum.'], synonyms: ['puzzle', 'riddle', 'dilemma'] },
+      { word: 'delineate', partOfSpeech: 'verb', level: 'C2', definition: 'To describe or mark the exact limits or details of something.', translation: 'delinear, definir com precisão', examples: ['Section 2 delineates the scope of the analysis.'], synonyms: ['outline', 'define', 'describe'] },
+      { word: 'prerequisite', partOfSpeech: 'noun', level: 'C1', definition: 'Something that is required before something else can happen.', translation: 'pré-requisito', examples: ['A precise calibration is a prerequisite for this measurement.'], synonyms: ['requirement', 'precondition', 'necessity'] },
+      { word: 'unprecedented', partOfSpeech: 'adjective', level: 'C1', definition: 'Never having happened or been done before.', translation: 'sem precedentes', examples: ['The new run reached an unprecedented integrated luminosity.'], synonyms: ['unparalleled', 'unheard-of', 'novel'] },
+      { word: 'circumvent', partOfSpeech: 'verb', level: 'C2', definition: 'To find a way around an obstacle or rule.', translation: 'contornar', examples: ['We circumvent this limitation by using a data-driven method.'], synonyms: ['bypass', 'get around', 'sidestep'] },
+      { word: 'albeit', partOfSpeech: 'conjunction', level: 'C1', definition: 'Although; even though (used to add a limiting remark).', translation: 'embora, ainda que', examples: ['The effect is significant, albeit smaller than predicted.'], synonyms: ['although', 'though', 'even if'] },
+      { word: 'ramification', partOfSpeech: 'noun', level: 'C2', definition: 'A complex, often unwelcome consequence of an action or decision.', translation: 'desdobramento, consequência', examples: ['The result has important ramifications for model building.'], synonyms: ['consequence', 'implication', 'repercussion'] },
+      { word: 'meticulous', partOfSpeech: 'adjective', level: 'C1', definition: 'Showing great attention to detail; very careful and precise.', translation: 'meticuloso', examples: ['A meticulous study of systematic effects was carried out.'], synonyms: ['thorough', 'painstaking', 'scrupulous'] },
+      { word: 'surmise', partOfSpeech: 'verb', level: 'C2', definition: 'To suppose something is true without having full evidence.', translation: 'supor, conjecturar', examples: ['We surmise that the excess arises from resonance decays.'], synonyms: ['conjecture', 'infer', 'speculate'] },
+      { word: 'tangible', partOfSpeech: 'adjective', level: 'C1', definition: 'Clear and definite enough to be seen or measured; real.', translation: 'tangível, concreto', examples: ['The upgrade led to tangible gains in tracking efficiency.'], synonyms: ['concrete', 'real', 'palpable'] },
+      { word: 'pervasive', partOfSpeech: 'adjective', level: 'C2', definition: 'Spreading widely through an area or group.', translation: 'disseminado, generalizado', examples: ['Correlated noise is a pervasive problem in these detectors.'], synonyms: ['widespread', 'prevalent', 'ubiquitous'] },
+      { word: 'substantiate', partOfSpeech: 'verb', level: 'C2', definition: 'To provide evidence to support or prove a claim.', translation: 'fundamentar, comprovar', examples: ['More data are needed to substantiate this claim.'], synonyms: ['corroborate', 'verify', 'support'] },
+      { word: 'convoluted', partOfSpeech: 'adjective', level: 'C2', definition: 'Extremely complex and difficult to follow.', translation: 'complicado, intrincado', examples: ['The original derivation is rather convoluted.'], synonyms: ['complicated', 'intricate', 'tortuous'] },
+      { word: 'ascertain', partOfSpeech: 'verb', level: 'C1', definition: 'To find out something for certain.', translation: 'verificar, apurar', examples: ['It is difficult to ascertain the origin of the signal.'], synonyms: ['determine', 'establish', 'verify'] },
+      { word: 'feasible', partOfSpeech: 'adjective', level: 'C1', definition: 'Possible to do easily or conveniently.', translation: 'viável', examples: ['A full simulation is not computationally feasible.'], synonyms: ['viable', 'practicable', 'achievable'] },
+      { word: 'nascent', partOfSpeech: 'adjective', level: 'C2', definition: 'Just beginning to develop.', translation: 'nascente, incipiente', examples: ['Quantum sensing is still a nascent field.'], synonyms: ['emerging', 'budding', 'developing'] },
+      { word: 'propensity', partOfSpeech: 'noun', level: 'C2', definition: 'A natural tendency to behave in a particular way.', translation: 'propensão, tendência', examples: ['Heavy quarks show a propensity to lose energy in the medium.'], synonyms: ['tendency', 'inclination', 'proclivity'] },
+      { word: 'hitherto', partOfSpeech: 'adverb', level: 'C2', definition: 'Until now or until the point in time being discussed.', translation: 'até então', examples: ['This reveals a hitherto unknown correlation.'], synonyms: ['previously', 'until now', 'so far'] },
+      { word: 'underpin', partOfSpeech: 'verb', level: 'C1', definition: 'To support or form the basis of an argument or theory.', translation: 'sustentar, fundamentar', examples: ['These assumptions underpin the entire framework.'], synonyms: ['support', 'underlie', 'reinforce'] }
+    ];
+
+    function pickFallbackWord(history) {
+      const used = new Set((history || []).map(h => String(h.word || '').toLowerCase()));
+      const pool = FALLBACK_C1C2_WORDS.filter(w => !used.has(w.word.toLowerCase()));
+      const list = pool.length ? pool : FALLBACK_C1C2_WORDS;
+      return { ...list[Math.floor(Math.random() * list.length)] };
+    }
+
+    function setWordOfDay(w) {
+      const d = state.dashboardData;
+      if (!Array.isArray(d.wordHistory)) d.wordHistory = [];
+      if (d.wordOfDay?.word) {
+        d.wordHistory = [{ word: d.wordOfDay.word, translation: d.wordOfDay.translation || '', level: d.wordOfDay.level || '', date: d.wordOfDay.date || '' },
+          ...d.wordHistory.filter(h => String(h.word).toLowerCase() !== String(d.wordOfDay.word).toLowerCase())].slice(0, 120);
+      }
+      d.wordOfDay = { ...w, date: todayIsoDate() };
+      persistAllData(true, true);
+    }
+
+    async function refreshWordOfDay(force = false) {
+      if (state.wordLoading) return;
+      const d = state.dashboardData;
+      if (!force && d.wordOfDay?.date === todayIsoDate()) return;
+      const history = [...(d.wordHistory || []), ...(d.wordOfDay?.word ? [d.wordOfDay] : [])];
+      if (!state.settings.apiKey) {
+        setWordOfDay(pickFallbackWord(history));
+        renderWordOfDay();
+        return;
+      }
+      state.wordLoading = true;
+      renderWordOfDay();
+      try {
+        const avoid = history.map(h => h.word).filter(Boolean).slice(0, 120).join(', ');
+        const raw = await callGeminiAPI({
+          prompt: `Choose ONE advanced English word (CEFR level C1 or C2) that is genuinely useful for a Brazilian physics graduate student — for reading and writing scientific papers, academic talks, and sophisticated everyday English. Vary parts of speech (verbs, adjectives, nouns, adverbs, linking words) and avoid overly obscure words nobody uses.
+Do NOT use any of these words: ${avoid || '(none)'}.
+Return ONLY valid JSON:
+{"word":"","ipa":"/.../","partOfSpeech":"","level":"C1 or C2","definition":"clear English definition","translation":"tradução em português do Brasil","examples":["one sentence in an academic/scientific context","one sentence in everyday context"],"synonyms":["","",""],"tip":"dica curta em português sobre uso, nuance, colocação comum ou falso cognato"}
+Do not use double quotes inside the text values.`,
+          jsonMode: true
+        });
+        let w = extractJsonFromText(raw);
+        if (Array.isArray(w)) w = w[0];
+        if (!w || !w.word) throw new Error('resposta sem palavra');
+        w.examples = Array.isArray(w.examples) ? w.examples : (w.examples ? [String(w.examples)] : []);
+        w.synonyms = Array.isArray(w.synonyms) ? w.synonyms : (w.synonyms ? String(w.synonyms).split(/,\s*/) : []);
+        setWordOfDay(w);
+      } catch (err) {
+        setWordOfDay(pickFallbackWord(history));
+        if (force) showToast('IA indisponível agora; escolhi uma palavra da lista interna.', 'info');
+      } finally {
+        state.wordLoading = false;
+        renderWordOfDay();
+      }
+    }
+
+    function speakWordOfDay() {
+      const w = state.dashboardData.wordOfDay;
+      if (!w?.word || !('speechSynthesis' in window)) { showToast('Seu navegador não suporta leitura em voz alta.', 'info'); return; }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(w.word);
+        u.lang = 'en-US';
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function renderWordOfDay() {
+      const box = document.getElementById('dash-block-word');
+      if (!box) return;
+      const d = state.dashboardData;
+      const w = d.wordOfDay;
+      if (state.wordLoading && !w) { box.innerHTML = '<p class="text-slate-400 italic">Escolhendo a palavra de hoje...</p>'; return; }
+      if (!w?.word) { box.innerHTML = '<p class="text-slate-400 italic">Clique em "Nova" para ver a palavra do dia.</p>'; return; }
+      const hist = (d.wordHistory || []).slice(0, 30);
+      box.innerHTML = `
+        ${state.wordLoading ? '<p class="text-[11px] text-teal-600 italic mb-1">Buscando nova palavra...</p>' : ''}
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xl font-bold text-slate-900 dark:text-white">${escapeHtml(w.word)}</span>
+          <button onclick="speakWordOfDay()" title="Ouvir pronúncia" class="px-1.5 py-0.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-teal-200 dark:border-teal-800 text-xs">🔊</button>
+          ${w.level ? `<span class="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[10px] font-bold">${escapeHtml(w.level)}</span>` : ''}
+        </div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${[w.ipa, w.partOfSpeech].filter(Boolean).map(escapeHtml).join(' • ')}</div>
+        <p class="mt-2">${escapeHtml(w.definition || '')}</p>
+        ${w.translation ? `<p class="mt-1"><strong class="text-teal-700 dark:text-teal-300">PT:</strong> ${escapeHtml(w.translation)}</p>` : ''}
+        ${(w.examples || []).length ? `<ul class="mt-2 space-y-1">${w.examples.map(ex => `<li class="pl-2.5 border-l-2 border-teal-400/70 italic text-slate-600 dark:text-slate-300">${escapeHtml(ex)}</li>`).join('')}</ul>` : ''}
+        ${(w.synonyms || []).length ? `<div class="flex flex-wrap gap-1 mt-2">${w.synonyms.filter(Boolean).map(sy => `<span class="px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/70 border border-teal-200 dark:border-teal-800 text-[10px] font-medium">${escapeHtml(sy)}</span>`).join('')}</div>` : ''}
+        ${w.tip ? `<p class="mt-2 text-[11px] text-slate-600 dark:text-slate-300"><strong>Dica:</strong> ${escapeHtml(w.tip)}</p>` : ''}
+        ${hist.length ? `
+          <details class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <summary class="cursor-pointer font-semibold">Palavras anteriores (${(d.wordHistory || []).length})</summary>
+            <ul class="mt-1 space-y-0.5">${hist.map(h => `<li><strong class="text-slate-700 dark:text-slate-200">${escapeHtml(h.word)}</strong>${h.translation ? ` — ${escapeHtml(h.translation)}` : ''}</li>`).join('')}</ul>
+          </details>` : ''}`;
+    }
+
 
     // =========================================================================
     // 11. PAINEL DE PESQUISA (IA) + DISCIPLINAS & CRONOGRAMA
@@ -5718,6 +6320,8 @@ Retorne APENAS um objeto JSON válido (sem texto antes ou depois) no formato exa
       document.getElementById('dash-block-curiosity').innerHTML = d.curiosity
         ? `${d.curiosityTopic ? `<span class="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-violet-200/80 dark:bg-violet-900/70 text-violet-900 dark:text-violet-200 text-[10px] font-bold">${escapeHtml(d.curiosityTopic)}</span>` : ''}<p>${escapeHtml(d.curiosity)}</p>`
         : emptyMsg;
+      renderWordOfDay();
+      if (state.dashboardData.wordOfDay?.date !== todayIsoDate()) refreshWordOfDay(false);
       renderCoursesPlan();
     }
 
