@@ -1309,6 +1309,7 @@
               <button type="button" onclick="clearTempArticleDrivePdf()" class="text-slate-400 hover:text-rose-600 font-bold px-1">&times;</button>
             </div>
           </div>
+          <div id="article-ai-status" class="hidden px-3 py-2 rounded-xl border text-xs font-semibold"></div>
           <textarea id="article-abstract-paste" rows="2" placeholder="Ou cole aqui o abstract/resumo do artigo e clique em 'Fichar Resumo'..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs"></textarea>
         </div>
 
@@ -4315,8 +4316,65 @@
       renderArticles();
     }
 
-    function applyAutoFichamentoJson(data) {
-      if (!data || typeof data !== 'object') return;
+    function setArticleAiStatus(type, msg) {
+      const el = document.getElementById('article-ai-status');
+      if (!el) return;
+      if (!type) { el.classList.add('hidden'); el.textContent = ''; return; }
+      const styles = {
+        loading: 'bg-indigo-100 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-700 text-indigo-800 dark:text-indigo-200',
+        success: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200',
+        error: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+      };
+      el.className = 'px-3 py-2 rounded-xl border text-xs font-semibold ' + (styles[type] || styles.loading);
+      el.textContent = msg;
+    }
+
+    // Aceita respostas da IA em formatos variados: array, objeto aninhado ou chaves em português
+    function normalizeFichamentoJson(data) {
+      if (Array.isArray(data)) data = data.find(x => x && typeof x === 'object') || null;
+      if (!data || typeof data !== 'object') return null;
+      const keyOf = k => String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+      const aliases = {
+        title: ['title', 'titulo', 'titulodoartigo'],
+        authors: ['authors', 'autores', 'author', 'autor'],
+        year: ['year', 'ano', 'anodepublicacao'],
+        source: ['source', 'fonte', 'periodico', 'journal', 'revista', 'venue'],
+        doi: ['doi', 'link', 'url', 'linkdoi'],
+        tags: ['tags', 'palavraschave', 'keywords', 'palavrachave'],
+        objective: ['objective', 'objetivo', 'objetivos'],
+        methodology: ['methodology', 'metodologia', 'metodo', 'methods'],
+        results: ['results', 'resultados', 'resultado', 'conclusoes'],
+        quotes: ['quotes', 'citacoes', 'citacoesdiretas', 'citacao'],
+        reflections: ['reflections', 'reflexoes', 'reflexao', 'comentarios']
+      };
+      const flat = {};
+      const walk = (obj, depth) => {
+        Object.entries(obj).forEach(([k, v]) => {
+          const nk = keyOf(k);
+          if (!(nk in flat)) flat[nk] = v;
+          if (v && typeof v === 'object' && !Array.isArray(v) && depth < 2) walk(v, depth + 1);
+        });
+      };
+      walk(data, 0);
+      const out = {};
+      Object.entries(aliases).forEach(([field, keys]) => {
+        const hit = keys.find(k => flat[k] !== undefined && flat[k] !== null && flat[k] !== '');
+        if (hit) out[field] = flat[hit];
+      });
+      const toText = v => Array.isArray(v) ? v.map(toText).filter(Boolean).join('\n') : (v && typeof v === 'object' ? Object.values(v).map(toText).filter(Boolean).join('\n') : String(v ?? '').trim());
+      ['title', 'year', 'source', 'doi', 'objective', 'methodology', 'results', 'reflections'].forEach(f => {
+        if (out[f] !== undefined) out[f] = toText(out[f]);
+      });
+      if (out.authors !== undefined) out.authors = Array.isArray(out.authors) ? out.authors.map(toText).join(', ') : toText(out.authors);
+      if (typeof out.tags === 'string') out.tags = out.tags.split(/[,;]/).map(t => t.trim()).filter(Boolean);
+      return out;
+    }
+
+    function applyAutoFichamentoJson(rawData) {
+      const data = normalizeFichamentoJson(rawData);
+      if (!data) return 0;
+      const filled = ['title', 'authors', 'year', 'source', 'doi', 'objective', 'methodology', 'results', 'reflections']
+        .filter(f => data[f]).length + (Array.isArray(data.tags) && data.tags.length ? 1 : 0) + (data.quotes ? 1 : 0);
       if (data.title) document.getElementById('article-title-input').value = data.title;
       if (data.authors) document.getElementById('article-authors-input').value = Array.isArray(data.authors) ? data.authors.join(', ') : data.authors;
       if (data.year) document.getElementById('article-year-input').value = String(data.year);
@@ -4332,6 +4390,7 @@
         renderQuoteRows(normalizeQuotesList({ quotes: data.quotes }));
       }
       if (data.reflections) document.getElementById('fich-reflections-input').value = data.reflections;
+      return filled;
     }
 
     function updateArticleDrivePdfBar() {
@@ -4355,6 +4414,7 @@
 
     function openArticleModal(id = null, focusFichamento = false) {
       populateProjectSelects();
+      setArticleAiStatus(null);
       const art = id ? state.articles.find(a => a.id === id) : null;
       document.getElementById('article-modal-title').textContent = art ? 'Editar Artigo & Fichamento' : 'Novo Artigo & Fichamento';
       document.getElementById('article-id-input').value = art?.id || '';
@@ -4424,6 +4484,7 @@
       } else {
         showToast('Lendo PDF e gerando fichamento com IA...', 'info');
       }
+      setArticleAiStatus('loading', `Gerando fichamento de "${file.name}" com IA... isso pode levar até 1 minuto.`);
       try {
         const b64 = await fileToBase64(file);
         const raw = await callGeminiAPI({
@@ -4431,9 +4492,14 @@
           parts: [{ inlineData: { mimeType: 'application/pdf', data: b64 } }],
           jsonMode: true
         });
-        applyAutoFichamentoJson(extractJsonFromText(raw));
+        const filled = applyAutoFichamentoJson(extractJsonFromText(raw));
+        if (!filled) throw new Error('A IA respondeu, mas em um formato que não foi possível ler. Tente de novo ou use "Fichar Resumo".');
+        setArticleAiStatus('success', `Fichamento preenchido automaticamente (${filled} campos). Revise antes de salvar.`);
         showToast('Fichamento preenchido automaticamente!', 'success');
       } catch (err) {
+        const titleInp = document.getElementById('article-title-input');
+        if (titleInp && !titleInp.value.trim()) titleInp.value = file.name.replace(/\.pdf$/i, '');
+        setArticleAiStatus('error', 'Não foi possível gerar o fichamento: ' + err.message);
         showToast('Erro no Auto-fichar PDF: ' + err.message, 'error');
       } finally {
         e.target.value = '';
@@ -4444,14 +4510,18 @@
       const text = document.getElementById('article-abstract-paste').value.trim();
       if (!text) { showToast('Cole primeiro o resumo/abstract acima.', 'info'); return; }
       showToast('Gerando fichamento a partir do resumo...', 'info');
+      setArticleAiStatus('loading', 'Gerando fichamento a partir do resumo...');
       try {
         const raw = await callGeminiAPI({
           prompt: `Analise o texto/resumo acadêmico abaixo e retorne APENAS um JSON válido em português com: {"title":"","authors":"","year":"","source":"","doi":"","tags":["..."],"objective":"","methodology":"","results":"","quotes":[{"text":"Citação direta relevante","page":""}],"reflections":""}. Em "quotes", extraia de 2 a 3 trechos literais importantes em itens separados do array.\n\nTexto:\n${text}`,
           jsonMode: true
         });
-        applyAutoFichamentoJson(extractJsonFromText(raw));
+        const filled = applyAutoFichamentoJson(extractJsonFromText(raw));
+        if (!filled) throw new Error('A IA respondeu, mas em um formato que não foi possível ler. Tente de novo.');
+        setArticleAiStatus('success', `Fichamento preenchido com IA (${filled} campos). Revise antes de salvar.`);
         showToast('Fichamento preenchido com IA!', 'success');
       } catch (err) {
+        setArticleAiStatus('error', 'Não foi possível gerar o fichamento: ' + err.message);
         showToast('Erro ao fichar resumo: ' + err.message, 'error');
       }
     }
