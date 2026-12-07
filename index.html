@@ -471,6 +471,7 @@
           </div>
           <form onsubmit="addDayTask(event, 'today')" class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             <input id="tasks-today-input" type="text" placeholder="Nova tarefa para hoje..." class="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <select id="tasks-today-project" title="Projeto vinculado à tarefa" class="w-24 px-2 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0 truncate"></select>
             <select id="tasks-today-priority" title="Importância na Matriz de Eisenhower" class="px-2 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
               <option value="">Matriz: —</option>
               <option value="q1">Q1</option>
@@ -496,6 +497,7 @@
           </div>
           <form onsubmit="addDayTask(event, 'tomorrow')" class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
             <input id="tasks-tomorrow-input" type="text" placeholder="Planejar para amanhã..." class="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <select id="tasks-tomorrow-project" title="Projeto vinculado à tarefa" class="w-24 px-2 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0 truncate"></select>
             <select id="tasks-tomorrow-priority" title="Importância na Matriz de Eisenhower" class="px-2 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0">
               <option value="">Matriz: —</option>
               <option value="q1">Q1</option>
@@ -3302,8 +3304,37 @@
       populateProjectSelects();
     }
 
+    // Projeto vinculado a tarefas / itens da Matriz
+    function getDefaultTaskProjectId() {
+      return state.selectedProjectId !== 'all' && state.projects.some(p => p.id === state.selectedProjectId) ? state.selectedProjectId : '';
+    }
+
+    function getTaskProjectOptionsHtml(selectedId = '') {
+      const valid = state.projects.some(p => p.id === selectedId) ? selectedId : '';
+      return `<option value="" ${!valid ? 'selected' : ''}>Projeto: —</option>` +
+        state.projects.map(p => `<option value="${p.id}" ${p.id === valid ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+    }
+
+    function renderTaskProjectSelect(onchangeCall, projectId) {
+      const proj = state.projects.find(p => p.id === projectId);
+      const style = proj ? `style="border-color:${escapeHtml(proj.color || '#4f46e5')};color:${escapeHtml(proj.color || '#4f46e5')}"` : '';
+      return `<select onchange="${onchangeCall}" title="${proj ? 'Projeto: ' + escapeHtml(proj.name) : 'Vincular a um projeto'}" ${style} class="max-w-[88px] truncate px-1.5 py-0.5 rounded border text-[10px] font-bold bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">${getTaskProjectOptionsHtml(projectId)}</select>`;
+    }
+
+    function getTaskProjectBadgeHtml(projectId) {
+      const proj = state.projects.find(p => p.id === projectId);
+      if (!proj) return '';
+      return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[9px] font-bold align-middle"><span class="w-1.5 h-1.5 rounded-full" style="background:${escapeHtml(proj.color || '#4f46e5')}"></span>${escapeHtml(proj.name)}</span>`;
+    }
+
     function populateProjectSelects() {
       const options = state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('') || '<option value="proj_default">Geral</option>';
+      ['tasks-today-project', 'tasks-tomorrow-project'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = getTaskProjectOptionsHtml(prev || getDefaultTaskProjectId());
+      });
       ['entry-project-select', 'article-project-select'].forEach(id => {
         const sel = document.getElementById(id);
         if (sel) sel.innerHTML = options;
@@ -4059,6 +4090,9 @@
               </div>
             </div>
 
+            ${projId !== 'sem_projeto' ? `<!-- Tarefas & Matriz de Prioridade do Projeto -->
+            <div data-project-tasks="${projId}" class="px-5 sm:px-6 pt-5"></div>` : ''}
+
             <!-- Corpo Contínuo da Página (Separado por Data) -->
             <div class="p-5 sm:p-6 space-y-6">
               ${sectionsHtml}
@@ -4076,6 +4110,8 @@
           </article>`;
       }).join('');
 
+      renderProjectTaskPanels();
+
       if (window.renderMathInElement) {
         try {
           renderMathInElement(list, {
@@ -4084,6 +4120,86 @@
           });
         } catch {}
       }
+    }
+
+    function getProjectTasks(projId) {
+      const pd = state.plannerData || {};
+      const items = [];
+      const taskIds = new Set();
+      [['today', pd.tasksToday || []], ['tomorrow', pd.tasksTomorrow || []]].forEach(([which, arr]) => {
+        arr.forEach(t => {
+          taskIds.add(t.id);
+          if ((t.projectId || '') !== projId) return;
+          const quad = ['q1', 'q2', 'q3', 'q4'].includes(t.priority) ? t.priority : '';
+          items.push({ kind: 'task', which, id: t.id, text: t.text, done: Boolean(t.done), quad });
+        });
+      });
+      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        ((pd.matrix || {})[q] || []).forEach(it => {
+          if (it.linkedTaskId && taskIds.has(it.linkedTaskId)) return;
+          if ((it.projectId || '') !== projId) return;
+          items.push({ kind: 'matrix', which: '', id: it.id, text: it.text, done: Boolean(it.done), quad: q });
+        });
+      });
+      const archivedDone = (pd.completedArchive || []).filter(a => (a.projectId || '') === projId).length;
+      return { items, archivedDone };
+    }
+
+    function renderProjectTaskPanels() {
+      document.querySelectorAll('[data-project-tasks]').forEach(box => {
+        const projId = box.getAttribute('data-project-tasks');
+        const { items, archivedDone } = getProjectTasks(projId);
+        const pending = items.filter(i => !i.done).length;
+
+        const quads = [
+          { q: 'q1', label: 'Q1 • Fazer Agora', sub: 'Urgente & Importante', wrap: 'bg-rose-50/60 dark:bg-rose-950/25 border-rose-200/80 dark:border-rose-900/60', title: 'text-rose-700 dark:text-rose-300', subc: 'text-rose-500' },
+          { q: 'q2', label: 'Q2 • Agendar', sub: 'Importante & Não Urgente', wrap: 'bg-indigo-50/60 dark:bg-indigo-950/25 border-indigo-200/80 dark:border-indigo-900/60', title: 'text-indigo-700 dark:text-indigo-300', subc: 'text-indigo-500' },
+          { q: 'q3', label: 'Q3 • Delegar / Rápido', sub: 'Urgente & Não Importante', wrap: 'bg-amber-50/60 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-900/60', title: 'text-amber-800 dark:text-amber-300', subc: 'text-amber-600' },
+          { q: 'q4', label: 'Q4 • Eliminar / Depois', sub: 'Nem Urgente nem Importante', wrap: 'bg-slate-100/80 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/70', title: 'text-slate-700 dark:text-slate-300', subc: 'text-slate-500' }
+        ];
+
+        const itemRow = it => {
+          const toggle = it.kind === 'task' ? `toggleDayTask('${it.which}','${it.id}')` : `toggleMatrixItem('${it.quad}','${it.id}')`;
+          const srcBadge = it.which === 'today'
+            ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold align-middle">Hoje</span>'
+            : (it.which === 'tomorrow' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[9px] font-bold align-middle">Amanhã</span>' : '');
+          return `
+            <label class="flex items-start gap-2 px-2.5 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-700/60 text-xs cursor-pointer">
+              <input type="checkbox" ${it.done ? 'checked' : ''} onchange="${toggle}" class="mt-0.5 rounded text-indigo-600 shrink-0" />
+              <span class="${it.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(it.text)}${srcBadge}</span>
+            </label>`;
+        };
+
+        const noQuad = items.filter(i => !i.quad);
+
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm font-bold">Tarefas &amp; Matriz de Prioridade</h4>
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${pending} pendente${pending === 1 ? '' : 's'}</span>
+                ${archivedDone ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">${archivedDone} concluída${archivedDone === 1 ? '' : 's'}</span>` : ''}
+              </div>
+            </div>
+            ${items.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${quads.map(Q => {
+                  const qItems = items.filter(i => i.quad === Q.q);
+                  return `
+                    <div class="p-3 rounded-2xl border ${Q.wrap} space-y-2">
+                      <div class="flex items-center justify-between text-xs"><span class="font-bold ${Q.title}">${Q.label}</span><span class="text-[11px] ${Q.subc}">${escapeHtml(Q.sub)}</span></div>
+                      <div class="space-y-1.5">${qItems.length ? qItems.map(itemRow).join('') : '<p class="text-[11px] text-slate-400 italic py-1">Sem itens neste quadrante.</p>'}</div>
+                    </div>`;
+                }).join('')}
+              </div>
+              ${noQuad.length ? `
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sem quadrante</div>
+                  ${noQuad.map(itemRow).join('')}
+                </div>` : ''}
+            ` : '<p class="text-xs text-slate-400 italic">Nenhuma tarefa vinculada a este projeto. Escolha o projeto ao criar uma tarefa em "Hoje & Prioridades".</p>'}
+          </div>`;
+      });
     }
 
     // =========================================================================
@@ -5803,6 +5919,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
         priority: prio,
         source: defaultSource,
         matrixId: task.matrixId || null,
+        projectId: task.projectId || '',
         completedAt: task.completedAt || Date.now(),
         archivedDate: todayIsoDate()
       });
@@ -5843,7 +5960,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           const doneDay = it.completedAt ? isoDateFromTimestamp(it.completedAt) : pd.tasksDate;
           if (it.done && (isNewDay || (doneDay && doneDay < today))) {
             if (!it.linkedTaskId) {
-              pushToCompletedArchive({ id: it.id, text: it.text, priority: q, completedAt: it.completedAt }, q);
+              pushToCompletedArchive({ id: it.id, text: it.text, priority: q, projectId: it.projectId || '', completedAt: it.completedAt }, q);
               archivedCount++;
             }
           } else {
@@ -6035,6 +6152,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
         mxItem.completedAt = task.completedAt || null;
         mxItem.linkedTaskId = task.id;
         mxItem.linkedSource = which;
+        mxItem.projectId = task.projectId || '';
         matrix[quad].push(mxItem);
         task.priority = quad;
         task.matrixId = mxItem.id;
@@ -6046,7 +6164,8 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           done: Boolean(task.done),
           completedAt: task.completedAt || null,
           linkedTaskId: task.id,
-          linkedSource: which
+          linkedSource: which,
+          projectId: task.projectId || ''
         });
         task.priority = quad;
         task.matrixId = mxId;
@@ -6061,6 +6180,31 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       persistAllData();
       renderDayTasks();
       renderMatrix();
+      renderCompletedHistory();
+    }
+
+    function setDayTaskProject(which, id, projectId) {
+      const arr = which === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
+      const task = (arr || []).find(t => t.id === id);
+      if (!task) return;
+      task.projectId = projectId || '';
+      const linked = findLinkedMatrixEntry(task.id, task.matrixId);
+      if (linked) linked.item.projectId = task.projectId;
+      persistAllData();
+      renderDayTasks();
+      renderMatrix();
+      renderCompletedHistory();
+    }
+
+    function setMatrixItemProject(quad, id, projectId) {
+      const item = (state.plannerData.matrix[quad] || []).find(it => it.id === id);
+      if (!item) return;
+      item.projectId = projectId || '';
+      const linked = findLinkedDayTask(item.linkedTaskId, item.id);
+      if (linked) linked.item.projectId = item.projectId;
+      persistAllData();
+      renderMatrix();
+      renderDayTasks();
       renderCompletedHistory();
     }
 
@@ -6092,6 +6236,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
               <span class="${t.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(t.text)}${which === 'today' && t.carriedFrom ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[9px] font-bold align-middle">planejada em ${escapeHtml(formatIsoToBr(t.carriedFrom))}</span>` : ''}</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
+              ${renderTaskProjectSelect(`setDayTaskProject('${which}','${t.id}',this.value)`, t.projectId || '')}
               <select onchange="setDayTaskPriority('${which}','${t.id}',this.value)" title="Quadrante na Matriz de Prioridade" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${getMatrixQuadSelectClass(prio)}">
                 <option value="" ${!prio ? 'selected' : ''}>—</option>
                 ${['q1', 'q2', 'q3', 'q4'].map(q => `<option value="${q}" ${prio === q ? 'selected' : ''}>${q.toUpperCase()}</option>`).join('')}
@@ -6105,6 +6250,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
 
       renderList('tasks-today-list', todayList, 'today');
       renderList('tasks-tomorrow-list', tomorrowList, 'tomorrow');
+      renderProjectTaskPanels();
     }
 
     function addDayTask(e, which) {
@@ -6113,13 +6259,16 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       const prioSel = document.getElementById(which === 'today' ? 'tasks-today-priority' : 'tasks-tomorrow-priority');
       const text = (inp?.value || '').trim();
       const priority = (prioSel?.value || '').trim();
+      const projSel = document.getElementById(which === 'today' ? 'tasks-today-project' : 'tasks-tomorrow-project');
+      const projectId = (projSel?.value || '').trim();
       if (!text) return;
       const arr = which === 'today' ? state.plannerData.tasksToday : state.plannerData.tasksTomorrow;
-      const task = { id: 'tsk_' + Date.now(), text, done: false, completedAt: null, priority: '', matrixId: null };
+      const task = { id: 'tsk_' + Date.now(), text, done: false, completedAt: null, priority: '', matrixId: null, projectId };
       arr.push(task);
       if (priority) syncDayTaskToMatrix(which, task, priority);
       inp.value = '';
       if (prioSel) prioSel.value = '';
+      if (projSel) projSel.value = getDefaultTaskProjectId();
       persistAllData();
       renderDayTasks();
       if (priority) renderMatrix();
@@ -6201,6 +6350,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
               <span class="${it.done ? 'line-through opacity-50' : ''} break-words">${escapeHtml(it.text)}${srcBadge}</span>
             </label>
             <div class="flex items-center gap-1 shrink-0">
+              ${renderTaskProjectSelect(`setMatrixItemProject('${q}','${it.id}',this.value)`, it.projectId || '')}
               <select onchange="moveMatrixItem('${q}','${it.id}',this.value)" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">
                 ${['q1', 'q2', 'q3', 'q4'].map(opt => `<option value="${opt}" ${opt === q ? 'selected' : ''}>${opt.toUpperCase()}</option>`).join('')}
               </select>
@@ -6209,6 +6359,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           </div>`;
         }).join('');
       });
+      renderProjectTaskPanels();
     }
 
     function addMatrixItem(e, quad) {
@@ -6216,7 +6367,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       const inp = document.getElementById('matrix-input-' + quad);
       const text = (inp?.value || '').trim();
       if (!text) return;
-      state.plannerData.matrix[quad].push({ id: 'mx_' + Date.now(), text, done: false, completedAt: null });
+      state.plannerData.matrix[quad].push({ id: 'mx_' + Date.now(), text, done: false, completedAt: null, projectId: getDefaultTaskProjectId() });
       inp.value = '';
       persistAllData();
       renderMatrix();
@@ -6302,6 +6453,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           id: t.id,
           text: t.text,
           priority: (t.priority || '').toLowerCase(),
+          projectId: t.projectId || '',
           completedAt: t.completedAt || Date.now()
         });
       });
@@ -6313,6 +6465,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           id: t.id,
           text: t.text,
           priority: (t.priority || '').toLowerCase(),
+          projectId: t.projectId || '',
           completedAt: t.completedAt || Date.now()
         });
       });
@@ -6326,6 +6479,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           id: it.id,
           text: it.text,
           priority: (it.priority || '').toLowerCase(),
+          projectId: it.projectId || '',
           completedAt: it.completedAt || Date.now()
         });
       });
@@ -6341,6 +6495,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
             id: it.id,
             text: it.text,
             priority: q,
+            projectId: it.projectId || '',
             completedAt: it.completedAt || Date.now()
           });
         });
@@ -6381,6 +6536,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
               <div class="min-w-0 flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${quadClass}">${quadLabel}</span>
                 <span class="line-through text-slate-700 dark:text-slate-300 break-words">${escapeHtml(it.text)}</span>
+                ${getTaskProjectBadgeHtml(it.projectId)}
                 <span class="text-[10px] text-slate-400">Concluída em ${formatDateTime(it.completedAt)}</span>
               </div>
             </label>
@@ -6409,7 +6565,8 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
           done: false,
           completedAt: null,
           priority: item.priority || '',
-          matrixId: item.matrixId || null
+          matrixId: item.matrixId || null,
+          projectId: item.projectId || ''
         };
         pd.tasksToday.unshift(restoredTask);
         if (restoredTask.priority && ['q1', 'q2', 'q3', 'q4'].includes(restoredTask.priority)) {
