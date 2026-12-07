@@ -302,6 +302,11 @@
           <span>Hoje &amp; Prioridades</span>
         </button>
 
+        <button onclick="switchTab('plans')" id="tab-btn-plans" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5"/></svg>
+          <span>Projetos</span>
+        </button>
+
         <button onclick="switchTab('articles')" id="tab-btn-articles" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
           <span>Artigos &amp; Fichamentos</span>
@@ -404,6 +409,11 @@
     </section>
 
     <!-- ==================== ABA 2: ARTIGOS & FICHAMENTOS ==================== -->
+    <!-- ==================== ABA: PROJETOS (PLANO DE PESQUISA) ==================== -->
+    <section id="view-plans" class="hidden">
+      <div id="plans-root" class="space-y-5"></div>
+    </section>
+
     <section id="view-articles" class="hidden space-y-4">
       <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/70 w-fit">
         <button onclick="setArticlesSubtab('library')" id="art-subtab-library" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold">Fichamentos</button>
@@ -431,6 +441,7 @@
 
     <!-- ==================== ABA HOJE & PRIORIDADES ==================== -->
     <section id="view-today" class="hidden space-y-5">
+      <div id="today-plan-strip" class="hidden"></div>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Agenda de Hoje -->
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between gap-3">
@@ -1021,9 +1032,10 @@
   </main>
 
   <!-- ==================== BARRA INFERIOR MOBILE ==================== -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-7 pb-safe">
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-8 pb-safe">
     <button id="mob-tab-diary" onclick="switchTab('diary')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Diário</button>
     <button id="mob-tab-today" onclick="switchTab('today')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Hoje</button>
+    <button id="mob-tab-plans" onclick="switchTab('plans')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Projetos</button>
     <button id="mob-tab-articles" onclick="switchTab('articles')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Artigos</button>
     <button id="mob-tab-dashboard" onclick="switchTab('dashboard')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Painel</button>
     <button id="mob-tab-tracks" onclick="switchTab('tracks')" class="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-semibold">Trilhas</button>
@@ -1640,6 +1652,12 @@
       courses: [],
       preCourses: [],
       disciplines: [],
+      researchPlans: [],
+      activePlanId: null,
+      rpSubtab: 'phases',
+      rpStudyFilter: 'all',
+      rpShowCreate: false,
+      rpGenerating: false,
       activePreCourseId: null,
       careerGoal: {
         role: '',
@@ -1922,6 +1940,7 @@
           state.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
           state.preCourses = Array.isArray(parsed.preCourses) ? parsed.preCourses : [];
           state.disciplines = Array.isArray(parsed.disciplines) ? parsed.disciplines : [];
+          state.researchPlans = Array.isArray(parsed.researchPlans) ? parsed.researchPlans : [];
           if (state.preCourses.length && !state.activePreCourseId) state.activePreCourseId = state.preCourses[0].id;
           if (parsed.careerGoal) state.careerGoal = { ...state.careerGoal, ...parsed.careerGoal, items: Array.isArray(parsed.careerGoal.items) ? parsed.careerGoal.items : [] };
           if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
@@ -1964,6 +1983,7 @@
         courses: state.courses,
         preCourses: state.preCourses,
         disciplines: state.disciplines,
+        researchPlans: state.researchPlans || [],
         careerGoal: state.careerGoal,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
@@ -2317,7 +2337,7 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      const tabs = ['diary', 'today', 'articles', 'dashboard', 'tracks', 'disciplines', 'latex'];
+      const tabs = ['diary', 'today', 'plans', 'articles', 'dashboard', 'tracks', 'disciplines', 'latex'];
       tabs.forEach(t => {
         const view = document.getElementById('view-' + t);
         if (view) view.classList.toggle('hidden', t !== tab);
@@ -2344,6 +2364,7 @@
 
       if (tab === 'diary') renderDiary();
       if (tab === 'today') renderTodayView();
+      if (tab === 'plans') renderPlansView();
       if (tab === 'articles') renderArticles();
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'tracks') renderTracksView();
@@ -2872,6 +2893,7 @@
         courses: state.courses,
         preCourses: state.preCourses,
         disciplines: state.disciplines,
+        researchPlans: state.researchPlans || [],
         careerGoal: state.careerGoal,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
@@ -5333,6 +5355,785 @@ Do not use double quotes inside the text values.`,
 
 
     // =========================================================================
+    // 12. PROJETOS (PLANO DE PESQUISA A PARTIR DO PDF)
+    // =========================================================================
+    const RP_LEVELS = {
+      ic: { label: 'Iniciação Científica', short: 'IC', months: 12 },
+      mestrado: { label: 'Mestrado', short: 'Mestrado', months: 24 },
+      doutorado: { label: 'Doutorado', short: 'Doutorado', months: 48 },
+      dd: { label: 'Doutorado Direto', short: 'Dout. Direto', months: 60 }
+    };
+    const RP_PHASE_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6'];
+    const RP_STUDY_STATUS = [
+      { key: 'todo', label: 'A estudar', cls: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' },
+      { key: 'doing', label: 'Estudando', cls: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+      { key: 'done', label: 'Estudado', cls: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' }
+    ];
+    const RP_INPUT = 'bg-transparent border border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 rounded-lg px-1.5 py-0.5 outline-none';
+
+    const rpUid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    function rpAddMonths(iso, n) {
+      const d = new Date((iso || todayIsoDate()) + 'T12:00:00');
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + Number(n || 0));
+      const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, last));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function rpDays(a, b) {
+      return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+    }
+
+    function rpMonthRange(start, fromMonth, toMonth) {
+      const s = rpAddMonths(start, Math.max(0, (Number(fromMonth) || 1) - 1));
+      const e = addDaysToIsoDate(rpAddMonths(start, Math.max(1, Number(toMonth) || Number(fromMonth) || 1)), -1);
+      return { start: s, end: e < s ? s : e };
+    }
+
+    function rpShortMonth(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T12:00:00');
+      return d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }).replace('.', '').replace(' de ', '/');
+    }
+
+    function getActivePlan() {
+      const plans = state.researchPlans || [];
+      return plans.find(p => p.id === state.activePlanId) || plans[0] || null;
+    }
+
+    function rpFind(planId) {
+      return (state.researchPlans || []).find(p => p.id === planId) || null;
+    }
+
+    function rpSave(rerender = true) {
+      persistAllData();
+      if (rerender) renderPlansView();
+      renderTodayPlanStrip();
+    }
+
+    function computePlanStats(plan) {
+      const today = todayIsoDate();
+      const steps = (plan.phases || []).flatMap(ph => ph.steps || []);
+      const studies = plan.studies || [];
+      const stepsDone = steps.filter(s => s.done).length;
+      const studiesDone = studies.filter(s => s.status === 'done').length;
+      const total = steps.length + studies.length;
+      const progress = total ? Math.round((stepsDone + studiesDone) / total * 100) : 0;
+      const span = Math.max(1, rpDays(plan.startDate, plan.endDate));
+      const elapsedDays = rpDays(plan.startDate, today);
+      const timePct = Math.max(0, Math.min(100, Math.round(elapsedDays / span * 100)));
+      const daysLeft = Math.max(0, rpDays(today, plan.endDate));
+      const monthNow = Math.min(RP_LEVELS[plan.level]?.months || 999, Math.max(0, Math.floor(elapsedDays / 30.44) + 1));
+      const totalMonths = Math.max(1, Math.round(span / 30.44));
+      let pace;
+      if (today < plan.startDate) pace = { label: `Começa em ${rpDays(today, plan.startDate)} dias`, cls: 'bg-white/20', icon: '⏳' };
+      else if (progress >= 100) pace = { label: 'Concluído!', cls: 'bg-emerald-400/90 text-emerald-950', icon: '🏆' };
+      else if (progress - timePct >= 5) pace = { label: 'Adiantada', cls: 'bg-emerald-400/90 text-emerald-950', icon: '🚀' };
+      else if (progress - timePct >= -10) pace = { label: 'No ritmo', cls: 'bg-sky-300/90 text-sky-950', icon: '✅' };
+      else pace = { label: 'Atrasada', cls: 'bg-amber-300/95 text-amber-950', icon: '⚠️' };
+      const currentPhase = (plan.phases || []).find(ph => ph.startDate <= today && today <= ph.endDate)
+        || (plan.phases || []).find(ph => ph.startDate > today) || (plan.phases || []).slice(-1)[0] || null;
+      const nextSteps = (plan.phases || []).flatMap(ph => (ph.steps || []).map(s => ({ ...s, phaseId: ph.id, phaseTitle: ph.title, color: ph.color })))
+        .filter(s => !s.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+      const studyNow = studies.filter(s => s.status !== 'done' && s.startDate <= today && today <= s.endDate);
+      const studyNext = studies.filter(s => s.status !== 'done' && s.startDate > today).sort((a, b) => a.startDate.localeCompare(b.startDate));
+      const overdue = nextSteps.filter(s => s.due && s.due < today).length;
+      return { steps, studies, stepsDone, studiesDone, total, progress, timePct, daysLeft, monthNow, totalMonths, pace, currentPhase, nextSteps, studyNow, studyNext, overdue, today };
+    }
+
+    function phaseProgress(ph) {
+      const st = ph.steps || [];
+      return st.length ? Math.round(st.filter(s => s.done).length / st.length * 100) : 0;
+    }
+
+    // ---------- Criação ----------
+    function rpTemplate(level) {
+      const T = {
+        ic: [
+          [1, 2, 'Imersão no tema', 'Entender o problema e o contexto do projeto', ['Ler o projeto e os artigos-base indicados pelo orientador', 'Montar a revisão bibliográfica inicial']],
+          [3, 5, 'Ferramentas e métodos', 'Dominar as ferramentas necessárias', ['Configurar o ambiente de trabalho (códigos, dados, software)', 'Reproduzir um resultado simples da literatura']],
+          [6, 9, 'Execução e análise', 'Produzir os primeiros resultados', ['Entregar o relatório parcial', 'Executar a análise principal', 'Discutir resultados com o orientador']],
+          [10, 12, 'Resultados e divulgação', 'Fechar o projeto', ['Escrever o relatório final', 'Preparar pôster/apresentação para o congresso de IC']]
+        ],
+        mestrado: [
+          [1, 6, 'Disciplinas e revisão', 'Base teórica e revisão bibliográfica', ['Cursar as disciplinas obrigatórias', 'Concluir a revisão bibliográfica']],
+          [7, 12, 'Métodos e primeiros resultados', 'Dominar os métodos e obter resultados preliminares', ['Implementar a metodologia', 'Obter os primeiros resultados']],
+          [12, 14, 'Qualificação', 'Apresentar o andamento à banca', ['Escrever o texto de qualificação', 'Apresentar a qualificação']],
+          [15, 21, 'Pesquisa principal', 'Resultados centrais da dissertação', ['Concluir a análise principal', 'Apresentar em congresso / escrever artigo']],
+          [22, 24, 'Dissertação e defesa', 'Escrever e defender', ['Escrever a dissertação', 'Depositar e defender']]
+        ],
+        doutorado: [
+          [1, 12, 'Disciplinas e fundamentos', 'Base teórica e créditos', ['Cumprir os créditos em disciplinas', 'Revisão bibliográfica aprofundada']],
+          [13, 18, 'Qualificação e métodos', 'Definir e validar a metodologia', ['Exame de qualificação', 'Validar os métodos com um primeiro resultado']],
+          [19, 36, 'Pesquisa principal e artigos', 'Produzir os resultados da tese', ['Primeiro artigo submetido', 'Apresentações em congressos', 'Segundo resultado principal']],
+          [37, 42, 'Colaboração / sanduíche', 'Ampliar a pesquisa e a rede', ['Estágio sanduíche ou colaboração externa', 'Consolidar os resultados']],
+          [43, 48, 'Tese e defesa', 'Escrever e defender a tese', ['Escrever a tese', 'Depositar e defender']]
+        ],
+        dd: [
+          [1, 12, 'Disciplinas e fundamentos', 'Base teórica e créditos', ['Cumprir os créditos em disciplinas', 'Revisão bibliográfica aprofundada']],
+          [13, 24, 'Qualificação e métodos', 'Definir e validar a metodologia', ['Exame de qualificação', 'Primeiros resultados com a metodologia']],
+          [25, 42, 'Pesquisa principal', 'Resultados centrais da tese', ['Primeiro artigo submetido', 'Resultados principais', 'Apresentações em congressos']],
+          [43, 50, 'Artigos e colaboração', 'Publicar e ampliar', ['Segundo artigo', 'Estágio sanduíche ou colaboração externa']],
+          [51, 60, 'Tese e defesa', 'Escrever e defender a tese', ['Escrever a tese', 'Depositar e defender']]
+        ]
+      };
+      return {
+        phases: (T[level] || T.mestrado).map(([a, b, title, goal, steps]) => ({ startMonth: a, endMonth: b, title, goal, steps: steps.map((t, i) => ({ title: t, month: Math.round(a + (b - a) * (i + 1) / steps.length) })) })),
+        studies: [
+          { topic: 'Revisão bibliográfica do tema central', why: 'Para saber o que já foi feito, onde o projeto se encaixa e quais são as perguntas em aberto.', resources: 'Artigos citados no projeto, reviews recentes', startMonth: 1, endMonth: 2 },
+          { topic: 'Ferramentas computacionais do projeto', why: 'São necessárias para executar a metodologia e analisar os dados.', resources: 'Documentação oficial, tutoriais do grupo', startMonth: 2, endMonth: 4 },
+          { topic: 'Escrita científica', why: 'Para escrever relatórios, artigos e a versão final do trabalho com clareza.', resources: 'Guias de escrita, artigos-modelo da área', startMonth: Math.max(1, (RP_LEVELS[level]?.months || 24) - 4), endMonth: RP_LEVELS[level]?.months || 24 }
+        ]
+      };
+    }
+
+    function buildPlanFromRaw(raw, meta) {
+      const months = RP_LEVELS[meta.level]?.months || 24;
+      const clampM = m => Math.max(1, Math.min(months, Math.round(Number(m) || 1)));
+      const pick = (o, keys) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; return undefined; };
+      const rawPhases = Array.isArray(pick(raw, ['phases', 'fases', 'etapas'])) ? pick(raw, ['phases', 'fases', 'etapas']) : [];
+      const phases = rawPhases.map((ph, i) => {
+        const a = clampM(pick(ph, ['startMonth', 'mesInicio', 'inicio']) || 1);
+        const b = Math.max(a, clampM(pick(ph, ['endMonth', 'mesFim', 'fim']) || a));
+        const r = rpMonthRange(meta.startDate, a, b);
+        const steps = (Array.isArray(pick(ph, ['steps', 'passos'])) ? pick(ph, ['steps', 'passos']) : []).map(st => {
+          const title = typeof st === 'string' ? st : String(pick(st, ['title', 'titulo', 'passo']) || '').trim();
+          if (!title) return null;
+          const m = Math.max(a, Math.min(b, clampM(typeof st === 'object' ? (pick(st, ['month', 'mes']) || b) : b)));
+          return { id: rpUid('st'), title, description: typeof st === 'object' ? String(pick(st, ['description', 'descricao']) || '') : '', due: rpMonthRange(meta.startDate, m, m).end, done: false, doneAt: null };
+        }).filter(Boolean);
+        return { id: rpUid('ph'), title: String(pick(ph, ['title', 'titulo', 'nome']) || `Fase ${i + 1}`), goal: String(pick(ph, ['goal', 'objetivo', 'meta']) || ''), color: RP_PHASE_COLORS[i % RP_PHASE_COLORS.length], startDate: r.start, endDate: r.end, steps };
+      });
+      const rawStudies = Array.isArray(pick(raw, ['studies', 'estudos', 'cronograma'])) ? pick(raw, ['studies', 'estudos', 'cronograma']) : [];
+      const studies = rawStudies.map(s => {
+        const topic = String(pick(s, ['topic', 'tema', 'assunto', 'title']) || '').trim();
+        if (!topic) return null;
+        const a = clampM(pick(s, ['startMonth', 'mesInicio']) || 1);
+        const b = Math.max(a, clampM(pick(s, ['endMonth', 'mesFim']) || a));
+        const r = rpMonthRange(meta.startDate, a, b);
+        const pIdx = Number(pick(s, ['phaseIndex', 'fase']));
+        const phase = phases[Number.isInteger(pIdx) ? pIdx : -1] || phases.find(ph => ph.startDate <= r.start && r.start <= ph.endDate) || null;
+        const res = pick(s, ['resources', 'recursos', 'referencias']);
+        return { id: rpUid('sd'), topic, why: String(pick(s, ['why', 'porque', 'motivo', 'justificativa']) || ''), resources: Array.isArray(res) ? res.join('; ') : String(res || ''), startDate: r.start, endDate: r.end, phaseId: phase?.id || '', status: 'todo' };
+      }).filter(Boolean);
+      return {
+        id: rpUid('plan'),
+        title: String(pick(raw, ['title', 'titulo']) || meta.fallbackTitle || 'Meu projeto'),
+        objective: String(pick(raw, ['objective', 'objetivo']) || ''),
+        summary: String(pick(raw, ['summary', 'resumo']) || ''),
+        level: meta.level,
+        startDate: meta.startDate,
+        endDate: addDaysToIsoDate(rpAddMonths(meta.startDate, months), -1),
+        projectId: meta.projectId || '',
+        pdfName: meta.pdfName || '',
+        drivePdfUrl: meta.drivePdfUrl || '',
+        phases,
+        studies,
+        createdAt: Date.now()
+      };
+    }
+
+    function toggleCreatePlanForm(show) {
+      state.rpShowCreate = show === undefined ? !state.rpShowCreate : Boolean(show);
+      renderPlansView();
+    }
+
+    function readCreatePlanForm() {
+      return {
+        level: document.getElementById('rp-new-level')?.value || 'mestrado',
+        startDate: document.getElementById('rp-new-start')?.value || todayIsoDate(),
+        projectId: document.getElementById('rp-new-project')?.value || '',
+        context: document.getElementById('rp-new-context')?.value.trim() || '',
+        title: document.getElementById('rp-new-title')?.value.trim() || ''
+      };
+    }
+
+    function setPlanCreateStatus(type, msg) {
+      const el = document.getElementById('rp-create-status');
+      if (!el) return;
+      if (!type) { el.className = 'hidden'; el.textContent = ''; return; }
+      const styles = {
+        loading: 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200',
+        error: 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+      };
+      el.className = 'px-3 py-2 rounded-xl border text-xs font-semibold ' + (styles[type] || styles.loading);
+      el.textContent = msg;
+    }
+
+    function addPlanToState(plan) {
+      if (!Array.isArray(state.researchPlans)) state.researchPlans = [];
+      state.researchPlans.unshift(plan);
+      state.activePlanId = plan.id;
+      state.rpShowCreate = false;
+      rpSave();
+    }
+
+    function createBlankPlan() {
+      const f = readCreatePlanForm();
+      const plan = buildPlanFromRaw({ title: f.title || 'Meu projeto', ...rpTemplate(f.level) }, { ...f, fallbackTitle: f.title });
+      addPlanToState(plan);
+      showToast('Plano criado a partir do modelo. Edite à vontade!', 'success');
+    }
+
+    async function createPlanFromPdf(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const f = readCreatePlanForm();
+      const months = RP_LEVELS[f.level].months;
+      if (!state.settings.apiKey) {
+        e.target.value = '';
+        showToast('Para ler o PDF é preciso configurar a chave do Gemini. Criei um plano-modelo para você editar.', 'info');
+        const plan = buildPlanFromRaw({ title: f.title || file.name.replace(/\.pdf$/i, ''), ...rpTemplate(f.level) }, { ...f, pdfName: file.name, fallbackTitle: file.name });
+        addPlanToState(plan);
+        return;
+      }
+      state.rpGenerating = true;
+      setPlanCreateStatus('loading', `Lendo "${file.name}" e montando o plano de ${RP_LEVELS[f.level].label} (${months} meses)... isso pode levar até 1-2 minutos.`);
+      let drivePdfUrl = '';
+      try {
+        if (state.driveAccessToken) {
+          try { const up = await uploadFileToGoogleDrive(file); drivePdfUrl = up?.webViewLink || ''; } catch {}
+        }
+        const b64 = await fileToBase64(file);
+        const raw = await callGeminiAPI({
+          prompt: `Você é um orientador experiente de pós-graduação. Leia o PROJETO DE PESQUISA em PDF anexado e monte um plano de execução realista para um(a) aluno(a) de ${RP_LEVELS[f.level].label}, com duração total de ${months} meses (mês 1 = início, mês ${months} = fim).
+${f.context ? `Contexto adicional do(a) aluno(a): ${f.context}\n` : ''}
+1. Identifique o objetivo central do projeto.
+2. Quebre o projeto em 4 a 7 FASES sequenciais cobrindo os ${months} meses, cada uma com 3 a 6 PASSOS concretos e verificáveis (entregáveis). Inclua as etapas formais típicas do nível: ${f.level === 'ic' ? 'relatório parcial (~mês 6), relatório final e apresentação no congresso de IC' : f.level === 'mestrado' ? 'disciplinas obrigatórias, exame de qualificação (~mês 12-14), escrita da dissertação e defesa' : 'créditos em disciplinas, exame de qualificação, artigos publicados, possível estágio sanduíche, escrita da tese e defesa'}.
+3. Monte um CRONOGRAMA DE ESTUDOS com 8 a 16 temas que o(a) aluno(a) precisa estudar para conseguir executar ESTE projeto (física/matemática, métodos, ferramentas computacionais, literatura específica). Para cada tema explique em 1-2 frases POR QUE ele é necessário para o projeto, sugira recursos (livros, artigos, cursos) e posicione no tempo ANTES ou JUNTO da fase que o usa.
+Retorne APENAS um JSON válido:
+{"title":"título curto do projeto","objective":"objetivo central em 1-2 frases","summary":"resumo do projeto em 2-3 frases","phases":[{"title":"","goal":"o que essa fase entrega","startMonth":1,"endMonth":3,"steps":[{"title":"passo concreto","description":"detalhe curto","month":2}]}],"studies":[{"topic":"","why":"por que estudar isso para este projeto","resources":"livros/artigos/cursos","startMonth":1,"endMonth":2,"phaseIndex":0}]}
+Todos os meses devem estar entre 1 e ${months}. Escreva em português. IMPORTANTE: dentro dos textos, não use aspas duplas (use aspas simples) e escreva fórmulas sem barra invertida.`,
+          parts: [{ inlineData: { mimeType: 'application/pdf', data: b64 } }],
+          jsonMode: true
+        });
+        const parsed = extractJsonFromText(raw);
+        const plan = buildPlanFromRaw(Array.isArray(parsed) ? parsed[0] : parsed, { ...f, pdfName: file.name, drivePdfUrl, fallbackTitle: f.title || file.name.replace(/\.pdf$/i, '') });
+        if (f.title) plan.title = f.title;
+        if (!plan.phases.length) throw new Error('a IA não retornou as fases do projeto');
+        state.rpGenerating = false;
+        addPlanToState(plan);
+        showToast(`Plano criado: ${plan.phases.length} fases, ${plan.studies.length} temas de estudo!`, 'success');
+      } catch (err) {
+        state.rpGenerating = false;
+        const busy = /high demand|overloaded|try again later|rate limit|resource.?exhausted/i.test(err.message || '');
+        setPlanCreateStatus('error', 'Não foi possível montar o plano: ' + (busy ? 'os servidores do Gemini estão sobrecarregados agora. Espere alguns minutos e envie o PDF de novo (ou use "Criar plano-modelo").' : err.message));
+      } finally {
+        e.target.value = '';
+      }
+    }
+
+    // ---------- Edição ----------
+    function selectPlan(id) { state.activePlanId = id; state.rpShowCreate = false; renderPlansView(); renderTodayPlanStrip(); }
+    function setPlanSubtab(t) { state.rpSubtab = t; renderPlansView(); }
+    function setPlanStudyFilter(f) { state.rpStudyFilter = f; renderPlansView(); }
+
+    async function deletePlan(planId) {
+      const ok = await askConfirm('Excluir projeto', 'Excluir este plano de projeto com todas as fases, passos e o cronograma de estudos?');
+      if (!ok) return;
+      state.researchPlans = (state.researchPlans || []).filter(p => p.id !== planId);
+      state.activePlanId = state.researchPlans[0]?.id || null;
+      rpSave();
+    }
+
+    function updatePlanMeta(planId, field, value) {
+      const plan = rpFind(planId);
+      if (!plan) return;
+      if (field === 'startDate' && value) {
+        // Desloca todo o cronograma junto com a nova data de início
+        const delta = rpDays(plan.startDate, value);
+        const sh = iso => iso ? addDaysToIsoDate(iso, delta) : iso;
+        plan.endDate = sh(plan.endDate);
+        (plan.phases || []).forEach(ph => { ph.startDate = sh(ph.startDate); ph.endDate = sh(ph.endDate); (ph.steps || []).forEach(s => { s.due = sh(s.due); }); });
+        (plan.studies || []).forEach(s => { s.startDate = sh(s.startDate); s.endDate = sh(s.endDate); });
+        plan.startDate = value;
+      } else if (field === 'level') {
+        plan.level = value;
+        plan.endDate = addDaysToIsoDate(rpAddMonths(plan.startDate, RP_LEVELS[value]?.months || 24), -1);
+      } else {
+        plan[field] = value;
+      }
+      rpSave();
+    }
+
+    function addPlanPhase(planId) {
+      const plan = rpFind(planId);
+      if (!plan) return;
+      const last = (plan.phases || []).slice(-1)[0];
+      const start = last ? addDaysToIsoDate(last.endDate, 1) : plan.startDate;
+      plan.phases.push({ id: rpUid('ph'), title: 'Nova fase', goal: '', color: RP_PHASE_COLORS[plan.phases.length % RP_PHASE_COLORS.length], startDate: start > plan.endDate ? plan.endDate : start, endDate: plan.endDate, steps: [] });
+      rpSave();
+    }
+
+    async function deletePlanPhase(planId, phaseId) {
+      const plan = rpFind(planId);
+      if (!plan) return;
+      const ok = await askConfirm('Excluir fase', 'Excluir esta fase e os passos dela?');
+      if (!ok) return;
+      plan.phases = plan.phases.filter(ph => ph.id !== phaseId);
+      (plan.studies || []).forEach(s => { if (s.phaseId === phaseId) s.phaseId = ''; });
+      rpSave();
+    }
+
+    function updatePlanPhase(planId, phaseId, field, value) {
+      const ph = rpFind(planId)?.phases.find(x => x.id === phaseId);
+      if (!ph) return;
+      ph[field] = value;
+      if (field === 'startDate' && ph.endDate < value) ph.endDate = value;
+      if (field === 'endDate' && ph.startDate > value) ph.startDate = value;
+      rpSave(['startDate', 'endDate', 'color'].includes(field));
+    }
+
+    function addPlanStep(e, planId, phaseId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const title = (input?.value || '').trim();
+      if (!title) return;
+      const ph = rpFind(planId)?.phases.find(x => x.id === phaseId);
+      if (!ph) return;
+      ph.steps.push({ id: rpUid('st'), title, description: '', due: ph.endDate, done: false, doneAt: null });
+      rpSave();
+    }
+
+    function togglePlanStep(planId, phaseId, stepId) {
+      const ph = rpFind(planId)?.phases.find(x => x.id === phaseId);
+      const st = ph?.steps.find(s => s.id === stepId);
+      if (!st) return;
+      st.done = !st.done;
+      st.doneAt = st.done ? Date.now() : null;
+      if (st.done && ph.steps.every(s => s.done)) showToast(`Fase "${ph.title}" concluída! 🎉`, 'success');
+      rpSave();
+    }
+
+    function updatePlanStep(planId, phaseId, stepId, field, value) {
+      const st = rpFind(planId)?.phases.find(x => x.id === phaseId)?.steps.find(s => s.id === stepId);
+      if (!st) return;
+      st[field] = value;
+      rpSave(field === 'due');
+    }
+
+    function deletePlanStep(planId, phaseId, stepId) {
+      const ph = rpFind(planId)?.phases.find(x => x.id === phaseId);
+      if (!ph) return;
+      ph.steps = ph.steps.filter(s => s.id !== stepId);
+      rpSave();
+    }
+
+    function sendPlanStepToToday(planId, phaseId, stepId) {
+      const plan = rpFind(planId);
+      const st = plan?.phases.find(x => x.id === phaseId)?.steps.find(s => s.id === stepId);
+      if (!st) return;
+      if (!Array.isArray(state.plannerData.tasksToday)) state.plannerData.tasksToday = [];
+      state.plannerData.tasksToday.push({ id: 'tsk_' + Date.now(), text: st.title, done: false, completedAt: null, priority: '', matrixId: null, projectId: plan.projectId || '' });
+      persistAllData();
+      if (typeof renderDayTasks === 'function') renderDayTasks();
+      showToast('Passo adicionado às Tasks for Today!', 'success');
+    }
+
+    function addPlanStudy(planId) {
+      const plan = rpFind(planId);
+      if (!plan) return;
+      const today = todayIsoDate();
+      const start = today < plan.startDate ? plan.startDate : today > plan.endDate ? plan.startDate : today;
+      plan.studies.push({ id: rpUid('sd'), topic: 'Novo tema de estudo', why: '', resources: '', startDate: start, endDate: rpAddMonths(start, 1), phaseId: '', status: 'todo' });
+      state.rpSubtab = 'studies';
+      state.rpStudyFilter = 'all';
+      rpSave();
+    }
+
+    function updatePlanStudy(planId, studyId, field, value) {
+      const s = rpFind(planId)?.studies.find(x => x.id === studyId);
+      if (!s) return;
+      s[field] = value;
+      if (field === 'startDate' && s.endDate < value) s.endDate = value;
+      if (field === 'endDate' && s.startDate > value) s.startDate = value;
+      rpSave(['startDate', 'endDate', 'status', 'phaseId'].includes(field));
+    }
+
+    function cyclePlanStudyStatus(planId, studyId) {
+      const s = rpFind(planId)?.studies.find(x => x.id === studyId);
+      if (!s) return;
+      const order = ['todo', 'doing', 'done'];
+      s.status = order[(order.indexOf(s.status) + 1) % order.length];
+      if (s.status === 'done') showToast(`"${s.topic}" estudado! 📚`, 'success');
+      rpSave();
+    }
+
+    function deletePlanStudy(planId, studyId) {
+      const plan = rpFind(planId);
+      if (!plan) return;
+      plan.studies = plan.studies.filter(s => s.id !== studyId);
+      rpSave();
+    }
+
+    // ---------- Renderização ----------
+    function rpRing(pct, size = 116, stroke = 11) {
+      const r = (size - stroke) / 2;
+      const c = 2 * Math.PI * r;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="shrink-0 -rotate-90">
+          <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="${stroke}"/>
+          <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="white" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct / 100)}" style="transition:stroke-dashoffset .8s ease"/>
+        </svg>`;
+    }
+
+    function renderPlanHero(plan, S) {
+      const lv = RP_LEVELS[plan.level] || RP_LEVELS.mestrado;
+      const span = Math.max(1, rpDays(plan.startDate, plan.endDate));
+      const segs = (plan.phases || []).map(ph => {
+        const w = Math.max(3, rpDays(ph.startDate, ph.endDate) / span * 100);
+        const pp = phaseProgress(ph);
+        const isCur = S.currentPhase?.id === ph.id;
+        return `
+          <div class="min-w-0" style="flex:${w} 1 0%" title="${escapeHtml(ph.title)} • ${formatIsoToBr(ph.startDate)} → ${formatIsoToBr(ph.endDate)} • ${pp}%">
+            <div class="h-3 rounded-full bg-white/20 overflow-hidden ${isCur ? 'ring-2 ring-white/80' : ''}"><div class="h-full rounded-full" style="width:${pp}%;background:${pp >= 100 ? '#6ee7b7' : 'rgba(255,255,255,.85)'}"></div></div>
+            <div class="mt-1 text-[10px] font-semibold truncate ${isCur ? 'text-white' : 'text-white/70'}">${isCur ? '● ' : ''}${escapeHtml(ph.title)}</div>
+          </div>`;
+      }).join('');
+      return `
+        <div class="relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white shadow-lg bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600">
+          <div class="pointer-events-none absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10 blur-2xl"></div>
+          <div class="pointer-events-none absolute -bottom-20 left-10 w-64 h-64 rounded-full bg-fuchsia-300/20 blur-3xl"></div>
+          <div class="relative flex flex-col lg:flex-row lg:items-center gap-5">
+            <div class="relative self-center">
+              ${rpRing(S.progress)}
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-3xl font-extrabold leading-none">${S.progress}%</span>
+                <span class="text-[10px] font-semibold text-white/80 mt-0.5">concluído</span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">${escapeHtml(lv.label)} • ${lv.months} meses</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${S.pace.cls}">${S.pace.icon} ${escapeHtml(S.pace.label)}</span>
+                ${S.overdue ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-400/90 text-rose-950 text-[11px] font-bold">${S.overdue} passo(s) atrasado(s)</span>` : ''}
+              </div>
+              <h2 class="text-lg sm:text-2xl font-extrabold leading-tight">${escapeHtml(plan.title)}</h2>
+              ${plan.objective ? `<p class="text-xs sm:text-sm text-white/85 line-clamp-2">🎯 ${escapeHtml(plan.objective)}</p>` : ''}
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 text-[11px] font-semibold"><span class="w-24 shrink-0 text-white/80">Progresso</span><div class="flex-1 h-2.5 rounded-full bg-white/20 overflow-hidden"><div class="h-full rounded-full bg-white" style="width:${S.progress}%;transition:width .8s"></div></div><span class="w-9 text-right">${S.progress}%</span></div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold"><span class="w-24 shrink-0 text-white/80">Tempo decorrido</span><div class="flex-1 h-2.5 rounded-full bg-white/20 overflow-hidden"><div class="h-full rounded-full bg-white/50" style="width:${S.timePct}%;transition:width .8s"></div></div><span class="w-9 text-right">${S.timePct}%</span></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 lg:w-64 shrink-0">
+              <div class="p-2.5 rounded-2xl bg-white/15 backdrop-blur-sm"><div class="text-xl font-extrabold">${S.today < plan.startDate ? 0 : S.monthNow}<span class="text-xs font-semibold text-white/70">/${lv.months}</span></div><div class="text-[10px] font-semibold text-white/80">mês atual</div></div>
+              <div class="p-2.5 rounded-2xl bg-white/15 backdrop-blur-sm"><div class="text-xl font-extrabold">${S.daysLeft}</div><div class="text-[10px] font-semibold text-white/80">dias restantes</div></div>
+              <div class="p-2.5 rounded-2xl bg-white/15 backdrop-blur-sm"><div class="text-xl font-extrabold">${S.stepsDone}<span class="text-xs font-semibold text-white/70">/${S.steps.length}</span></div><div class="text-[10px] font-semibold text-white/80">passos feitos</div></div>
+              <div class="p-2.5 rounded-2xl bg-white/15 backdrop-blur-sm"><div class="text-xl font-extrabold">${S.studiesDone}<span class="text-xs font-semibold text-white/70">/${S.studies.length}</span></div><div class="text-[10px] font-semibold text-white/80">temas estudados</div></div>
+            </div>
+          </div>
+          ${segs ? `
+            <div class="relative mt-5 pt-4 border-t border-white/20">
+              <div class="flex gap-1.5">${segs}</div>
+              ${S.today >= plan.startDate && S.today <= plan.endDate ? `<div class="absolute top-2 -ml-1.5 text-[10px] leading-none" style="left:${S.timePct}%" title="Hoje">▼</div>` : ''}
+              <div class="flex justify-between mt-1 text-[10px] text-white/70 font-semibold"><span>${formatIsoToBr(plan.startDate)}</span><span>${formatIsoToBr(plan.endDate)}</span></div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function renderPlanGantt(plan, S) {
+      const span = Math.max(1, rpDays(plan.startDate, plan.endDate));
+      const pos = (a, b) => {
+        const l = Math.max(0, Math.min(100, rpDays(plan.startDate, a) / span * 100));
+        const r = Math.max(0, Math.min(100, rpDays(plan.startDate, b) / span * 100));
+        return `left:${l}%;width:${Math.max(1.2, r - l)}%`;
+      };
+      const totalMonths = RP_LEVELS[plan.level]?.months || Math.round(span / 30.44);
+      const stepM = totalMonths <= 12 ? 1 : totalMonths <= 24 ? 3 : 6;
+      const ticks = [];
+      for (let m = 0; m <= totalMonths; m += stepM) {
+        const iso = rpAddMonths(plan.startDate, m);
+        ticks.push(`<div class="absolute top-0 bottom-0 border-l border-slate-200/80 dark:border-slate-700/60" style="left:${Math.min(100, rpDays(plan.startDate, iso) / span * 100)}%"><span class="absolute -top-0.5 left-1 text-[9px] font-semibold text-slate-400 whitespace-nowrap">${rpShortMonth(iso)}</span></div>`);
+      }
+      const todayLine = S.today >= plan.startDate && S.today <= plan.endDate
+        ? `<div class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-10" style="left:${rpDays(plan.startDate, S.today) / span * 100}%"><span class="absolute -top-0.5 left-1 px-1 rounded bg-rose-500 text-white text-[9px] font-bold">hoje</span></div>` : '';
+      const phaseRows = (plan.phases || []).map(ph => {
+        const pp = phaseProgress(ph);
+        return `
+          <div class="relative h-8">
+            <div class="absolute top-1 h-6 rounded-lg overflow-hidden shadow-xs" style="${pos(ph.startDate, ph.endDate)};background:${ph.color}33;border:1px solid ${ph.color}">
+              <div class="absolute inset-y-0 left-0" style="width:${pp}%;background:${ph.color}"></div>
+              <div class="relative px-2 text-[10px] font-bold leading-6 truncate ${pp > 45 ? 'text-white' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(ph.title)} • ${pp}%</div>
+            </div>
+          </div>`;
+      }).join('');
+      const studyRows = (plan.studies || []).slice().sort((a, b) => a.startDate.localeCompare(b.startDate)).map(sd => {
+        const ph = plan.phases.find(p => p.id === sd.phaseId);
+        const color = ph?.color || '#64748b';
+        const isNow = sd.status !== 'done' && sd.startDate <= S.today && S.today <= sd.endDate;
+        return `
+          <div class="relative h-5">
+            <div class="absolute top-0.5 h-4 rounded-md px-1.5 text-[9px] font-semibold leading-4 truncate ${sd.status === 'done' ? 'line-through opacity-50' : ''} ${isNow ? 'ring-2 ring-rose-400' : ''}" style="${pos(sd.startDate, sd.endDate)};background:${color}22;color:${color};border:1px dashed ${color}" title="${escapeHtml(sd.topic)} • ${formatIsoToBr(sd.startDate)} → ${formatIsoToBr(sd.endDate)}">${escapeHtml(sd.topic)}</div>
+          </div>`;
+      }).join('');
+      return `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Linha do tempo</h3>
+            <div class="flex items-center gap-3 text-[10px] text-slate-500"><span class="inline-flex items-center gap-1"><span class="w-3 h-2 rounded-sm bg-indigo-500"></span>Fases (preenchido = progresso)</span><span class="inline-flex items-center gap-1"><span class="w-3 h-2 rounded-sm border border-dashed border-slate-400"></span>Estudos</span></div>
+          </div>
+          <div class="overflow-x-auto">
+            <div class="relative min-w-[640px] pt-4">
+              <div class="absolute inset-0 pointer-events-none">${ticks.join('')}${todayLine}</div>
+              <div class="relative space-y-0.5">${phaseRows || '<p class="text-xs text-slate-400 italic py-3">Sem fases.</p>'}</div>
+              ${studyRows ? `<div class="relative mt-2 pt-2 border-t border-dashed border-slate-200 dark:border-slate-700 space-y-0.5">${studyRows}</div>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderPlanFocus(plan, S) {
+      const stepItem = s => {
+        const late = s.due && s.due < S.today;
+        return `
+          <label class="flex items-start gap-2 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+            <input type="checkbox" onchange="togglePlanStep('${plan.id}','${s.phaseId}','${s.id}')" class="mt-0.5 rounded text-indigo-600 shrink-0" />
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(s.title)}</span>
+              <span class="text-[10px] ${late ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-400'}">${late ? 'Atrasado • ' : ''}${s.due ? formatIsoToBr(s.due) : ''} • <span style="color:${s.color}">${escapeHtml(s.phaseTitle)}</span></span>
+            </span>
+          </label>`;
+      };
+      const studyList = S.studyNow.length ? S.studyNow : S.studyNext.slice(0, 2);
+      return `
+        <div class="space-y-4">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Próximos passos</h3>
+            ${S.nextSteps.length ? S.nextSteps.slice(0, 4).map(stepItem).join('') : '<p class="text-xs text-slate-400 italic">Todos os passos concluídos! 🏆</p>'}
+          </div>
+          <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 border border-amber-200 dark:border-amber-800/60 p-4 shadow-xs space-y-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span>${S.studyNow.length ? 'Estudar agora' : 'Próximos estudos'}</h3>
+            ${studyList.length ? studyList.map(sd => `
+              <div class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-amber-200/70 dark:border-amber-800/50 space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(sd.topic)}</span>
+                  <button onclick="cyclePlanStudyStatus('${plan.id}','${sd.id}')" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${RP_STUDY_STATUS.find(x => x.key === sd.status)?.cls || ''}">${RP_STUDY_STATUS.find(x => x.key === sd.status)?.label || ''}</button>
+                </div>
+                ${sd.why ? `<p class="text-[11px] text-slate-600 dark:text-slate-300"><strong>Por quê:</strong> ${escapeHtml(sd.why)}</p>` : ''}
+                <p class="text-[10px] text-slate-400">${formatIsoToBr(sd.startDate)} → ${formatIsoToBr(sd.endDate)}</p>
+              </div>`).join('') : '<p class="text-xs text-slate-400 italic">Nenhum estudo pendente.</p>'}
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-2.5 text-xs">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Dados do projeto</h3>
+            <label class="block"><span class="text-[10px] font-bold uppercase text-slate-500">Título</span><input value="${escapeHtml(plan.title)}" onchange="updatePlanMeta('${plan.id}','title',this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+            <label class="block"><span class="text-[10px] font-bold uppercase text-slate-500">Objetivo</span><textarea rows="3" onchange="updatePlanMeta('${plan.id}','objective',this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${escapeHtml(plan.objective || '')}</textarea></label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block"><span class="text-[10px] font-bold uppercase text-slate-500">Nível</span><select onchange="updatePlanMeta('${plan.id}','level',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${Object.entries(RP_LEVELS).map(([k, v]) => `<option value="${k}" ${k === plan.level ? 'selected' : ''}>${v.short} (${v.months / 12} ano${v.months > 12 ? 's' : ''})</option>`).join('')}</select></label>
+              <label class="block"><span class="text-[10px] font-bold uppercase text-slate-500">Início</span><input type="date" value="${plan.startDate}" onchange="updatePlanMeta('${plan.id}','startDate',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+            </div>
+            <label class="block"><span class="text-[10px] font-bold uppercase text-slate-500">Fim previsto</span><input type="date" value="${plan.endDate}" onchange="updatePlanMeta('${plan.id}','endDate',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" /></label>
+            <label class="block"><span class="text-[10px] font-bold uppercase text-slate-500">Vinculado ao projeto (barra lateral)</span><select onchange="updatePlanMeta('${plan.id}','projectId',this.value)" class="w-full px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">${getTaskProjectOptionsHtml(plan.projectId || '').replace('Projeto: —', 'Nenhum')}</select></label>
+            ${plan.summary ? `<p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(plan.summary)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${plan.drivePdfUrl ? `<a href="${escapeHtml(plan.drivePdfUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:underline">Abrir PDF no Drive &nearr;</a>` : plan.pdfName ? `<span class="text-[11px] text-slate-400">PDF: ${escapeHtml(plan.pdfName)}</span>` : ''}
+              <button onclick="deletePlan('${plan.id}')" class="ml-auto px-2.5 py-1 rounded-full text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-[11px] font-semibold">Excluir projeto</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderPlanPhases(plan, S) {
+      return `
+        <div class="space-y-3">
+          ${(plan.phases || []).map((ph, i) => {
+            const pp = phaseProgress(ph);
+            const isCur = S.currentPhase?.id === ph.id;
+            const past = ph.endDate < S.today;
+            return `
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border ${isCur ? 'border-2' : 'border-slate-200 dark:border-slate-800'} shadow-xs overflow-hidden" style="${isCur ? `border-color:${ph.color}` : ''}">
+                <div class="flex">
+                  <div class="w-1.5 shrink-0" style="background:${ph.color}"></div>
+                  <div class="flex-1 min-w-0 p-4 space-y-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:${ph.color}">Fase ${i + 1}</span>
+                          ${isCur ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-bold">Você está aqui</span>' : ''}
+                          ${pp >= 100 ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">✓ Concluída</span>' : past ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-bold">Prazo passou</span>' : ''}
+                        </div>
+                        <input value="${escapeHtml(ph.title)}" onchange="updatePlanPhase('${plan.id}','${ph.id}','title',this.value)" class="w-full text-sm font-bold text-slate-900 dark:text-white ${RP_INPUT}" />
+                        <input value="${escapeHtml(ph.goal || '')}" placeholder="Objetivo / entrega desta fase..." onchange="updatePlanPhase('${plan.id}','${ph.id}','goal',this.value)" class="w-full text-xs text-slate-500 dark:text-slate-400 ${RP_INPUT}" />
+                      </div>
+                      <div class="flex items-center gap-1 text-[11px] shrink-0">
+                        <input type="date" value="${ph.startDate}" onchange="updatePlanPhase('${plan.id}','${ph.id}','startDate',this.value)" class="px-1.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                        <span class="text-slate-400">→</span>
+                        <input type="date" value="${ph.endDate}" onchange="updatePlanPhase('${plan.id}','${ph.id}','endDate',this.value)" class="px-1.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                        <input type="color" value="${ph.color}" onchange="updatePlanPhase('${plan.id}','${ph.id}','color',this.value)" title="Cor da fase" class="w-6 h-6 rounded cursor-pointer bg-transparent" />
+                        <button onclick="deletePlanPhase('${plan.id}','${ph.id}')" title="Excluir fase" class="p-1 text-slate-400 hover:text-rose-600">🗑</button>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${pp}%;background:${ph.color};transition:width .6s"></div></div><span class="text-[11px] font-bold text-slate-500">${(ph.steps || []).filter(s => s.done).length}/${(ph.steps || []).length}</span></div>
+                    <div class="space-y-1">
+                      ${(ph.steps || []).map(st => {
+                        const late = !st.done && st.due && st.due < S.today;
+                        return `
+                          <div class="group flex items-center gap-2 px-2 py-1.5 rounded-xl ${st.done ? 'bg-emerald-50/60 dark:bg-emerald-950/20' : 'bg-slate-50 dark:bg-slate-800/60'}">
+                            <input type="checkbox" ${st.done ? 'checked' : ''} onchange="togglePlanStep('${plan.id}','${ph.id}','${st.id}')" class="rounded text-indigo-600 shrink-0" />
+                            <input value="${escapeHtml(st.title)}" onchange="updatePlanStep('${plan.id}','${ph.id}','${st.id}','title',this.value)" title="${escapeHtml(st.description || '')}" class="flex-1 min-w-0 text-xs ${st.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'} ${RP_INPUT}" />
+                            <input type="date" value="${st.due || ''}" onchange="updatePlanStep('${plan.id}','${ph.id}','${st.id}','due',this.value)" class="text-[10px] w-[108px] shrink-0 ${late ? 'text-rose-600 font-bold' : 'text-slate-500'} ${RP_INPUT}" />
+                            ${!st.done ? `<button onclick="sendPlanStepToToday('${plan.id}','${ph.id}','${st.id}')" title="Enviar para Tasks for Today" class="opacity-0 group-hover:opacity-100 px-1.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold shrink-0">→ Hoje</button>` : ''}
+                            <button onclick="deletePlanStep('${plan.id}','${ph.id}','${st.id}')" class="opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-600 text-xs shrink-0">×</button>
+                          </div>`;
+                      }).join('')}
+                      <form onsubmit="addPlanStep(event,'${plan.id}','${ph.id}')" class="flex items-center gap-1.5 pt-1">
+                        <input type="text" placeholder="+ Adicionar passo..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-xs" />
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')}
+          <button onclick="addPlanPhase('${plan.id}')" class="w-full py-2.5 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-500 hover:text-indigo-600 hover:border-indigo-400">+ Adicionar fase</button>
+        </div>`;
+    }
+
+    function renderPlanStudies(plan, S) {
+      const filter = state.rpStudyFilter || 'all';
+      let list = (plan.studies || []).slice().sort((a, b) => a.startDate.localeCompare(b.startDate));
+      if (filter === 'now') list = list.filter(s => s.status !== 'done' && s.startDate <= S.today && S.today <= s.endDate);
+      if (filter === 'next') list = list.filter(s => s.status !== 'done' && s.startDate > S.today);
+      if (filter === 'done') list = list.filter(s => s.status === 'done');
+      const chip = (k, label) => `<button onclick="setPlanStudyFilter('${k}')" class="px-3 py-1 rounded-full text-[11px] font-semibold ${filter === k ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${label}</button>`;
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">${chip('all', `Todos (${plan.studies.length})`)}${chip('now', 'Agora')}${chip('next', 'Próximos')}${chip('done', 'Estudados')}</div>
+            <button onclick="addPlanStudy('${plan.id}')" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Tema de estudo</button>
+          </div>
+          ${list.length ? list.map(sd => {
+            const ph = plan.phases.find(p => p.id === sd.phaseId);
+            const color = ph?.color || '#64748b';
+            const isNow = sd.status !== 'done' && sd.startDate <= S.today && S.today <= sd.endDate;
+            const st = RP_STUDY_STATUS.find(x => x.key === sd.status) || RP_STUDY_STATUS[0];
+            return `
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border ${isNow ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-800'} shadow-xs overflow-hidden ${sd.status === 'done' ? 'opacity-70' : ''}">
+                <div class="flex">
+                  <div class="w-1.5 shrink-0" style="background:${color}"></div>
+                  <div class="flex-1 min-w-0 p-3.5 space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button onclick="cyclePlanStudyStatus('${plan.id}','${sd.id}')" title="Clique para mudar o status" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${st.label}</button>
+                      ${isNow ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 text-[10px] font-bold">Estudar agora</span>' : ''}
+                      <input value="${escapeHtml(sd.topic)}" onchange="updatePlanStudy('${plan.id}','${sd.id}','topic',this.value)" class="flex-1 min-w-[140px] text-sm font-bold text-slate-900 dark:text-white ${sd.status === 'done' ? 'line-through' : ''} ${RP_INPUT}" />
+                      <button onclick="deletePlanStudy('${plan.id}','${sd.id}')" class="p-1 text-slate-400 hover:text-rose-600 text-xs">🗑</button>
+                    </div>
+                    <div class="flex items-start gap-1.5 text-xs"><span class="pt-1 text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400 shrink-0 w-14">Por quê</span><textarea rows="2" placeholder="Por que isso é necessário para o projeto?" onchange="updatePlanStudy('${plan.id}','${sd.id}','why',this.value)" class="flex-1 text-slate-600 dark:text-slate-300 resize-y ${RP_INPUT}">${escapeHtml(sd.why || '')}</textarea></div>
+                    <div class="flex items-center gap-1.5 text-xs"><span class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400 shrink-0 w-14">Recursos</span><input value="${escapeHtml(sd.resources || '')}" placeholder="Livros, artigos, cursos..." onchange="updatePlanStudy('${plan.id}','${sd.id}','resources',this.value)" class="flex-1 min-w-0 text-slate-600 dark:text-slate-300 ${RP_INPUT}" /></div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] pt-0.5">
+                      <input type="date" value="${sd.startDate}" onchange="updatePlanStudy('${plan.id}','${sd.id}','startDate',this.value)" class="px-1.5 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                      <span class="text-slate-400">→</span>
+                      <input type="date" value="${sd.endDate}" onchange="updatePlanStudy('${plan.id}','${sd.id}','endDate',this.value)" class="px-1.5 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                      <select onchange="updatePlanStudy('${plan.id}','${sd.id}','phaseId',this.value)" class="px-1.5 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 max-w-[180px] truncate"><option value="">Sem fase</option>${plan.phases.map(p => `<option value="${p.id}" ${p.id === sd.phaseId ? 'selected' : ''}>${escapeHtml(p.title)}</option>`).join('')}</select>
+                    </div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('') : '<p class="text-xs text-slate-400 italic text-center py-6">Nenhum tema neste filtro.</p>'}
+        </div>`;
+    }
+
+    function renderCreatePlanForm(isFirst) {
+      const busy = state.rpGenerating;
+      return `
+        <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 dark:from-indigo-950/40 dark:via-violet-950/30 dark:to-fuchsia-950/30 border border-indigo-200 dark:border-indigo-800/60 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold">${isFirst ? 'Monte o plano do seu projeto 🚀' : 'Novo projeto'}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Envie o PDF do seu projeto: a IA identifica o objetivo, quebra em fases e passos para o tempo do seu nível e monta um cronograma do que estudar — e por quê. Tudo pode ser editado depois.</p>
+            </div>
+            ${!isFirst ? '<button onclick="toggleCreatePlanForm(false)" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cancelar</button>' : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <label class="block"><span class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Nível</span>
+              <select id="rp-new-level" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <option value="ic">IC — 1 ano</option><option value="mestrado" selected>Mestrado — 2 anos</option><option value="doutorado">Doutorado — 4 anos</option><option value="dd">Doutorado direto — 5 anos</option>
+              </select></label>
+            <label class="block"><span class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Início do projeto</span><input id="rp-new-start" type="date" value="${todayIsoDate()}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></label>
+            <label class="block"><span class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Título (opcional)</span><input id="rp-new-title" type="text" placeholder="A IA sugere a partir do PDF" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" /></label>
+            <label class="block"><span class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Vincular ao projeto (barra lateral)</span><select id="rp-new-project" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${getTaskProjectOptionsHtml(getDefaultTaskProjectId()).replace('Projeto: —', 'Nenhum')}</select></label>
+          </div>
+          <label class="block text-xs"><span class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Contexto para a IA (opcional)</span><textarea id="rp-new-context" rows="2" placeholder="Ex: já fiz Mecânica Quântica I e II; orientador quer um artigo até o 2º ano; vou usar ROOT/O2 do ALICE..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></textarea></label>
+          <div id="rp-create-status" class="hidden"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'} px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+              ${busy ? 'Gerando plano...' : '📄 Enviar PDF do projeto (IA)'}
+              <input type="file" accept="application/pdf" class="hidden" onchange="createPlanFromPdf(event)" />
+            </label>
+            <button onclick="createBlankPlan()" class="px-4 py-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold">Criar plano-modelo (sem PDF)</button>
+          </div>
+        </div>`;
+    }
+
+    function renderPlansView() {
+      const root = document.getElementById('plans-root');
+      if (!root) return;
+      const plans = state.researchPlans || [];
+      const plan = getActivePlan();
+      if (!plan) { root.innerHTML = renderCreatePlanForm(true); return; }
+      if (state.activePlanId !== plan.id) state.activePlanId = plan.id;
+      const S = computePlanStats(plan);
+      const sub = state.rpSubtab === 'studies' ? 'studies' : 'phases';
+      const chips = plans.map(p => {
+        const pS = computePlanStats(p);
+        const on = p.id === plan.id;
+        return `<button onclick="selectPlan('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${on ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${escapeHtml(p.title.length > 34 ? p.title.slice(0, 32) + '…' : p.title)}<span class="px-1.5 rounded-full text-[10px] ${on ? 'bg-white/20 dark:bg-slate-900/20' : 'bg-slate-100 dark:bg-slate-800'}">${pS.progress}%</span></button>`;
+      }).join('');
+      const tabBtn = (k, label) => `<button onclick="setPlanSubtab('${k}')" class="px-4 py-2 rounded-lg text-xs font-semibold ${sub === k ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`;
+      root.innerHTML = `
+        ${renderPlanHero(plan, S)}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">${chips}</div>
+          ${!state.rpShowCreate ? '<button onclick="toggleCreatePlanForm(true)" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ Novo projeto</button>' : ''}
+        </div>
+        ${state.rpShowCreate ? renderCreatePlanForm(false) : ''}
+        ${renderPlanGantt(plan, S)}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <div class="lg:col-span-2 space-y-3">
+            <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/70">${tabBtn('phases', `Fases &amp; Passos (${S.stepsDone}/${S.steps.length})`)}${tabBtn('studies', `Cronograma de Estudos (${S.studiesDone}/${S.studies.length})`)}</div>
+            ${sub === 'studies' ? renderPlanStudies(plan, S) : renderPlanPhases(plan, S)}
+          </div>
+          ${renderPlanFocus(plan, S)}
+        </div>`;
+    }
+
+    // Faixa compacta de progresso na aba Hoje & Prioridades
+    function renderTodayPlanStrip() {
+      const box = document.getElementById('today-plan-strip');
+      if (!box) return;
+      const plan = getActivePlan();
+      if (!plan) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+      const S = computePlanStats(plan);
+      const next = S.nextSteps[0];
+      const study = S.studyNow[0] || S.studyNext[0];
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div onclick="switchTab('plans')" class="cursor-pointer relative overflow-hidden rounded-2xl px-4 py-3 text-white shadow-sm bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 hover:brightness-110 transition">
+          <div class="flex flex-col md:flex-row md:items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0 md:w-[34%]">
+              <div class="relative shrink-0">${rpRing(S.progress, 52, 6)}<span class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold">${S.progress}%</span></div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-white/75">Meu projeto • ${escapeHtml(RP_LEVELS[plan.level]?.short || '')}</div>
+                <div class="text-sm font-bold truncate">${escapeHtml(plan.title)}</div>
+                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${S.pace.cls}">${S.pace.icon} ${escapeHtml(S.pace.label)}</span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center gap-2 text-[10px] font-semibold"><span class="w-16 text-white/80">Progresso</span><div class="flex-1 h-2 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-white rounded-full" style="width:${S.progress}%"></div></div></div>
+              <div class="flex items-center gap-2 text-[10px] font-semibold"><span class="w-16 text-white/80">Tempo</span><div class="flex-1 h-2 rounded-full bg-white/20 overflow-hidden"><div class="h-full bg-white/50 rounded-full" style="width:${S.timePct}%"></div></div></div>
+              ${S.currentPhase ? `<div class="text-[10px] text-white/80 truncate">Fase atual: <strong class="text-white">${escapeHtml(S.currentPhase.title)}</strong> • ${S.daysLeft} dias restantes</div>` : ''}
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-1 gap-1.5 md:w-[30%] text-[11px]">
+              ${next ? `<div class="px-2.5 py-1.5 rounded-xl bg-white/15 truncate"><span class="text-white/75">Próximo passo:</span> <strong>${escapeHtml(next.title)}</strong></div>` : ''}
+              ${study ? `<div class="px-2.5 py-1.5 rounded-xl bg-white/15 truncate"><span class="text-white/75">${S.studyNow.length ? 'Estudar agora' : 'Próximo estudo'}:</span> <strong>${escapeHtml(study.topic)}</strong></div>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+
+    // =========================================================================
     // 11. PAINEL DE PESQUISA (IA) + DISCIPLINAS & CRONOGRAMA
     // =========================================================================
     const OFFICIAL_OPPORTUNITY_PORTALS = [
@@ -6768,6 +7569,7 @@ Gere de 3 a 5 itens em prerequisites e de 5 a 8 blocos práticos em schedule ali
       if (lbl) lbl.textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       const sp = document.getElementById('planner-scratchpad');
       if (sp) sp.value = state.plannerData.scratchpad || '';
+      renderTodayPlanStrip();
       renderTodayAgenda();
       renderDayTasks();
       renderMatrix();
@@ -8822,6 +9624,7 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
         courses: state.courses,
         preCourses: state.preCourses,
         disciplines: state.disciplines,
+        researchPlans: state.researchPlans || [],
         careerGoal: state.careerGoal,
         researchProfile: state.researchProfile,
         dashboardData: state.dashboardData,
@@ -8840,6 +9643,7 @@ Retorne APENAS um JSON válido (sem texto antes ou depois):
       state.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
       state.preCourses = Array.isArray(parsed.preCourses) ? parsed.preCourses : [];
       state.disciplines = Array.isArray(parsed.disciplines) ? parsed.disciplines : [];
+      if (Array.isArray(parsed.researchPlans)) state.researchPlans = parsed.researchPlans;
       state.activePreCourseId = state.preCourses[0]?.id || null;
       if (parsed.careerGoal) state.careerGoal = { ...state.careerGoal, ...parsed.careerGoal, items: Array.isArray(parsed.careerGoal.items) ? parsed.careerGoal.items : [] };
       if (parsed.researchProfile) state.researchProfile = { ...state.researchProfile, ...parsed.researchProfile };
