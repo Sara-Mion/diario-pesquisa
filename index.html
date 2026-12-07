@@ -2472,10 +2472,29 @@
       if (useSearch) attempts.push({ url: false, search: true });
       attempts.push({ url: false, search: false });
 
+      // Servidor do Gemini sobrecarregado / limite momentâneo: espera e tenta de novo automaticamente
+      const isTransient = err => [429, 500, 502, 503, 504].includes(err?.status) || /high demand|overloaded|unavailable|try again later|rate limit|resource.?exhausted/i.test(err?.message || '');
+      const executeWithRetry = async (mode) => {
+        const waits = [3000, 8000, 15000];
+        for (let attempt = 0; ; attempt++) {
+          try {
+            return await execute(mode);
+          } catch (err) {
+            if (!isTransient(err) || attempt >= waits.length) throw err;
+            const secs = Math.round(waits[attempt] / 1000);
+            const msg = `IA sobrecarregada no momento. Tentando de novo em ${secs}s (tentativa ${attempt + 2} de ${waits.length + 1})...`;
+            showToast(msg, 'info');
+            const statusEl = document.getElementById('article-ai-status');
+            if (statusEl && !statusEl.classList.contains('hidden') && typeof setArticleAiStatus === 'function') setArticleAiStatus('loading', msg);
+            await new Promise(r => setTimeout(r, waits[attempt]));
+          }
+        }
+      };
+
       let lastErr = null;
       for (const mode of attempts) {
         try {
-          return await execute(mode);
+          return await executeWithRetry(mode);
         } catch (err) {
           lastErr = err;
           // Chave inválida / sem permissão: não adianta tentar outros modos
@@ -4538,8 +4557,10 @@
       } catch (err) {
         const titleInp = document.getElementById('article-title-input');
         if (titleInp && !titleInp.value.trim()) titleInp.value = file.name.replace(/\.pdf$/i, '');
-        setArticleAiStatus('error', 'Não foi possível gerar o fichamento: ' + err.message);
-        showToast('Erro no Auto-fichar PDF: ' + err.message, 'error');
+        const busy = /high demand|overloaded|try again later|rate limit|resource.?exhausted/i.test(err.message || '');
+        const friendly = busy ? 'os servidores do Gemini estão sobrecarregados agora (já tentei 4 vezes). Espere alguns minutos e envie o PDF de novo.' : err.message;
+        setArticleAiStatus('error', 'Não foi possível gerar o fichamento: ' + friendly);
+        showToast('Erro no Auto-fichar PDF: ' + friendly, 'error');
       } finally {
         e.target.value = '';
       }
