@@ -1,7 +1,7 @@
 // Service worker: guarda uma cópia do app para abrir mesmo sem internet (só quando hospedado em https).
 // Busca primeiro na rede, para pegar atualizações; sem rede, usa a cópia guardada.
 // Nunca intercepta chamadas a outros sites (Google, IA, bases de artigos).
-const CACHE = 'diario-de-pesquisa-79c46d463d8f';
+const CACHE = 'diario-de-pesquisa-77fff41e8abd';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

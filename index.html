@@ -1649,7 +1649,7 @@ if(__exports != exports)module.exports = exports;return module.exports}));
           <input id="entry-title-input" type="text" placeholder="Ex: Coleta de dados / Testes preliminares (deixe em branco para usar só a data)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
         </div>
-        <div class="flex-1 min-h-0 flex flex-col gap-2">
+        <div class="flex-1 shrink-0 flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-1">
             <label class="block text-xs font-semibold uppercase text-slate-500">Nota em Markdown + LaTeX (<code>$E=mc^2$</code> ou <code>$$...$$</code>) <span class="normal-case font-normal text-indigo-500 dark:text-indigo-400">• aceita Ctrl+V de prints</span></label>
             <div class="flex items-center gap-1.5">
@@ -6047,13 +6047,13 @@ if(__exports != exports)module.exports = exports;return module.exports}));
         return;
       }
       box.innerHTML = state.tempEntryImages.map((img, idx) => `
-        <div class="rounded-xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 p-2 space-y-2 shadow-xs">
+        <div class="min-w-0 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 p-2 space-y-2 shadow-xs">
           <div class="relative group">
             <img src="${img.dataUrl}" alt="${escapeHtml(img.caption || 'Print colado')}" onclick="openImageLightbox(this.src, '${escapeHtml(img.caption || '').replace(/'/g, "\\'")}')" class="w-full h-36 object-cover rounded-lg cursor-zoom-in bg-slate-100 dark:bg-slate-800" />
             <button type="button" onclick="removeTempEntryImage(${idx})" title="Remover imagem" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center">&times;</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <input type="text" value="${escapeHtml(img.caption || '')}" oninput="updateTempEntryImageCaption(${idx}, this.value)" placeholder="Legenda (ex: Erro no ajuste / Resultado OK)" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] focus:outline-none focus:border-indigo-500" />
+            <input type="text" value="${escapeHtml(img.caption || '')}" oninput="updateTempEntryImageCaption(${idx}, this.value)" placeholder="Legenda (ex: Erro no ajuste / Resultado OK)" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] focus:outline-none focus:border-indigo-500" />
             <button type="button" onclick="analyzeTempEntryImageWithAI(${idx})" title="Pedir à IA para explicar este print" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold shrink-0">IA</button>
           </div>
         </div>
